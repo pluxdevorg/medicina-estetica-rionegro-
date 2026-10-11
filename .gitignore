@@ -1,0 +1,19 @@
+# Configuración con contraseñas (cada servidor tiene la suya)
+public_html/app/config.php
+
+# Registros y archivos generados
+public_html/storage/logs/
+public_html/storage/*.sqlite
+
+# Imágenes que se suben desde el panel en producción (2026 en adelante)
+public_html/uploads/202[6-9]/
+public_html/uploads/20[3-9][0-9]/
+
+# Paquete generado para subir a Hostinger
+subir-a-hostinger.zip
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

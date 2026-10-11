@@ -1,0 +1,325 @@
+-- =====================================================================
+--  Medicina Estética Rionegro · Dra. Natalia Elejalde
+--  Esquema de base de datos (MySQL 5.7+ / MariaDB 10.3+)
+--
+--  Importar en Hostinger: hPanel → Bases de datos → phpMyAdmin →
+--  seleccionar la base de datos → pestaña "Importar" → schema.sql
+--  y luego seed.sql
+-- =====================================================================
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ---------------------------------------------------------------------
+-- Configuración general (clave / valor) editable desde el panel
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS settings;
+CREATE TABLE settings (
+  setting_key   VARCHAR(100) NOT NULL PRIMARY KEY,
+  setting_value TEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Usuarios: administradores y clientes de la tienda
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS users;
+CREATE TABLE users (
+  id             INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name           VARCHAR(150) NOT NULL,
+  email          VARCHAR(190) NOT NULL,
+  phone          VARCHAR(40)  NULL,
+  document       VARCHAR(40)  NULL,
+  address        VARCHAR(255) NULL,
+  city           VARCHAR(100) NULL,
+  department     VARCHAR(100) NULL,
+  password_hash  VARCHAR(255) NOT NULL,
+  role           VARCHAR(20)  NOT NULL DEFAULT 'customer',
+  reset_token    VARCHAR(100) NULL,
+  reset_expires  DATETIME     NULL,
+  last_login_at  DATETIME     NULL,
+  created_at     DATETIME     NOT NULL,
+  updated_at     DATETIME     NULL,
+  UNIQUE KEY uq_users_email (email),
+  KEY idx_users_role (role)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Intentos de inicio de sesión (protección contra fuerza bruta)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS login_attempts;
+CREATE TABLE login_attempts (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  ip          VARCHAR(45)  NOT NULL,
+  email       VARCHAR(190) NULL,
+  created_at  DATETIME     NOT NULL,
+  KEY idx_login_attempts_ip (ip, created_at),
+  KEY idx_login_attempts_email (email, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Tratamientos (páginas de servicios médicos)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS treatment_categories;
+CREATE TABLE treatment_categories (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(150) NOT NULL,
+  name_en      VARCHAR(150) NULL,
+  slug         VARCHAR(150) NOT NULL,
+  description  TEXT NULL,
+  description_en TEXT NULL,
+  icon         VARCHAR(255) NULL,
+  sort_order   INT NOT NULL DEFAULT 0,
+  is_active    TINYINT(1) NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_treatment_categories_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS treatments;
+CREATE TABLE treatments (
+  id                INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  category_id       INT UNSIGNED NULL,
+  slug              VARCHAR(190) NOT NULL,
+  title             VARCHAR(190) NOT NULL,
+  title_en          VARCHAR(190) NULL,
+  card_title        VARCHAR(190) NULL,
+  card_title_en     VARCHAR(190) NULL,
+  excerpt           TEXT NULL,
+  excerpt_en        TEXT NULL,
+  image             VARCHAR(255) NULL,
+  intro_html        MEDIUMTEXT NULL,
+  intro_html_en     MEDIUMTEXT NULL,
+  body_html         MEDIUMTEXT NULL,
+  body_html_en      MEDIUMTEXT NULL,
+  for_women         TINYINT(1) NOT NULL DEFAULT 1,
+  for_men           TINYINT(1) NOT NULL DEFAULT 0,
+  has_page          TINYINT(1) NOT NULL DEFAULT 1,
+  is_featured       TINYINT(1) NOT NULL DEFAULT 0,
+  is_active         TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order        INT NOT NULL DEFAULT 0,
+  seo_title         VARCHAR(190) NULL,
+  seo_title_en      VARCHAR(190) NULL,
+  meta_description  VARCHAR(300) NULL,
+  meta_description_en VARCHAR(300) NULL,
+  created_at        DATETIME NOT NULL,
+  updated_at        DATETIME NULL,
+  UNIQUE KEY uq_treatments_slug (slug),
+  KEY idx_treatments_category (category_id),
+  KEY idx_treatments_active (is_active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Páginas de contenido libre (políticas, términos, etc.)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS pages;
+CREATE TABLE pages (
+  id                INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug              VARCHAR(190) NOT NULL,
+  title             VARCHAR(190) NOT NULL,
+  title_en          VARCHAR(190) NULL,
+  content_html      MEDIUMTEXT NULL,
+  content_html_en   MEDIUMTEXT NULL,
+  meta_description  VARCHAR(300) NULL,
+  meta_description_en VARCHAR(300) NULL,
+  is_active         TINYINT(1) NOT NULL DEFAULT 1,
+  updated_at        DATETIME NULL,
+  UNIQUE KEY uq_pages_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Equipo y testimonios
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS team_members;
+CREATE TABLE team_members (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(150) NOT NULL,
+  role        VARCHAR(150) NULL,
+  role_en     VARCHAR(150) NULL,
+  photo       VARCHAR(255) NULL,
+  bio         TEXT NULL,
+  bio_en      TEXT NULL,
+  sort_order  INT NOT NULL DEFAULT 0,
+  is_active   TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS testimonials;
+CREATE TABLE testimonials (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(150) NOT NULL,
+  role        VARCHAR(150) NULL,
+  role_en     VARCHAR(150) NULL,
+  content     TEXT NOT NULL,
+  content_en  TEXT NULL,
+  photo       VARCHAR(255) NULL,
+  sort_order  INT NOT NULL DEFAULT 0,
+  is_active   TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Tienda: categorías, productos e imágenes
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS product_categories;
+CREATE TABLE product_categories (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(150) NOT NULL,
+  name_en      VARCHAR(150) NULL,
+  slug         VARCHAR(150) NOT NULL,
+  description  TEXT NULL,
+  description_en TEXT NULL,
+  image        VARCHAR(255) NULL,
+  sort_order   INT NOT NULL DEFAULT 0,
+  is_active    TINYINT(1) NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_product_categories_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS products;
+CREATE TABLE products (
+  id                 INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  category_id        INT UNSIGNED NULL,
+  treatment_id       INT UNSIGNED NULL,
+  product_type       VARCHAR(20)  NOT NULL DEFAULT 'fisico',
+  name               VARCHAR(190) NOT NULL,
+  name_en            VARCHAR(190) NULL,
+  slug               VARCHAR(190) NOT NULL,
+  sku                VARCHAR(80)  NULL,
+  brand              VARCHAR(120) NULL,
+  short_description  TEXT NULL,
+  short_description_en TEXT NULL,
+  description_html   MEDIUMTEXT NULL,
+  description_html_en MEDIUMTEXT NULL,
+  price              DECIMAL(12,2) NOT NULL DEFAULT 0,
+  compare_price      DECIMAL(12,2) NULL,
+  manage_stock       TINYINT(1) NOT NULL DEFAULT 1,
+  stock              INT NOT NULL DEFAULT 0,
+  image              VARCHAR(255) NULL,
+  is_featured        TINYINT(1) NOT NULL DEFAULT 0,
+  is_active          TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order         INT NOT NULL DEFAULT 0,
+  seo_title          VARCHAR(190) NULL,
+  seo_title_en       VARCHAR(190) NULL,
+  meta_description   VARCHAR(300) NULL,
+  meta_description_en VARCHAR(300) NULL,
+  created_at         DATETIME NOT NULL,
+  updated_at         DATETIME NULL,
+  UNIQUE KEY uq_products_slug (slug),
+  KEY idx_products_category (category_id),
+  KEY idx_products_active (is_active, sort_order),
+  KEY idx_products_featured (is_featured)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS product_images;
+CREATE TABLE product_images (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  product_id  INT UNSIGNED NOT NULL,
+  path        VARCHAR(255) NOT NULL,
+  sort_order  INT NOT NULL DEFAULT 0,
+  KEY idx_product_images_product (product_id),
+  CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Cupones de descuento
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS coupons;
+CREATE TABLE coupons (
+  id                INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  code              VARCHAR(50)  NOT NULL,
+  description       VARCHAR(255) NULL,
+  discount_type     VARCHAR(10)  NOT NULL DEFAULT 'percent',
+  discount_value    DECIMAL(12,2) NOT NULL DEFAULT 0,
+  min_subtotal      DECIMAL(12,2) NOT NULL DEFAULT 0,
+  max_uses          INT NULL,
+  used_count        INT NOT NULL DEFAULT 0,
+  first_order_only  TINYINT(1) NOT NULL DEFAULT 0,
+  starts_at         DATETIME NULL,
+  expires_at        DATETIME NULL,
+  is_active         TINYINT(1) NOT NULL DEFAULT 1,
+  created_at        DATETIME NOT NULL,
+  UNIQUE KEY uq_coupons_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Pedidos
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS orders;
+CREATE TABLE orders (
+  id                      INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_number            VARCHAR(30)  NOT NULL,
+  access_token            VARCHAR(64)  NOT NULL,
+  lang                    VARCHAR(5)   NOT NULL DEFAULT 'es',
+  user_id                 INT UNSIGNED NULL,
+  customer_name           VARCHAR(150) NOT NULL,
+  customer_email          VARCHAR(190) NOT NULL,
+  customer_phone          VARCHAR(40)  NOT NULL,
+  customer_document       VARCHAR(40)  NULL,
+  delivery_method         VARCHAR(20)  NOT NULL DEFAULT 'envio',
+  address                 VARCHAR(255) NULL,
+  city                    VARCHAR(100) NULL,
+  department              VARCHAR(100) NULL,
+  notes                   TEXT NULL,
+  subtotal                DECIMAL(12,2) NOT NULL DEFAULT 0,
+  discount                DECIMAL(12,2) NOT NULL DEFAULT 0,
+  shipping                DECIMAL(12,2) NOT NULL DEFAULT 0,
+  total                   DECIMAL(12,2) NOT NULL DEFAULT 0,
+  coupon_code             VARCHAR(50)  NULL,
+  payment_method          VARCHAR(30)  NOT NULL,
+  payment_status          VARCHAR(20)  NOT NULL DEFAULT 'pendiente',
+  status                  VARCHAR(20)  NOT NULL DEFAULT 'nuevo',
+  payment_reference       VARCHAR(80)  NULL,
+  payment_transaction_id  VARCHAR(80)  NULL,
+  payment_details         TEXT NULL,
+  stock_restored          TINYINT(1) NOT NULL DEFAULT 0,
+  admin_notes             TEXT NULL,
+  paid_at                 DATETIME NULL,
+  created_at              DATETIME NOT NULL,
+  updated_at              DATETIME NULL,
+  UNIQUE KEY uq_orders_number (order_number),
+  KEY idx_orders_user (user_id),
+  KEY idx_orders_status (status),
+  KEY idx_orders_payment_status (payment_status),
+  KEY idx_orders_reference (payment_reference),
+  KEY idx_orders_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS order_items;
+CREATE TABLE order_items (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_id      INT UNSIGNED NOT NULL,
+  product_id    INT UNSIGNED NULL,
+  product_name  VARCHAR(190) NOT NULL,
+  product_type  VARCHAR(20)  NOT NULL DEFAULT 'fisico',
+  sku           VARCHAR(80)  NULL,
+  unit_price    DECIMAL(12,2) NOT NULL,
+  quantity      INT NOT NULL,
+  line_total    DECIMAL(12,2) NOT NULL,
+  KEY idx_order_items_order (order_id),
+  CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS order_history;
+CREATE TABLE order_history (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_id    INT UNSIGNED NOT NULL,
+  message     VARCHAR(255) NOT NULL,
+  created_by  VARCHAR(150) NULL,
+  created_at  DATETIME NOT NULL,
+  KEY idx_order_history_order (order_id),
+  CONSTRAINT fk_order_history_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Mensajes del formulario "Realiza tu consulta"
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS contact_messages;
+CREATE TABLE contact_messages (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(150) NOT NULL,
+  phone       VARCHAR(40)  NULL,
+  email       VARCHAR(190) NULL,
+  message     TEXT NOT NULL,
+  source      VARCHAR(190) NULL,
+  ip          VARCHAR(45)  NULL,
+  is_read     TINYINT(1) NOT NULL DEFAULT 0,
+  created_at  DATETIME NOT NULL,
+  KEY idx_contact_messages_read (is_read, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;

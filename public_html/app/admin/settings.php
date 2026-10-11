@@ -1,0 +1,93 @@
+<?php
+/**
+ * Campos de la pantalla /admin/ajustes/ agrupados por pestaña.
+ * Tipos: text, textarea, email, number, money, checkbox, secret, image.
+ */
+return [
+    'negocio' => [
+        'title' => 'Datos del negocio',
+        'fields' => [
+            'business_name'    => ['label' => 'Nombre del negocio', 'default' => 'Medicina Estética Rionegro · Dra. Natalia Elejalde'],
+            'phone'            => ['label' => 'Teléfono visible', 'default' => '314 696 2940'],
+            'whatsapp'         => ['label' => 'WhatsApp (con indicativo, solo números)', 'default' => '573146962940', 'help' => 'Ej: 573146962940'],
+            'whatsapp_message' => ['label' => 'Mensaje inicial de WhatsApp', 'default' => '¡Hola! Quiero más información sobre sus servicios.'],
+            'email'            => ['label' => 'Correo visible en la web', 'type' => 'email'],
+            'address'          => ['label' => 'Dirección completa', 'default' => 'Calle 42 #56-39 CC Savanna Plaza, oficina 801'],
+            'address_short'    => ['label' => 'Dirección corta (barra superior)', 'default' => 'Rionegro Centro comercial Savanna plaza, oficina 801'],
+            'city'             => ['label' => 'Ciudad', 'default' => 'Rionegro, Antioquia'],
+            'maps_query'       => ['label' => 'Búsqueda en Google Maps', 'default' => 'Calle 42 #56-39 CC Savana Plaza OF 801, Rionegro, Antioquia', 'help' => 'Texto o coordenadas que se muestran en el mapa de contacto.'],
+            'instagram'        => ['label' => 'Instagram (URL)', 'default' => 'https://www.instagram.com/medicinaesteticarionegro/'],
+            'facebook'         => ['label' => 'Facebook (URL)'],
+            'tiktok'           => ['label' => 'TikTok (URL)'],
+            'hours_weekdays'   => ['label' => 'Horario lunes a viernes', 'default' => '08:00 am – 06:00 pm'],
+            'hours_saturday'   => ['label' => 'Horario sábados', 'default' => '08:00 am – 12:00 pm'],
+            'hours_sunday'     => ['label' => 'Domingos y festivos', 'default' => 'Cerrado'],
+            'hours_note'       => ['label' => 'Nota de horario', 'default' => 'Solo atendemos dos sábados del mes'],
+        ],
+    ],
+    'correos' => [
+        'title' => 'Notificaciones',
+        'fields' => [
+            'contact_email' => ['label' => 'Correo que recibe las consultas del formulario', 'type' => 'email'],
+            'orders_email'  => ['label' => 'Correo que recibe los pedidos de la tienda', 'type' => 'email'],
+        ],
+    ],
+    'tienda' => [
+        'title' => 'Tienda y envíos',
+        'fields' => [
+            'shop_enabled'            => ['label' => 'Mostrar la tienda en el menú', 'type' => 'checkbox', 'default' => '1'],
+            'shop_notice'             => ['label' => 'Aviso en la tienda (opcional)', 'help' => 'Ej: Envíos gratis por compras superiores a $200.000'],
+            'shipping_cost'           => ['label' => 'Costo de envío nacional (COP)', 'type' => 'money', 'default' => '15000'],
+            'free_shipping_threshold' => ['label' => 'Envío gratis desde (COP, 0 = nunca)', 'type' => 'money', 'default' => '0'],
+            'pickup_enabled'          => ['label' => 'Permitir recoger en el consultorio', 'type' => 'checkbox', 'default' => '1'],
+            'low_stock_threshold'     => ['label' => 'Alerta de inventario bajo (unidades)', 'type' => 'number', 'default' => '3'],
+            'pending_order_hours'     => ['label' => 'Cancelar pagos en línea no completados después de (horas)', 'type' => 'number', 'default' => '48'],
+        ],
+    ],
+    'pagos' => [
+        'title' => 'Métodos de pago',
+        'fields' => [
+            'wompi_enabled'          => ['label' => 'Activar pagos en línea con Wompi', 'type' => 'checkbox', 'default' => '0'],
+            'wompi_public_key'       => ['label' => 'Wompi · Llave pública', 'help' => 'Empieza por pub_prod_ (producción) o pub_test_ (pruebas).'],
+            'wompi_integrity_secret' => ['label' => 'Wompi · Secreto de integridad', 'type' => 'secret', 'help' => 'En el panel de Wompi: Desarrolladores → Secretos para integración técnica.'],
+            'wompi_events_secret'    => ['label' => 'Wompi · Secreto de eventos', 'type' => 'secret', 'help' => 'URL de eventos a configurar en Wompi: https://TU-DOMINIO/pago/wompi/eventos/'],
+            'pay_transfer_enabled'   => ['label' => 'Aceptar transferencia bancaria', 'type' => 'checkbox', 'default' => '1'],
+            'bank_details'           => ['label' => 'Datos para transferencia', 'type' => 'textarea', 'default' => "Banco: \nTipo de cuenta: \nNúmero: \nTitular: \nNIT/CC: \nEnvía el comprobante por WhatsApp indicando tu número de pedido."],
+            'pay_cod_enabled'        => ['label' => 'Aceptar pago contra entrega', 'type' => 'checkbox', 'default' => '0'],
+            'pay_whatsapp_enabled'   => ['label' => 'Permitir coordinar el pago por WhatsApp', 'type' => 'checkbox', 'default' => '1'],
+        ],
+    ],
+    'oferta' => [
+        'title' => 'Oferta de primera vez',
+        'fields' => [
+            'offer_title'  => ['label' => 'Título', 'default' => '¡Oferta de primera vez!'],
+            'offer_text'   => ['label' => 'Texto', 'type' => 'textarea', 'default' => 'Si adquieres alguno de nuestros paquetes de tratamiento médico por nuestra página web, recibe un descuento del 10% y adicional a esto tu consulta será completamente gratuita.'],
+            'offer_coupon' => ['label' => 'Cupón asociado (opcional)', 'default' => 'PRIMERAVEZ', 'help' => 'Se muestra en la sección para que el cliente lo use en la tienda.'],
+        ],
+    ],
+    'ingles' => [
+        'title' => 'Textos en inglés',
+        'fields' => [
+            'address_short_en'      => ['label' => 'Dirección corta (barra superior)', 'default' => 'Rionegro, Savanna Plaza Mall, office 801'],
+            'hours_sunday_en'       => ['label' => 'Domingos y festivos', 'default' => 'Closed'],
+            'hours_note_en'         => ['label' => 'Nota de horario', 'default' => 'We are open only two Saturdays a month'],
+            'whatsapp_message_en'   => ['label' => 'Mensaje inicial de WhatsApp', 'default' => 'Hi! I would like more information about your services.'],
+            'offer_title_en'        => ['label' => 'Oferta: título', 'default' => 'First-Time Offer!'],
+            'offer_text_en'         => ['label' => 'Oferta: texto', 'type' => 'textarea', 'default' => 'Purchase any of our medical treatment packages through our website and get a 10% discount — plus your consultation is completely free.'],
+            'shop_notice_en'        => ['label' => 'Aviso en la tienda'],
+            'bank_details_en'       => ['label' => 'Datos para transferencia', 'type' => 'textarea', 'default' => "Bank: \nAccount type: \nAccount number: \nAccount holder: \nTax ID: \nPlease send the payment receipt via WhatsApp with your order number."],
+            'home_seo_title_en'     => ['label' => 'Título de la página de inicio', 'default' => 'Aesthetic Medicine in Rionegro, Colombia | Dr. Natalia Elejalde'],
+            'home_meta_description_en' => ['label' => 'Descripción del inicio para Google', 'type' => 'textarea', 'default' => 'Aesthetic, anti-aging and longevity medicine in Rionegro, Antioquia (Colombia). Facial, body, hair, laser and intimate rejuvenation treatments with Dr. Natalia Elejalde.'],
+        ],
+    ],
+    'seo' => [
+        'title' => 'SEO y analítica',
+        'fields' => [
+            'home_seo_title'           => ['label' => 'Título de la página de inicio', 'default' => 'Medicina Estética Rionegro: Expertos en Belleza | Dra. Natalia Elejalde'],
+            'home_meta_description'    => ['label' => 'Descripción del inicio para Google', 'type' => 'textarea'],
+            'google_analytics_id'      => ['label' => 'Google Analytics 4 (ID de medición)', 'help' => 'Ej: G-XXXXXXXXXX'],
+            'meta_pixel_id'            => ['label' => 'Píxel de Meta (Facebook/Instagram)', 'help' => 'Solo el número del píxel.'],
+            'google_site_verification' => ['label' => 'Código de verificación de Google Search Console'],
+        ],
+    ],
+];

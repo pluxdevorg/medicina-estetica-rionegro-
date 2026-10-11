@@ -1,0 +1,3997 @@
+-- =====================================================================
+--  Datos iniciales: contenido del sitio (extraído del sitio anterior),
+--  ajustes, páginas legales y tienda de ejemplo.
+--  Importar DESPUÉS de schema.sql.
+--
+--  IMPORTANTE: los productos con referencia "DEMO-" son de ejemplo.
+--  Edita sus precios/fotos o elimínalos desde /admin/productos/.
+-- =====================================================================
+
+SET NAMES utf8mb4;
+
+INSERT INTO settings (setting_key, setting_value) VALUES
+('email', 'dranataliaelejalde@outlook.com'),
+('contact_email', 'dranataliaelejalde@outlook.com'),
+('orders_email', 'dranataliaelejalde@outlook.com'),
+('offer_title_en', 'First-Time Offer!');
+
+INSERT INTO treatment_categories (id, name, name_en, slug, description, description_en, icon, sort_order, is_active) VALUES
+(1, 'Tratamientos faciales', 'Facial treatments', 'faciales', 'Armonización, inyectables y rejuvenecimiento facial: rosácea, acné, manchas y cicatrices.', 'Facial harmonization, injectables and facial rejuvenation: rosacea, acne, dark spots and scars.', 'elementor/thumbs/1-rdchr6al1d6tcbox7nwzpu4dswq8b1n7tn1fx8dbh8.png', 1, 1),
+(2, 'Cuidado de la piel', 'Skin care', 'piel', 'Limpiezas profundas, peelings, despigmentación y protocolos para una piel sana y luminosa.', 'Deep cleansing, peels, depigmentation and protocols for healthy, radiant skin.', 'elementor/thumbs/5-1-rdchwu9k8ey1bpgn4m318wnepisvpd4yxolt29yvz0.png', 2, 1),
+(3, 'Tratamientos capilares', 'Hair treatments', 'capilares', 'Prevención y tratamiento de la caída del cabello y fortalecimiento de la fibra capilar.', 'Prevention and treatment of hair loss and strengthening of the hair fiber.', 'elementor/thumbs/4-1-rdchww58m30lyxdwtmwadw6bwajm4rcflxws0tw3mk.png', 3, 1),
+(4, 'Tratamientos corporales', 'Body treatments', 'corporales', 'Moldeamiento y reducción, celulitis, flacidez, fibrosis, glúteos y tonificación muscular.', 'Body contouring and reduction, cellulite, skin laxity, fibrosis, buttocks and muscle toning.', 'elementor/thumbs/2-1-rdchwzwldf5r9d8g7oisnv869u12zjrcygipxxqixo.png', 4, 1),
+(5, 'Rejuvenecimiento íntimo y postparto', 'Intimate rejuvenation & postpartum', 'intimo', 'Rejuvenecimiento vaginal y vulvar, incontinencia urinaria, despigmentación íntima y recuperación postparto.', 'Vaginal and vulvar rejuvenation, urinary incontinence, intimate depigmentation and postpartum recovery.', 'elementor/thumbs/6-1-rdchwsdvuqvgohjdfl9s3x4hir259yxi9fau3q1obg.png', 5, 1),
+(6, 'Láser y tecnología', 'Laser & technology', 'laser', 'Depilación láser de alta potencia, láser CO2, ND YAG, IPL, lipólisis láser y retiro de lesiones.', 'High-power laser hair removal, CO2 laser, ND YAG, IPL, laser lipolysis and lesion removal.', 'elementor/thumbs/3-1-rdchwy0wzr36m5b6inpjivp932ack5jwa77qzdtba4.png', 6, 1),
+(7, 'Bienestar y medicina integral', 'Wellness & integrative medicine', 'bienestar', 'Sueroterapia, tratamiento metabólico y terapia neural para tu bienestar integral.', 'IV therapy, metabolic treatment and neural therapy for your overall well-being.', NULL, 7, 1);
+
+INSERT INTO treatments (id, category_id, slug, title, card_title, excerpt, image, intro_html, body_html, for_women, for_men, has_page, is_featured, is_active, sort_order, seo_title, meta_description, created_at, updated_at, title_en, card_title_en, excerpt_en, intro_html_en, body_html_en, seo_title_en, meta_description_en) VALUES
+(1, 1, 'armonizacion-facial', 'Armonización Facial', NULL, 'La armonización facial es un procedimiento mediante el que estudiamos el rostro en su conjunto con el objetivo de mejorar su simetría y adelantarnos al envejecimiento. Esta forma integral de abordar los signos de la…', '2025/01/ARMONIZACION-FACIAL-RIONEGRO--683x1024.jpg', '<p>La armonización facial es un procedimiento mediante el que estudiamos el rostro en su conjunto con el objetivo de mejorar su simetría y adelantarnos al envejecimiento. Esta forma integral de abordar los signos de la edad ha demostrado unos resultados más naturales que con simples retoques aislados.</p>
+<p>La armonización facial garantiza un resultado individualizado para cada persona; los rasgos del rostro de cada paciente son considerados y respetados, asegurando un resultado mucho más natural. Los rellenos realizados con esta técnica proporcionarán un efecto lifting sin ningún tipo de intervención quirúrgica y también la corrección de arrugas y otros signos de la edad. Los resultados son rápidamente visibles, con mínimos efectos secundarios y apenas molestias en el momento de la aplicación.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>perdida de volumen </li><li>envejecimiento </li><li>perdida de luminosidad y vitalidad e la piel </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Se recomienda evitar tomar aspirina,</li><li>medicamentos anticoagulantes y antiinflamatorios durante la semana previa a la realización del tratamiento</li><li>no aplicar ningún tipo de cremas de en rostro en día del tratamiento</li></ul>
+<p><strong>DURACIÓN: </strong></p>
+<p>depende del tratamiento a realizar </p>
+<p><strong>DOLOR:</strong></p>
+<p>depende del tratamiento a realizar </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y lactancia</li><li>Enfermedades autoinmunes o inflamatorias</li><li>Enfermedades cutáneas activas</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar la exposición al sol </li><li>Evitar exposición temperaturas durante la primera semana</li><li>Evitar el ejercicio intenso durante las primeras 24horas </li><li>No dormir sobre las áreas inyectadas </li><li>No aplicar ningún tipo de cremas no autorizadas por la doctora </li><li>En caso de dolor extremo, morado muy oscuro o zonas muy blancas avisar a la doctora </li><li>En caso de tratamientos para la piel con láser aplicar cicatrizante e hidratante recomendado por la doctora</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Hinchazón</li><li>Enrojecimiento </li><li>Hematomas</li><li>Ardor </li></ul>', 1, 0, 1, 1, 1, 10, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Facial Harmonization', NULL, 'Facial harmonization is a procedure in which we assess the face as a whole with the goal of improving its symmetry and getting ahead of aging. This comprehensive approach to addressing the signs of…', '<p>Facial harmonization is a procedure in which we assess the face as a whole with the goal of improving its symmetry and getting ahead of aging. This comprehensive approach to addressing the signs of aging has been shown to deliver more natural results than simple isolated touch-ups.</p>
+<p>Facial harmonization ensures an individualized result for each person; each patient''s facial features are taken into account and respected, ensuring a much more natural result. Fillers performed with this technique provide a lifting effect without any kind of surgery, as well as correcting wrinkles and other signs of aging. Results are visible quickly, with minimal side effects and very little discomfort during application.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Volume loss</li><li>Aging</li><li>Loss of skin radiance and vitality</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>It is recommended to avoid taking aspirin,</li><li>anticoagulant and anti-inflammatory medications during the week before the treatment</li><li>Do not apply any creams to your face on the day of the treatment</li></ul>
+<p><strong>DURATION: </strong></p>
+<p>Depends on the treatment to be performed</p>
+<p><strong>PAIN:</strong></p>
+<p>Depends on the treatment to be performed</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding</li><li>Autoimmune or inflammatory diseases</li><li>Active skin conditions</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid sun exposure</li><li>Avoid exposure to extreme temperatures during the first week</li><li>Avoid strenuous exercise during the first 24 hours</li><li>Do not sleep on the injected areas</li><li>Do not apply any creams not approved by the doctor</li><li>If you experience extreme pain, very dark bruising, or very white areas, notify the doctor</li><li>For laser skin treatments, apply the healing ointment and moisturizer recommended by the doctor</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling</li><li>Redness</li><li>Bruising</li><li>Burning sensation</li></ul>', NULL, NULL),
+(2, 1, 'toxina-botulinica-botox', 'Toxina Botulínica - Botox', 'Toxina Botulínica - Botox', 'Su uso más común es la inyección en cantidades minúsculas en puntos estratégicos de la cara para tratar y minimizar los surcos y arrugas de expresión. También está indicado su uso para tratar la sudoración excesiva o…', '2025/01/TOXINA-BOTULINICA-BOTOX-RIONEGRO-1024x683.jpg', '<p>Su uso más común es la inyección en cantidades minúsculas en puntos estratégicos de la cara para tratar y minimizar los surcos y arrugas de expresión.</p>
+<p>También está indicado su uso para tratar la sudoración excesiva o hiperhidrosis y bruxismo.</p>', '<p><strong>TRATAMIENTO PARA ARRUGAS FINAS </strong></p>
+<p>La toxina botulínica actúa disminuyendo la contracción de los músculos faciales temporalmente, dejando la piel tersa y tonificada, corrigiendo las <a href="https://www.topdoctors.es/diccionario-medico/arrugas">arrugas</a> y previniendo su progresión. Las inyecciones de toxina botulínica debilitan y paralizan determinados músculos, bloqueando algunos nervios.</p>
+<p>Los efectos de la inyección no son inmediatos, se empiezan a revelar una vez transcurridos ocho a trece días, dependiendo de cada paciente. Los resultados son altamente satisfactorios.</p>
+<p>Además, según el paciente el efecto de la toxina botulínica puede durar entre tres y cuatro meses, por lo que, para mantenerlo, se deberán realizar tratamientos de recordatorio.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>disminuir la tensión y relajar los músculos que nos generan las arugas faciales.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACIÓN: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y Lactancia.</li><li>Trastornos neuromusculares</li><li>Uso de antibióticos de tipo aminoglucosidos</li><li>Aplicación reciente, 4 meses previos.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No hacer deporte durante 24 horas después de su aplicación </li></ul>
+<ul><li>Evitar el sol </li></ul>
+<ul><li>No tocar ni masajear la zona </li></ul>
+<ul><li>No acostarse en las próximas 4 horas después de la aplicación </li></ul>
+<ul><li>No realizar ejercicio físico intenso </li></ul>
+<ul><li>Evitar gesticulación brusca</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción</li></ul>
+<p><strong>TRATAMIENTO DE BRUXISMO </strong></p>
+<p>El bruxismo es un hábito involuntario que provoca que las personas aprieten y contraigan la mandíbula fuertemente, haciendo rechinar los dientes sin ningún objetivo funcional.</p>
+<p>El tratamiento para el bruxismo con bótox consiste en la infiltración de toxina botulínica en los músculos maseteros con el objetivo de relajarlos y poder eliminar la fuerza excesiva que realizan a diario.</p>
+<p>Es un tratamiento ambulatorio y poco invasivo. El paciente será sometido a una evaluación estética integral, donde la doctora Natalia Elejalde evaluarán su caso y estimarán cuántas unidades de bótox se utilizarán según sus necesidades.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>disminuir la tensión y relajar los músculos maseteros cuando existe bruxismo.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>3/10 </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo y Lactancia.</li><li>Trastornos neuromusculares</li><li>Uso de antibióticos de tipo aminoglucosidos</li><li>Aplicación reciente, 4 meses previos.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No hacer deporte durante 24 horas después de su aplicación </li></ul>
+<ul><li>Evitar el sol </li></ul>
+<ul><li>No tocar ni masajear la zona </li></ul>
+<ul><li>No acostarse en las próximas 4 horas después de la aplicación </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción</li></ul>
+<p><strong>TRATAMIENTO PARA HIPERHIDROSIS </strong></p>
+<p>La toxina botulínica para la hiperhidrosis tiene una alta efectividad en todos los casos.</p>
+<p>El tratamiento de la hiperhidrosis con toxina botulínica tiene una duración de entre 4 y 6 meses. Este periodo de tiempo depende en gran medida de dos factores: el primero, por supuesto, de la propia persona y su adaptación al tratamiento; el segundo de si estamos hablando de una primera sesión o el paciente ya se ha realizado el tratamiento en alguna ocasión. La toxina botulínica tiene un efecto más duradero conforme más se aplica.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>disminuir la sudoración excesiva en axilas y palmas de la mano </li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en la zona el día de la sesión</li></ul>
+<p><strong>DURACIÓN: </strong>20 min </p>
+<p><strong>DOLOR: </strong>3/10 </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y Lactancia.</li><li>Trastornos neuromusculares</li><li>Uso de antibióticos de tipo aminoglucosidos</li><li>Aplicación reciente, 4 meses previos.</li><li>Hipersensibilidad a la toxina </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No hacer deporte durante 24 horas después de su aplicación </li></ul>
+<ul><li>Evitar el sol </li></ul>
+<ul><li>No tocar ni masajear la zona </li></ul>
+<ul><li>No acostarse en las próximas 4 horas después de la aplicación </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción</li><li>Picor</li></ul>', 1, 0, 1, 1, 1, 20, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Botulinum Toxin - Botox', 'Botulinum Toxin - Botox', 'Its most common use is injection in tiny amounts at strategic points on the face to treat and minimize expression lines and wrinkles. It is also indicated for treating excessive sweating or…', '<p>Its most common use is injection in tiny amounts at strategic points on the face to treat and minimize expression lines and wrinkles.</p>
+<p>It is also indicated for treating excessive sweating (hyperhidrosis) and bruxism.</p>', '<p><strong>TREATMENT FOR FINE WRINKLES</strong></p>
+<p>Botulinum toxin works by temporarily reducing the contraction of the facial muscles, leaving the skin smooth and toned, correcting <a href="https://www.topdoctors.es/diccionario-medico/arrugas">wrinkles</a> and preventing them from progressing. Botulinum toxin injections weaken and paralyze specific muscles by blocking certain nerves.</p>
+<p>The effects of the injection are not immediate; they begin to show after eight to thirteen days, depending on the patient. Results are highly satisfactory.</p>
+<p>In addition, depending on the patient, the effect of botulinum toxin can last between three and four months, so touch-up treatments will be needed to maintain it.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>To reduce tension and relax the muscles that cause facial wrinkles.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes</p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Use of aminoglycoside antibiotics</li><li>Recent application (within the previous 4 months).</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>No sports for 24 hours after the application</li></ul>
+<ul><li>Avoid the sun</li></ul>
+<ul><li>Do not touch or massage the area</li></ul>
+<ul><li>Do not lie down for 4 hours after the application</li></ul>
+<ul><li>No strenuous physical exercise</li></ul>
+<ul><li>Avoid exaggerated facial expressions</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site</li></ul>
+<p><strong>BRUXISM TREATMENT</strong></p>
+<p>Bruxism is an involuntary habit that causes people to clench and tighten their jaw forcefully, grinding their teeth with no functional purpose.</p>
+<p>Bruxism treatment with Botox consists of injecting botulinum toxin into the masseter muscles in order to relax them and eliminate the excessive force they exert every day.</p>
+<p>It is an outpatient, minimally invasive treatment. The patient will undergo a comprehensive aesthetic evaluation, in which Dr. Natalia Elejalde will assess the case and estimate how many units of Botox will be needed according to the patient''s needs.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>To reduce tension and relax the masseter muscles when bruxism is present.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes</p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Use of aminoglycoside antibiotics</li><li>Recent application (within the previous 4 months).</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>No sports for 24 hours after the application</li></ul>
+<ul><li>Avoid the sun</li></ul>
+<ul><li>Do not touch or massage the area</li></ul>
+<ul><li>Do not lie down for 4 hours after the application</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site</li></ul>
+<p><strong>HYPERHIDROSIS TREATMENT</strong></p>
+<p>Botulinum toxin for hyperhidrosis is highly effective in all cases.</p>
+<p>Hyperhidrosis treatment with botulinum toxin lasts between 4 and 6 months. This period depends largely on two factors: first, of course, on the person and how they respond to the treatment; second, on whether it is a first session or the patient has had the treatment before. Botulinum toxin has a longer-lasting effect the more it is applied.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>To reduce excessive sweating of the underarms and the palms of the hands</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not have any creams applied to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 min</p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Use of aminoglycoside antibiotics</li><li>Recent application (within the previous 4 months).</li><li>Hypersensitivity to the toxin</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>No sports for 24 hours after the application</li></ul>
+<ul><li>Avoid the sun</li></ul>
+<ul><li>Do not touch or massage the area</li></ul>
+<ul><li>Do not lie down for 4 hours after the application</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site</li><li>Itching</li></ul>', NULL, NULL),
+(3, 1, 'rejuvenecimiento-facial-con-hilos', 'Rejuvenecimiento Facial con Hilos', NULL, 'Tratamiento estético no quirúrgico que redefine el contorno del rostro, mejora la firmeza de la piel y estimula la producción de colágeno. Mediante hilos reabsorbibles, se logra un efecto lifting natural, inmediato y…', '2025/01/HILOS-TENSORES-RIONEGRO-683x1024.jpg', '<p>Tratamiento estético no quirúrgico que redefine el contorno del rostro, mejora la firmeza de la piel y estimula la producción de colágeno. Mediante hilos reabsorbibles, se logra un efecto lifting natural, inmediato y progresivo, sin necesidad de cirugía ni largos tiempos de recuperación.</p>', '<p><strong>HILOS TENSORES</strong></p>
+<p>Los Hilos Tensores son una de las técnicas de medicina estética más efectivas para rejuvenecer el rostro. Creando una pequeña sensación de tensión en la piel, el paciente podrá eliminar arrugas, mejorar la flacidez facial tan frecuente con el paso de los años y activar la producción natural de colágeno y elastina. Considerado por la medicina como el lifting facial sin cirugía<strong>.</strong></p>
+<p>El número de hilos que se requieren para cada caso varía según el tipo de piel y la afección que se quiera tratar. Los hilos tensores pueden ser utilizados tanto en el rostro como en la zona corporal y dependiendo de su uso tendrán una longitud variable.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Paciente con flacidez fácil.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tomar alcohol 2 días antes del procedimiento </li><li>Asistir sin maquillaje ni cremas aplicadas en el rostro a la cita</li></ul>
+<p><strong>DURACIÓN: </strong>Aproximadamente 40 min </p>
+<p><strong>DOLOR: </strong>4/10 anestesia topica </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Mujeres embarazadas o lactantes</li><li>Personas con enfermedades inmunológicas</li><li>Diabetes no controlada</li><li>Alergia a sutura</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar ejercicio intenso </li><li>Evitar exponerse al sol </li><li>No frotar ni tocar la zona tratada </li><li>Evitar dormir boca abajo</li><li>Evitar el consumo de alcohol</li><li>Evitar masticar abriendo la boca</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Hematomas </li><li>Dolor</li><li>Rechazo del hilo </li><li>Inflamación</li></ul>
+<p><strong>HILOS DE COLAGENO </strong></p>
+<p>Es un tratamiento estético donde se utilizan hilos reabsorbibles para mejorar la firmeza y la estructura de la piel. Estos hilos están hechos de un material biocompatible, ácido proliláctico y se insertan debajo de la piel para estimular la producción de colágeno y mejorar la elasticidad facial. Es procedimiento mínimamente invasivo que puede ayudar a reducir la flacidez y mejorar el contorno facial, aunque los resultados pueden variar según la persona y el tipo de hilo utilizado </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Mejorar la estimulación de colágeno y elastina en a piel </li></ul>
+<ul><li>Reducir la flacidez facial</li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No aplicar ningún tipo de cremas o maquillaje en el rostro el día del procedimiento </li></ul>
+<p><strong>DURACIÓN: </strong>40 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia topica </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>embarazo o lactancia </li></ul>
+<ul><li>infecciones activas </li></ul>
+<ul><li>piel sensible </li></ul>
+<ul><li>trastornos de coagulación</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar manipular la zona tratada</li></ul>
+<ul><li>Evitar el ejercicio intenso </li></ul>
+<ul><li>No exponerse al sol </li></ul>
+<ul><li>Seguir indicaciones medicas</li></ul>
+<ul><li>En caso de dolor extremo avisar al medico</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación </li></ul>
+<ul><li>Enrojecimiento</li></ul>
+<ul><li>Sensibilidad o dolor </li></ul>
+<ul><li>Hematomas</li></ul>
+<ul><li>Irregularidad facial temporal</li></ul>
+<ul><li>Picazón </li></ul>
+<ul><li>Alergias a la sutura </li></ul>', 1, 0, 1, 1, 1, 30, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Facial Rejuvenation with Threads', NULL, 'A non-surgical aesthetic treatment that redefines the facial contour, improves skin firmness, and stimulates collagen production. Absorbable threads create a natural, immediate, and…', '<p>A non-surgical aesthetic treatment that redefines the facial contour, improves skin firmness, and stimulates collagen production. Absorbable threads create a natural, immediate, and progressive lifting effect, without the need for surgery or long recovery times.</p>', '<p><strong>THREAD LIFT</strong></p>
+<p>A thread lift is one of the most effective aesthetic medicine techniques for rejuvenating the face. By creating a slight sensation of tension in the skin, it allows the patient to eliminate wrinkles, improve the facial skin laxity that is so common with the passing years, and activate the natural production of collagen and elastin. In medicine, it is considered a facelift without surgery<strong>.</strong></p>
+<p>The number of threads required in each case varies depending on the skin type and the condition to be treated. Lifting threads can be used on both the face and the body, and their length will vary depending on their use.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with facial skin laxity.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not drink alcohol for 2 days before the procedure</li><li>Come to your appointment without makeup or creams on your face</li></ul>
+<p><strong>DURATION: </strong>Approximately 40 min</p>
+<p><strong>PAIN: </strong>4/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnant or breastfeeding women</li><li>People with immune disorders</li><li>Uncontrolled diabetes</li><li>Allergy to suture material</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid strenuous exercise</li><li>Avoid sun exposure</li><li>Do not rub or touch the treated area</li><li>Avoid sleeping face down</li><li>Avoid drinking alcohol</li><li>Avoid opening your mouth wide when chewing</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Bruising</li><li>Pain</li><li>Thread rejection</li><li>Swelling</li></ul>
+<p><strong>COLLAGEN THREADS</strong></p>
+<p>This is an aesthetic treatment that uses absorbable threads to improve the firmness and structure of the skin. These threads are made of a biocompatible material, polylactic acid, and are inserted under the skin to stimulate collagen production and improve facial elasticity. It is a minimally invasive procedure that can help reduce skin laxity and improve the facial contour, although results may vary depending on the person and the type of thread used.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Enhance collagen and elastin stimulation in the skin</li></ul>
+<ul><li>Reduce facial skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not apply any creams or makeup to your face on the day of the procedure</li></ul>
+<p><strong>DURATION: </strong>40 minutes</p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy or breastfeeding</li></ul>
+<ul><li>Active infections</li></ul>
+<ul><li>Sensitive skin</li></ul>
+<ul><li>Clotting disorders</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid handling the treated area</li></ul>
+<ul><li>Avoid strenuous exercise</li></ul>
+<ul><li>Avoid sun exposure</li></ul>
+<ul><li>Follow medical instructions</li></ul>
+<ul><li>If you experience extreme pain, notify your doctor</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling</li></ul>
+<ul><li>Redness</li></ul>
+<ul><li>Tenderness or pain</li></ul>
+<ul><li>Bruising</li></ul>
+<ul><li>Temporary facial irregularity</li></ul>
+<ul><li>Itching</li></ul>
+<ul><li>Allergy to suture material</li></ul>', NULL, NULL),
+(4, 1, 'tratamientos-de-tercio-superior-o-frente', 'Tratamientos de Tercio Superior o Frente', 'Tratamientos de Frente', 'Procedimientos estéticos diseñados para suavizar líneas de expresión, elevar las cejas y rejuvenecer la mirada. Se utilizan técnicas como la aplicación de toxina botulínica (Botox®), hilos tensores o bioestimulación…', '2025/01/TRATAMIENTO-FRENTE-RIONEGRO-1024x683.jpg', '<p>Procedimientos estéticos diseñados para suavizar líneas de expresión, elevar las cejas y rejuvenecer la mirada. Se utilizan técnicas como la aplicación de toxina botulínica (Botox®), hilos tensores o bioestimulación para lograr un aspecto más descansado, armónico y natural en la parte superior del rostro.</p>', '<p><strong>HILOS CEJAS O FOXY EYES </strong></p>
+<p>Los hilos tensores de cejas son una opción muy popular en el ámbito de la estética facial para levantar y reafirmar las cejas, mejorando así la apariencia del área de los ojos y del rosto en general.</p>
+<p>Los hilos tensores para las cejas son hilos reabsorbibles hechos de materiales biocompatibles, como el acido polilactivo o polidioxanona. Se utilizan para crear un efecto lifting en las cejas al estimular la producción de colageno y proporcionar soporte estructural</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Levantar y reafirmar las cejas</li></ul>
+<ul><li>Mejorar la apariencia del área de los ojos </li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener aplicado ninguna tipo de crema ni maquillaje en el rostro en día del procedimiento </li></ul>
+<p><strong>DURACIÓN: </strong>40 minutos </p>
+<p><strong>DOLOR: </strong>5/10 anestesia </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo o lactancia </li></ul>
+<ul><li>Sensibilidad </li><li>Alergia a la sutura </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar manipular la zona </li></ul>
+<ul><li>Evitar el uso de maquillajes y cremas no indicadas por la doctora </li></ul>
+<ul><li>No exponerse al sol</li></ul>
+<ul><li>No realizar ejercicio excesivo </li></ul>
+<ul><li>Seguir indicaciones medicas </li></ul>
+<p><strong>EFECTOS SECUNDARIOS: </strong></p>
+<ul><li>Inflamación</li></ul>
+<ul><li>Hematoma</li></ul>
+<ul><li>Sensibilidad o dolor en la zona tratada </li></ul>
+<p><strong>RELLENO DE TEMPORALES </strong></p>
+<p>La fosa temporal, situada a ambos lados y un poco por encima de los ojos, es una de las primeras áreas en mostrar signos de envejecimiento en el rostro, esta zona tiende a hundirse y arrugarse como consecuencia directa de los movimientos repetitivos que hacemos con los ojos y la pérdida progresiva de grasa.</p>
+<p>El relleno de ácido hialurónico aplicado en la fosa temporal, permite lograr revoluminizar la concavidad que se forma como consecuencia de la pérdida de volumen y así, rejuvenecer el óvalo facial dando una expresión más fresca y juvenil, permitiendo además corregir las líneas expresivas y arrugas en el lugar y dar un ligero efecto lift en la ceja</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Perdida de volumen en las fosas temporales </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión </li></ul>
+<p><strong>DURACION:</strong> 25 minutos</p>
+<p><strong>DOLOR:</strong> Dolor 3/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo y lactancia.</li><li>Trastornos neuromusculares</li><li>Aplicación reciente, 4 meses previos.</li><li>Alergias </li></ul>
+<p><strong>CUIDADOS POSTERIORES: </strong></p>
+<ul><li>No usar accesorios que hagan presión en los sitios de punción como: cascos, gorros, sombreros, o balacas</li><li>No usar cremas en casa, el día de la aplicación</li><li>No exposición solar directa hasta un 10 día después del tratamiento</li><li>No tocar ni masajear la zona de inyección.</li><li>En caso de morado o zonas blanquecinas avisar inmediatamente a su medico </li><li>evitar las saunas y los baños turcos</li><li>evitar el consumo de alcohol, y no tomar aspirinas ni antiinflamatorios</li><li>no realizar ejercicio por 24 horas </li></ul>
+<p><strong>EFECTOS SECUDARIOS:</strong> </p>
+<ul><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Puede producirse alguna asimetría en la cara ya que la base del propio rostro es asimétrico.</li></ul>
+<p><strong>TRATAMIENTO PARA ARRUGAS FINAS CON BOTOX</strong></p>
+<p>La toxina botulínica actúa disminuyendo la contracción de los músculos faciales temporalmente, dejando la piel tersa y tonificada, corrigiendo las <a href="https://www.topdoctors.es/diccionario-medico/arrugas">arrugas</a> y previniendo su progresión. Las inyecciones de toxina botulínica debilitan y paralizan determinados músculos, bloqueando algunos nervios.</p>
+<p>Los efectos de la inyección no son inmediatos, se empiezan a revelar una vez transcurridos ocho a trece días, dependiendo de cada paciente. Los resultados son altamente satisfactorios.</p>
+<p>Además, según el paciente el efecto de la toxina botulínica puede durar entre tres y cuatro meses, por lo que, para mantenerlo, se deberán realizar tratamientos de recordatorio.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>disminuir la tensión y relajar los músculos que nos generan las arugas faciales.</li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACIÓN: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y Lactancia.</li><li>Trastornos neuromusculares</li><li>Uso de antibióticos de tipo aminoglucosidos</li><li>Aplicación reciente, 4 meses previos.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No hacer deporte durante 24 horas después de su aplicación </li></ul>
+<ul><li>Evitar el sol </li></ul>
+<ul><li>No tocar ni masajear la zona </li></ul>
+<ul><li>No acostarse en las próximas 4 horas después de la aplicación </li></ul>
+<ul><li>No realizar ejercicio físico intenso </li></ul>
+<ul><li>Evitar gesticulación brusca</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción</li></ul>', 1, 0, 1, 0, 1, 40, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Upper Face and Forehead Treatments', 'Forehead Treatments', 'Aesthetic procedures designed to soften expression lines, lift the eyebrows, and rejuvenate the eye area. Techniques such as botulinum toxin (Botox®), thread lifts, or biostimulation are used…', '<p>Aesthetic procedures designed to soften expression lines, lift the eyebrows, and rejuvenate the eye area. Techniques such as botulinum toxin (Botox®), thread lifts, or biostimulation are used to achieve a more rested, balanced, and natural look in the upper part of the face.</p>', '<p><strong>BROW THREAD LIFT OR FOXY EYES</strong></p>
+<p>Brow lifting threads are a very popular option in facial aesthetics to lift and firm the eyebrows, improving the appearance of the eye area and the face in general.</p>
+<p>Brow lifting threads are absorbable threads made of biocompatible materials, such as polylactic acid or polydioxanone. They are used to create a lifting effect on the eyebrows by stimulating collagen production and providing structural support</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Lift and firm the eyebrows</li></ul>
+<ul><li>Improve the appearance of the eye area</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not have any cream or makeup on your face on the day of the procedure</li></ul>
+<p><strong>DURATION: </strong>40 minutes</p>
+<p><strong>PAIN: </strong>5/10, with anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy or breastfeeding</li></ul>
+<ul><li>Sensitivity</li><li>Allergy to suture material</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid handling the area</li></ul>
+<ul><li>Avoid using makeup and creams not recommended by the doctor</li></ul>
+<ul><li>Avoid sun exposure</li></ul>
+<ul><li>Avoid excessive exercise</li></ul>
+<ul><li>Follow medical instructions</li></ul>
+<p><strong>SIDE EFFECTS: </strong></p>
+<ul><li>Swelling</li></ul>
+<ul><li>Bruising</li></ul>
+<ul><li>Tenderness or pain in the treated area</li></ul>
+<p><strong>TEMPLE FILLER</strong></p>
+<p>The temporal fossa, located on both sides of the head and slightly above the eyes, is one of the first areas of the face to show signs of aging; this area tends to become hollow and wrinkled as a direct result of the repetitive movements we make with our eyes and the progressive loss of fat.</p>
+<p>Hyaluronic acid filler applied to the temporal fossa restores volume to the hollow that forms as a result of volume loss, rejuvenating the facial oval and giving a fresher, more youthful expression, while also correcting expression lines and wrinkles in the area and providing a slight brow-lift effect</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Volume loss in the temples</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION:</strong> 25 minutes</p>
+<p><strong>PAIN:</strong> 3/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Recent application (within the previous 4 months).</li><li>Allergies</li></ul>
+<p><strong>AFTERCARE: </strong></p>
+<ul><li>Do not wear accessories that put pressure on the injection sites, such as helmets, caps, hats, or headbands</li><li>Do not use creams at home on the day of the application</li><li>No direct sun exposure for 10 days after the treatment</li><li>Do not touch or massage the injection area.</li><li>If you notice bruising or whitish areas, notify your doctor immediately</li><li>Avoid saunas and steam rooms</li><li>Avoid alcohol, and do not take aspirin or anti-inflammatory drugs</li><li>Do not exercise for 24 hours</li></ul>
+<p><strong>SIDE EFFECTS:</strong> </p>
+<ul><li>Erythema (redness)</li><li>Pruritus (itching)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>Some facial asymmetry may occur, since the face itself is naturally asymmetrical.</li></ul>
+<p><strong>BOTOX TREATMENT FOR FINE WRINKLES</strong></p>
+<p>Botulinum toxin works by temporarily reducing the contraction of the facial muscles, leaving the skin smooth and toned, correcting <a href="https://www.topdoctors.es/diccionario-medico/arrugas">wrinkles</a> and preventing them from progressing. Botulinum toxin injections weaken and paralyze specific muscles by blocking certain nerves.</p>
+<p>The effects of the injection are not immediate; they begin to show after eight to thirteen days, depending on the patient. Results are highly satisfactory.</p>
+<p>In addition, depending on the patient, the effect of botulinum toxin can last between three and four months, so touch-up treatments will be needed to maintain it.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>To reduce tension and relax the muscles that cause facial wrinkles.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes</p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Use of aminoglycoside antibiotics</li><li>Recent application (within the previous 4 months).</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>No sports for 24 hours after the application</li></ul>
+<ul><li>Avoid the sun</li></ul>
+<ul><li>Do not touch or massage the area</li></ul>
+<ul><li>Do not lie down for 4 hours after the application</li></ul>
+<ul><li>No strenuous physical exercise</li></ul>
+<ul><li>Avoid exaggerated facial expressions</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site</li></ul>', NULL, NULL),
+(5, 1, 'tratamiento-de-parpados-caidos-o-blefarotopsis', 'Tratamiento de Párpados Caídos o Blefaroptosis', 'Tratamiento de Párpados Caídos', 'Procedimiento estético y funcional que corrige la caída del párpado superior, mejorando la apertura ocular y rejuveneciendo la mirada. Puede realizarse mediante técnicas no quirúrgicas como la aplicación de toxina…', '2025/01/TRATAMIENTO-PARPADOS-CAIDOS-RIONEGRO-683x1024.jpg', '<p>Procedimiento estético y funcional que corrige la caída del párpado superior, mejorando la apertura ocular y rejuveneciendo la mirada. Puede realizarse mediante técnicas no quirúrgicas como la aplicación de toxina botulínica o hilos tensores, o mediante cirugía (blefaroplastia), según el grado de caída y las necesidades del paciente.</p>', '<p><strong>TRATAMIENTO CON LASER CO2 </strong></p>
+<p>Consiste en una técnica no quirúrgica que utiliza un láser para corregir los párpados caídos y rejuvenecer la apariencia de los ojos. Mejora el aspecto de la piel, elimina manchas, exceso de piel y arrugas. Es excelente como primera opción para tratar por primera vez los párpados caídos. Y hay que tener en cuenta que también habrá que valorar la edad del paciente y la cantidad de piel excedente. </p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>La blefaroplastia no quirúrgica estaría indicada para aquellas personas que presentan piel sobrante en los párpados en diferentes situaciones:</li><li>Párpado superior con exceso de piel que envejece la mirada</li><li>Bolsas en párpado inferior que no sean de grasa</li><li>Líneas de deshidratación en la piel del párpado inferior</li><li>Arrugas perioculares, “patas de gallo”</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No consumir alcohol 2 días antes del procedimiento</li><li>Asistir sin maquillaje a la cita</li></ul>
+<p><strong>DURACIÓN: </strong>40 minutos </p>
+<p><strong>DOLOR: </strong>5/10 anestesia </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Pacientes con marcapasos </li><li>Cardiacos</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades en la piel </li><li>Pacientes alérgicos al acero quirúrgico </li><li>Embarazo y lactancia </li><li>Hipersensibilidad en la piel</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No use maquillaje sobre la zona tratada hasta que esté completamente sana</li><li>Evite exponer la zona tratada al sol hasta que haya cicatrizado por completo</li><li>hidratar el área tratada</li><li>aplicar cicatrizante indicado por la doctora 5 dias después del tratamiento </li><li>no aplicar ninguna crema que no sea autilizada por la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Infamación </li><li>Edema </li><li>Morados </li><li>Dolor leve </li></ul>
+<p><strong>TRATAMIENTO DE PARPADOS CON PLASMAGE</strong></p>
+<p>Es una técnica no invasiva que produce una quemadura superficial y controlada en cada área de disparo, provocando una retracción de la piel en la zona con la consiguiente mejoría en la elasticidad, textura y laxitud del párpado.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Tratar el exceso de piel en parpados superiores</li><li>Reducción de arrugas finas alrededor de los ojos </li><li>Mejora la flacidez de la piel de los parpados </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No aplicar ningún tipo de cremas al momento de la sesión </li><li>No consumir alcohol 2 días antes del procedimiento</li><li>No realizar otros tratamientos en la misma zona </li><li>Evitar el consumo de anticoagulantes </li></ul>
+<p><strong>DURACIÓN: </strong>40 minutos </p>
+<p><strong>DOLOR: </strong>5/10 anestesia </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Infecciones activas en la zona del tratamiento </li><li>Enfermedades de la piel </li><li>Embarazo y lactancia </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar exposición al sol directa </li><li>Evitar el uso de productos que puedan irritar la piel </li><li>No maquillar la zona </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación</li><li>Enrojecimiento</li><li>Pequeñas costras que desaparecen en pocos días</li></ul>', 1, 0, 1, 0, 1, 50, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Droopy Eyelid or Blepharoptosis Treatment', 'Droopy Eyelid Treatment', 'An aesthetic and functional procedure that corrects drooping of the upper eyelid, improving eye opening and rejuvenating the eye area. It can be performed with non-surgical techniques such as botulinum toxin…', '<p>An aesthetic and functional procedure that corrects drooping of the upper eyelid, improving eye opening and rejuvenating the eye area. It can be performed with non-surgical techniques such as botulinum toxin or thread lifts, or through surgery (blepharoplasty), depending on the degree of drooping and the patient''s needs.</p>', '<p><strong>CO2 LASER TREATMENT</strong></p>
+<p>This is a non-surgical technique that uses a laser to correct droopy eyelids and rejuvenate the appearance of the eyes. It improves the appearance of the skin and removes spots, excess skin, and wrinkles. It is an excellent first option for treating droopy eyelids for the first time. Keep in mind that the patient''s age and the amount of excess skin will also need to be assessed.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Non-surgical blepharoplasty is indicated for people who have excess eyelid skin in different situations:</li><li>Upper eyelid with excess skin that makes the eyes look older</li><li>Lower eyelid bags that are not caused by fat</li><li>Dehydration lines in the skin of the lower eyelid</li><li>Periocular wrinkles, “crow''s feet”</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not drink alcohol for 2 days before the procedure</li><li>Come to your appointment without makeup</li></ul>
+<p><strong>DURATION: </strong>40 minutes</p>
+<p><strong>PAIN: </strong>5/10, with anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Patients with pacemakers</li><li>Heart patients</li><li>History of cancer</li><li>Patients with skin infections or skin diseases</li><li>Patients allergic to surgical steel</li><li>Pregnancy and breastfeeding</li><li>Skin hypersensitivity</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not wear makeup on the treated area until it has fully healed</li><li>Avoid exposing the treated area to the sun until it has completely healed</li><li>Moisturize the treated area</li><li>Apply the healing ointment prescribed by the doctor 5 days after the treatment</li><li>Do not apply any cream that has not been authorized by the doctor</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Inflammation</li><li>Edema</li><li>Bruising</li><li>Mild pain</li></ul>
+<p><strong>EYELID TREATMENT WITH PLASMAGE</strong></p>
+<p>This is a non-invasive technique that produces a superficial, controlled burn at each pulse point, causing the skin in the area to retract, with a resulting improvement in the elasticity, texture, and laxity of the eyelid.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Treat excess skin on the upper eyelids</li><li>Reduce fine wrinkles around the eyes</li><li>Improve skin laxity of the eyelids</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied at the time of the session</li><li>Do not drink alcohol for 2 days before the procedure</li><li>Do not undergo other treatments in the same area</li><li>Avoid taking anticoagulants</li></ul>
+<p><strong>DURATION: </strong>40 minutes</p>
+<p><strong>PAIN: </strong>5/10, with anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Active infections in the treatment area</li><li>Skin diseases</li><li>Pregnancy and breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid direct sun exposure</li><li>Avoid using products that may irritate the skin</li><li>Do not apply makeup to the area</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling</li><li>Redness</li><li>Small scabs that disappear within a few days</li></ul>', NULL, NULL),
+(6, 1, 'relleno-de-ojeras', 'Relleno de Ojeras', NULL, 'El Tratamiento de las Ojeras con Ácido Hialurónico se ha convertido en un tratamiento cada vez más solicitado. Se llama Ojeras “Hundidas” o Valle de Lágrimas se debe a una pérdida de volumen en el surco de la ojera,…', '2025/01/TRATAMIENTO-OJERAS-RIONEGRO-683x1024.jpg', '<p>El Tratamiento de las Ojeras con Ácido Hialurónico se ha convertido en un tratamiento cada vez más solicitado. Se llama Ojeras “Hundidas” o Valle de Lágrimas se debe a una pérdida de volumen en el surco de la ojera, que hace que ésta sea más pronunciada y tenga una apariencia cansada.</p>
+<p>El Ácido Hialurónico es una gran opción para el tratamiento de las ojeras hundidas. El procedimiento consiste en inyectar el producto en la zona del surco lagrimal; es decir, debajo de la dermis y músculo, provocando un efecto de levantamiento. La profundidad de inyección es importante, pues evitará nódulos visibles, conseguirá un resultado uniforme, y la coloración oscura de las ojeras mejorará mucho.</p>
+<p>El procedimiento es reversible. Si el paciente no está a gusto o contento con el resultado se puede aplicar una sustancia que disuelve el ácido hialurónico en el plazo de horas, volviendo a su situación inicial sin problemas o efectos adversos.</p>', '<p><strong>INDICACIONES: </strong></p>
+<ul><li>Perdida de volumen en ojeras (ojeras hundidas) </li><li>Pacientes que refieren verse con apariencia cansada en ojeras </li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACIÓN: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y lactancia.</li><li>Trastornos neuromusculares</li><li>Aplicación reciente, 4 meses previos.</li><li>Alergias al medicamento </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar cremas en casa, el día de la aplicación</li><li>No exposición solar directa hasta un 10 día después del tratamiento</li><li>No tocar ni masajear la zona de inyección.</li><li>En caso de morado o zonas blanquecinas avisar inmediatamente a su medico </li><li>evitar las saunas y los baños turcos</li><li>evitar el consumo de alcohol, y no tomar aspirinas ni antiinflamatorios</li><li>no realizar ejercicio por 24 horas </li></ul>
+<p><strong>EFECTOS SECUNDARIOS: </strong></p>
+<ul><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li></ul>', 1, 0, 1, 0, 1, 60, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Under-Eye Filler', NULL, 'Under-eye treatment with hyaluronic acid has become an increasingly requested treatment. So-called “sunken” under-eyes, or tear trough hollows, are caused by a loss of volume in the under-eye groove,…', '<p>Under-eye treatment with hyaluronic acid has become an increasingly requested treatment. So-called “sunken” under-eyes, or tear trough hollows, are caused by a loss of volume in the under-eye groove, which makes the under-eye area more pronounced and gives it a tired appearance.</p>
+<p>Hyaluronic acid is a great option for treating sunken under-eyes. The procedure consists of injecting the product into the tear trough area, that is, beneath the dermis and muscle, creating a lifting effect. The injection depth is important, as it prevents visible nodules, achieves an even result, and greatly improves the dark coloring of the under-eye area.</p>
+<p>The procedure is reversible. If the patient is not comfortable or happy with the result, a substance that dissolves hyaluronic acid within hours can be applied, returning the area to its initial state without problems or adverse effects.</p>', '<p><strong>INDICATIONS: </strong></p>
+<ul><li>Volume loss under the eyes (sunken under-eyes)</li><li>Patients who feel their under-eye area makes them look tired</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes</p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Recent application (within the previous 4 months).</li><li>Allergy to the product</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not use creams at home on the day of the application</li><li>No direct sun exposure for 10 days after the treatment</li><li>Do not touch or massage the injection area.</li><li>If you notice bruising or whitish areas, notify your doctor immediately</li><li>Avoid saunas and steam rooms</li><li>Avoid alcohol, and do not take aspirin or anti-inflammatory drugs</li><li>Do not exercise for 24 hours</li></ul>
+<p><strong>SIDE EFFECTS: </strong></p>
+<ul><li>Erythema (redness)</li><li>Pruritus (itching)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li></ul>', NULL, NULL),
+(7, 1, 'bichectomia-no-invasiva', 'Bichectomía No Invasiva', NULL, 'La bichectomía química, es un procedimiento por el cual, a través de enzimas quemadoras de grasa localizada, se obtiene la destrucción del tejido adiposo localizado en pequeñas zonas del rostro (Mejillas). La terapia…', '2025/01/BICHECTOMIA-NO-INVASIVA-RIONEGRO-1024x683.jpg', '<p>La bichectomía química, es un procedimiento por el cual, a través de enzimas quemadoras de grasa localizada, se obtiene la destrucción del tejido adiposo localizado en pequeñas zonas del rostro (Mejillas).</p>
+<p>La terapia enzimática es un método moderno que inyecta enzimas locales como lipasa, colagenasa, hialuronidasa y liasa en la piel y el tejido subcutáneo para reducir la grasa localizada, en este caso la grasa ubicada en las mejillas.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que buscan que las mejillas se vean más estilizadas y mejorar la apariencia de tu rostro</li><li>Armonización fácil </li><li>Pacientes con exceso de grasa en las mejillas </li><li>Rejuvenece la expresión facial y tensa la piel.</li><li>Pacientes que prefieren los procedimientos no invasivos que ofrece resultados en poco tiempo, no requiere largos periodos de recuperación y con resultados que persisten en el tiempo</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>4/10 </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>No realizarlo en estado de embarazo o lactancia.</li><li>No realizarlo si hay historial de alergias al ácido hialurónico o alguna de las enzimas.</li><li>No realizar si se encuentra en tratamiento oncológico (activo en los últimos 6 meses).</li><li>No realizarlo si se encuentra en tratamiento con antibióticos, antihistamínicos, corticoesteroides, betabloqueadores, retinoides, ácido azelaico, terapias anti acné o cuyo tratamiento haya finalizado en 2 semanas anteriores.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantener una dieta balanceada.</li><li>Beber abundante agua.</li><li>No aplicar compresas frías o hielo.</li><li>Evitar piscinas y sauna por 1 semana.</li><li>Seguir las instrucciones de su especialista.</li><li>No realizar otros tratamientos en la zona posterior al tratamiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Malestar general, que se reducen con el uso de analgésicos antiinflamatorios no esteroides (AINEs).</li></ul>', 1, 0, 1, 0, 1, 70, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Non-Surgical Buccal Fat Reduction', NULL, 'Chemical buccal fat reduction is a procedure in which localized fat-burning enzymes are used to destroy the adipose tissue located in small areas of the face (cheeks). Enzyme…', '<p>Chemical buccal fat reduction is a procedure in which localized fat-burning enzymes are used to destroy the adipose tissue located in small areas of the face (cheeks).</p>
+<p>Enzyme therapy is a modern method that injects local enzymes such as lipase, collagenase, hyaluronidase, and lyase into the skin and subcutaneous tissue to reduce localized fat, in this case the fat located in the cheeks.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want their cheeks to look slimmer and to improve the appearance of their face</li><li>Facial harmonization</li><li>Patients with excess fat in the cheeks</li><li>Rejuvenates facial expression and tightens the skin.</li><li>Patients who prefer non-invasive procedures that deliver results in a short time, do not require long recovery periods, and offer long-lasting results</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Do not undergo this treatment while pregnant or breastfeeding.</li><li>Do not undergo it if you have a history of allergy to hyaluronic acid or any of the enzymes.</li><li>Do not undergo it if you are receiving cancer treatment (active within the last 6 months).</li><li>Do not undergo it if you are being treated with antibiotics, antihistamines, corticosteroids, beta-blockers, retinoids, azelaic acid, or acne therapies, or if such treatment ended within the previous 2 weeks.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Maintain a balanced diet.</li><li>Drink plenty of water.</li><li>Do not apply cold compresses or ice.</li><li>Avoid swimming pools and saunas for 1 week.</li><li>Follow your specialist''s instructions.</li><li>Do not undergo other treatments in the area after this treatment.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Pruritus (itching)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>General discomfort, which can be relieved with nonsteroidal anti-inflammatory drugs (NSAIDs).</li></ul>', NULL, NULL),
+(8, 1, 'rinomodelacion', 'Rinomodelación', NULL, 'Es un procedimiento estético no quirúrgico que se utiliza para corregir y mejorar la forma de la nariz mediante la inyección de rellenos dérmicos, generalmente a base de ácido hialurónico. La rinomodelación también…', '2025/01/RINOMODELACION-RIONEGRO-683x1024.jpg', '<p>Es un procedimiento estético no quirúrgico que se utiliza para corregir y mejorar la forma de la nariz mediante la inyección de rellenos dérmicos, generalmente a base de ácido hialurónico.</p>
+<p>La rinomodelación también se puede realizar con hilos tensores siendo esta una técnica no quirúrgica que utiliza hilos para mejorar la forma y estructura de la nariz. En la consulta médica se determina si el paciente requiere la técnica combinada.</p>', '<p><strong>INDICACIONES :</strong></p>
+<ul><li>Corrección de pequeñas irregularidades o asimetrías en la nariz </li><li>Mejorar la forma del tabique nasal </li><li>Levantar la punta de la nariz</li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<p>No consumir alcohol dos días antes del procedimiento<br>Evitar el consumo de medicamentos como Aspirinas<br>Asistir sin maquillaje <br>Informar sobre alergias </p>
+<p><strong>DURACIÓN: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>3/10 – Anestesia </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Pacientes alérgicos al ácido hialurónico</li><li>infecciones activas en la zona del tratamiento</li><li>Trastornos de la coagulación</li><li>Embarazo o lactancia </li><li>Enfermedades autoinmunes sin control adecuado</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar la exposición al sol</li><li>No aplicar presión o masaje en la zona durante las primeras 24 horas</li><li>Evitar ejercicio intenso y actividades que aumenten el flujo sanguíneo al menos por 72 horas.</li><li>Seguir indicaciones del medico tratante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS</strong></p>
+<ul><li>Inflamación y enrojecimiento </li><li>Equimosis </li><li>Zonas blanquecinas</li><li>Dolor </li><li>Asimetría o irregularidades en la zona</li><li>Rechazo al hilo</li></ul>', 1, 0, 1, 0, 1, 80, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Non-Surgical Rhinoplasty (Nose Reshaping)', NULL, 'A non-surgical aesthetic procedure used to correct and improve the shape of the nose by injecting dermal fillers, usually hyaluronic acid-based. Non-surgical rhinoplasty can also…', '<p>A non-surgical aesthetic procedure used to correct and improve the shape of the nose by injecting dermal fillers, usually hyaluronic acid-based.</p>
+<p>Non-surgical rhinoplasty can also be performed with lifting threads, a non-surgical technique that uses threads to improve the shape and structure of the nose. During the medical consultation, the doctor determines whether the patient requires the combined technique.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Correction of small irregularities or asymmetries of the nose</li><li>Improve the shape of the nasal bridge</li><li>Lift the tip of the nose</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<p>Do not drink alcohol for two days before the procedure<br>Avoid taking medications such as aspirin<br>Come without makeup<br>Let us know about any allergies</p>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>3/10 – with anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Patients allergic to hyaluronic acid</li><li>Active infections in the treatment area</li><li>Clotting disorders</li><li>Pregnancy or breastfeeding</li><li>Autoimmune diseases that are not adequately controlled</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid sun exposure</li><li>Do not apply pressure to or massage the area during the first 24 hours</li><li>Avoid strenuous exercise and activities that increase blood flow for at least 72 hours.</li><li>Follow your treating physician''s instructions</li></ul>
+<p><strong>SIDE EFFECTS</strong></p>
+<ul><li>Swelling and redness</li><li>Bruising</li><li>Whitish areas</li><li>Pain</li><li>Asymmetry or irregularities in the area</li><li>Thread rejection</li></ul>', NULL, NULL),
+(9, 1, 'tratamiento-para-labios-y-contorno-labial', 'Tratamiento para Labios y Contorno Labial', 'Tratamiento para Labios', 'Procedimiento estético que mejora la forma, volumen y definición de los labios, así como la suavidad del contorno labial. Se utilizan técnicas como la aplicación de ácido hialurónico para hidratar, perfilar y…', '2025/01/TRATAMIENTOS-PARA-LABIOS-CONTORNO-LABIAL-RIONEGRO-683x1024.jpg', '<p>Procedimiento estético que mejora la forma, volumen y definición de los labios, así como la suavidad del contorno labial. Se utilizan técnicas como la aplicación de ácido hialurónico para hidratar, perfilar y corregir líneas finas, logrando una apariencia más juvenil, simétrica y armoniosa.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Este tratamiento está indicado para pacientes que deseen un aumento de volumen en los labios, definición del contorno y corregir asimetrías.</li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>Evitar medicamentos como Aspirinas</li><li>Evitar consumir alcohol dos días antes </li><li>Asistir a la cita con la zona limpia</li></ul>
+<p><strong>DURACIÓN: </strong>40 minutos </p>
+<p><strong>DOLOR: </strong>4/10- Anestesia</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Infecciones activas </li></ul>
+<ul><li>Embarazo y lactancia</li></ul>
+<ul><li>problemas de coagulación</li></ul>
+<ul><li>Enfermedades autoinmunes</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar el consumo de alcohol y tabaco </li><li>Realizar masaje en caso que el personal medico lo recomiende </li><li>Evitar ejercicio las primeras 72 horas </li><li>Hidratar la zona </li><li>Evitar dar besos succionados las primeras 72 horas. </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación</li><li>Morados </li><li>Dolor y sensibilidad </li><li>Enrojecimiento</li><li>Abultamientos</li></ul>', 1, 0, 1, 0, 1, 90, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Lip and Lip Contour Treatment', 'Lip Treatment', 'An aesthetic procedure that improves the shape, volume, and definition of the lips, as well as the smoothness of the lip contour. Techniques such as hyaluronic acid are used to hydrate, define, and…', '<p>An aesthetic procedure that improves the shape, volume, and definition of the lips, as well as the smoothness of the lip contour. Techniques such as hyaluronic acid are used to hydrate, define, and correct fine lines, achieving a more youthful, symmetrical, and harmonious appearance.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>This treatment is indicated for patients who want to increase lip volume, define the lip contour, and correct asymmetries.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Avoid medications such as aspirin</li><li>Avoid drinking alcohol for two days beforehand</li><li>Come to your appointment with the area clean</li></ul>
+<p><strong>DURATION: </strong>40 minutes</p>
+<p><strong>PAIN: </strong>4/10 – with anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Active infections</li></ul>
+<ul><li>Pregnancy and breastfeeding</li></ul>
+<ul><li>Clotting problems</li></ul>
+<ul><li>Autoimmune diseases</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid alcohol and tobacco</li><li>Massage the area if recommended by the medical staff</li><li>Avoid exercise for the first 72 hours</li><li>Keep the area moisturized</li><li>Avoid suction kissing for the first 72 hours.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling</li><li>Bruising</li><li>Pain and tenderness</li><li>Redness</li><li>Lumps</li></ul>', NULL, NULL),
+(10, 1, 'relleno-surco-nasogeniano', 'Relleno Surco Nasogeniano', NULL, 'El surco nasogeniano es la línea de expresión que se forma con la edad en los laterales de los labios, desde el final de la nariz hasta debajo de la boca. Estas arrugas son las primeras que suelen aparecer debido a…', '2025/10/RELLENO-SURCO-NASOGENIANO-683x1024.jpg', '<p>El surco nasogeniano es la línea de expresión que se forma con la edad en los laterales de los labios, desde el final de la nariz hasta debajo de la boca. Estas arrugas son las primeras que suelen aparecer debido a una continua gesticulación. Por ello, el relleno del surco nasogeniano con ácido hialurónico se recomienda a pacientes a partir de los 35 años. </p>
+<p>El relleno del surco nasogeniano con ácido hialurónico permite rejuvenecer el rostro y reducir dichas marcas de expresión aportando a la piel una mayor hidratación y firmeza para que luzca más joven. El relleno con ácido hialurónico de estos surcos es un tratamiento antiarrugas sencillo y con unos resultados naturales que no alteran la expresión ni forma del rostro de los pacientes.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Mejorar la apariencia del surco nasogeniano </li></ul>
+<ul><li>Envejecimiento desde grado I hasta grado II</li></ul>
+<ul><li>Armonización facial </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>25 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo y lactancia.</li><li>Trastornos neuromusculares</li><li>Aplicación reciente, 4 meses previos.</li><li>Alergias </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar accesorios que hagan presión en los sitios de punción como: cascos, gorros, sombreros, o balacas</li><li>No usar cremas en casa, el día de la aplicación</li><li>No exposición solar directa hasta un 10 día después del tratamiento</li><li>No tocar ni masajear la zona de inyección.</li><li>En caso de morado o zonas blanquecinas avisar inmediatamente a su medico </li><li>evitar las saunas y los baños turcos</li><li>evitar el consumo de alcohol, y no tomar aspirinas ni antiinflamatorios</li><li>no realizar ejercicio por 24 horas </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Puede producirse alguna asimetría en la cara ya que la base del propio rostro es asimétrico.</li><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Puede notar la presencia de algún «bultito» durante aproximadamente una semana.</li></ul>', 1, 0, 1, 0, 1, 100, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Nasolabial Fold Filler', NULL, 'The nasolabial fold is the expression line that forms with age on either side of the lips, from the base of the nose to below the mouth. These wrinkles are usually the first to appear due to…', '<p>The nasolabial fold is the expression line that forms with age on either side of the lips, from the base of the nose to below the mouth. These wrinkles are usually the first to appear due to constant facial movement. For this reason, nasolabial fold filler with hyaluronic acid is recommended for patients aged 35 and older.</p>
+<p>Nasolabial fold filler with hyaluronic acid rejuvenates the face and reduces these expression lines, giving the skin greater hydration and firmness for a more youthful look. Filling these folds with hyaluronic acid is a simple anti-wrinkle treatment with natural results that do not alter the patient''s facial expression or face shape.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Improve the appearance of the nasolabial fold</li></ul>
+<ul><li>Grade I to grade II aging</li></ul>
+<ul><li>Facial harmonization</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>25 minutes</p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Recent application (within the previous 4 months).</li><li>Allergies</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not wear accessories that put pressure on the injection sites, such as helmets, caps, hats, or headbands</li><li>Do not use creams at home on the day of the application</li><li>No direct sun exposure for 10 days after the treatment</li><li>Do not touch or massage the injection area.</li><li>If you notice bruising or whitish areas, notify your doctor immediately</li><li>Avoid saunas and steam rooms</li><li>Avoid alcohol, and do not take aspirin or anti-inflammatory drugs</li><li>Do not exercise for 24 hours</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Some facial asymmetry may occur, since the face itself is naturally asymmetrical.</li><li>Erythema (redness)</li><li>Pruritus (itching)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>You may notice a small “lump” for approximately one week.</li></ul>', NULL, NULL),
+(11, 1, 'tratamientos-de-menton', 'Tratamientos de Mentón', NULL, 'Procedimientos estéticos diseñados para mejorar la proyección, simetría y definición del mentón. Se pueden realizar con ácido hialurónico para aumentar volumen y corregir asimetrías, o con hilos tensores para…', '2025/01/TRATAMIENTOS-MENTON-RIONEGRO-1024x702.jpg', '<p>Procedimientos estéticos diseñados para mejorar la proyección, simetría y definición del mentón. Se pueden realizar con ácido hialurónico para aumentar volumen y corregir asimetrías, o con hilos tensores para reafirmar la zona. Estos tratamientos ayudan a equilibrar el perfil facial y aportar mayor armonía al rostro</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Esta indicado para pacientes que desean mejorar el contorno del mentón brindándole proyección y corrigiendo asimetrías.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No consumir alcohol dos días antes de realizar el procedimiento</li></ul>
+<ul><li>Asistir a la cita con la piel sin maquillaje </li></ul>
+<ul><li>Evitar el consumo de medicamentos como Aspirinas </li></ul>
+<p><strong>DURACIÓN:</strong>30 minutos </p>
+<p><strong>DOLOR: </strong>4/10 – Anestesia </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y lactancia </li><li>Enfermedades de la piel </li><li>Trastornos de coagulación </li><li>Enfermedades autoinmunes</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar tocarse el área</li><li>Evitar actividades intensas </li><li>No exponerse a fuentes de calor (turcos, saunas, jacuzzi) </li><li>Evitar aplicar maquillaje en el área tratada en las próximas 24 horas </li><li>Seguir instrucciones medicas</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación </li><li>Morados </li><li>Enrojecimiento</li><li>Dolor </li><li>Sensibilidad </li></ul>', 1, 0, 1, 0, 1, 110, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Chin Treatments', NULL, 'Aesthetic procedures designed to improve the projection, symmetry, and definition of the chin. They can be performed with hyaluronic acid to add volume and correct asymmetries, or with lifting threads to…', '<p>Aesthetic procedures designed to improve the projection, symmetry, and definition of the chin. They can be performed with hyaluronic acid to add volume and correct asymmetries, or with lifting threads to firm the area. These treatments help balance the facial profile and bring greater harmony to the face</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Indicated for patients who want to improve the contour of the chin by adding projection and correcting asymmetries.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not drink alcohol for two days before the procedure</li></ul>
+<ul><li>Come to your appointment with your skin free of makeup</li></ul>
+<ul><li>Avoid taking medications such as aspirin</li></ul>
+<p><strong>DURATION:</strong> 30 minutes</p>
+<p><strong>PAIN: </strong>4/10 – with anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding</li><li>Skin diseases</li><li>Clotting disorders</li><li>Autoimmune diseases</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid touching the area</li><li>Avoid strenuous activities</li><li>Avoid exposure to heat sources (steam rooms, saunas, hot tubs)</li><li>Avoid applying makeup to the treated area for the next 24 hours</li><li>Follow medical instructions</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling</li><li>Bruising</li><li>Redness</li><li>Pain</li><li>Tenderness</li></ul>', NULL, NULL),
+(12, 1, 'marcacion-mandibular', 'Marcación Mandibular', NULL, 'La marcación mandibular completa consiste en inyectar con finas agujas ácido hialurónico de alta densidad para conseguir un rostro más definido y una apariencia más armoniosa y juvenil . La cantidad de ácido…', '2025/01/MARCACION-MANDIBULAR-RIONEGRO-683x1024.jpg', '<p>La marcación mandibular completa consiste en inyectar con finas agujas ácido hialurónico de alta densidad para conseguir un rostro más definido y una apariencia más armoniosa y juvenil . La cantidad de ácido hialurónico que se inyecta dependerá de las necesidades del paciente.</p>', '<p><strong>INDICACIONES: </strong></p>
+<ul><li>Pacientes (hombres y mujeres) que desean mejorar la forma del mentón y la mandíbula</li><li>Pacientes que quieren proporcionar un aspecto más joven y fresco, acentuar rasgos faciales </li><li>Realización de ovalo facial</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>4/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y lactancia.</li><li>Trastornos neuromusculares</li><li>Aplicación reciente, 4 meses previos.</li><li>Alergias </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar accesorios que hagan presión en los sitios de punción como: cascos, gorros, sombreros, o balacas</li><li>No usar cremas en casa, el día de la aplicación</li><li>No exposición solar directa hasta un 10 día después del tratamiento</li><li>No tocar ni masajear la zona de inyección.</li><li>En caso de morado o zonas blanquecinas avisar inmediatamente a su medico </li><li>evitar las saunas y los baños turcos</li><li>evitar el consumo de alcohol, y no tomar aspirinas ni antiinflamatorios</li><li>no realizar ejercicio por 24 horas</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Puede producirse alguna asimetría en la cara ya que la base del propio rostro es asimétrico.</li><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Puede notar la presencia de algún «bultito» durante aproximadamente una semana</li></ul>', 1, 0, 1, 0, 1, 120, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Jawline Contouring', NULL, 'Full jawline contouring consists of injecting high-density hyaluronic acid with fine needles to achieve a more defined face and a more harmonious, youthful appearance. The amount of hyaluronic…', '<p>Full jawline contouring consists of injecting high-density hyaluronic acid with fine needles to achieve a more defined face and a more harmonious, youthful appearance. The amount of hyaluronic acid injected will depend on the patient''s needs.</p>', '<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients (men and women) who want to improve the shape of the chin and jaw</li><li>Patients who want a younger, fresher look and to accentuate their facial features</li><li>Defining the facial oval</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>4/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Recent application (within the previous 4 months).</li><li>Allergies</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not wear accessories that put pressure on the injection sites, such as helmets, caps, hats, or headbands</li><li>Do not use creams at home on the day of the application</li><li>No direct sun exposure for 10 days after the treatment</li><li>Do not touch or massage the injection area.</li><li>If you notice bruising or whitish areas, notify your doctor immediately</li><li>Avoid saunas and steam rooms</li><li>Avoid alcohol, and do not take aspirin or anti-inflammatory drugs</li><li>Do not exercise for 24 hours</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Some facial asymmetry may occur, since the face itself is naturally asymmetrical.</li><li>Erythema (redness)</li><li>Pruritus (itching)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>You may notice a small “lump” for approximately one week.</li></ul>', NULL, NULL),
+(13, 1, 'tratamiento-de-jawls-lineas-mandibulares', 'Tratamiento de Jawls (Líneas Mandibulares)', 'Tratamiento de Líneas Mandibulares', 'Se trabaja con ácido hialurónico se utiliza para definir y mejorar la línea de la mandíbula y el contorno facial. Este procedimiento puede ayudar a crear una apariencia más firme y juvenil en la zona del mentón y la…', '2025/01/TRATAMIENTO-DE-JAWLS-LINEAS-MANDIBULARES-RIONEGRO-1024x683.jpg', '<p>Se trabaja con ácido hialurónico se utiliza para definir y mejorar la línea de la mandíbula y el contorno facial. Este procedimiento puede ayudar a crear una apariencia más firme y juvenil en la zona del mentón y la mandíbula.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>pacientes que desean definir el contorno mandibular</li><li>pacientes que presentan perdida del volumen facial</li><li>corrección de asimetrías, mejorar el perfil facial y mandíbulas poco definidas.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Evitar el consumo de alcohol dos días antes de realizar el procedimiento</li><li>Asistir con la zona a tratar sin maquillaje </li><li>Evitar el consumo de medicamentos como Aspirinas</li><li>Evitar golpes en la zona</li></ul>
+<p><strong>DURACIÓN: </strong>40 minutos </p>
+<p><strong>DOLOR: </strong>4/10- Anestesia</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y lactancia</li><li>Enfermedades de la piel activas </li><li>Alergias </li><li>Trastornos de coagulación</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Evitar tocar la zona </li><li>Evitar realizar ejercicio las primeras 24 horas </li><li>No exponerse a fuentes de calor (turco, saunas, jacuzzi) </li></ul>
+<p><strong>EFECTOS SECUNDARIOS</strong></p>
+<ul><li>Inflamación </li><li>Enrojecimiento </li><li>Sensibilidad</li><li>Morados</li><li>Dolor</li></ul>', 1, 0, 1, 0, 1, 130, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Jowl Treatment (Jawlines)', 'Jawline Treatment', 'Hyaluronic acid is used to define and improve the jawline and facial contour. This procedure can help create a firmer, more youthful appearance in the chin and…', '<p>Hyaluronic acid is used to define and improve the jawline and facial contour. This procedure can help create a firmer, more youthful appearance in the chin and jaw area.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to define the jaw contour</li><li>Patients with facial volume loss</li><li>Correction of asymmetries, improvement of the facial profile, and poorly defined jawlines.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Avoid drinking alcohol for two days before the procedure</li><li>Come with the treatment area free of makeup</li><li>Avoid taking medications such as aspirin</li><li>Avoid bumps or blows to the area</li></ul>
+<p><strong>DURATION: </strong>40 minutes</p>
+<p><strong>PAIN: </strong>4/10 – with anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding</li><li>Active skin diseases</li><li>Allergies</li><li>Clotting disorders</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid touching the area</li><li>Avoid exercise for the first 24 hours</li><li>Avoid exposure to heat sources (steam rooms, saunas, hot tubs)</li></ul>
+<p><strong>SIDE EFFECTS</strong></p>
+<ul><li>Swelling</li><li>Redness</li><li>Tenderness</li><li>Bruising</li><li>Pain</li></ul>', NULL, NULL),
+(14, 1, 'tratamiento-de-bruxismo', 'Tratamiento de Bruxismo', NULL, 'El bruxismo es un hábito involuntario que provoca que las personas aprieten y contraigan la mandíbula fuertemente, haciendo rechinar los dientes sin ningún objetivo funcional. El tratamiento para el bruxismo con…', '2025/01/TRATAMIENTO-PARA-BRUXISMO-RIONEGRO-1024x683.jpg', '<p>El bruxismo es un hábito involuntario que provoca que las personas aprieten y contraigan la mandíbula fuertemente, haciendo rechinar los dientes sin ningún objetivo funcional.</p>
+<p>El tratamiento para el bruxismo con bótox consiste en la infiltración de toxina botulínica en los músculos maseteros con el objetivo de relajarlos y poder eliminar la fuerza excesiva que realizan a diario.</p>
+<p>Es un tratamiento ambulatorio y poco invasivo. El paciente será sometido a una evaluación estética integral, donde la doctora Natalia Elejalde evaluarán su caso y estimarán cuántas unidades de bótox se utilizarán según sus necesidades.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Disminuir la tensión y relajar los músculos maseteros cuando existe bruxismo.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>3/10 </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo y Lactancia.</li><li>Trastornos neuromusculares</li><li>Uso de antibióticos de tipo aminoglucosidos</li><li>Aplicación reciente, 4 meses previos.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No hacer deporte durante 24 horas después de su aplicación </li></ul>
+<ul><li>Evitar el sol </li></ul>
+<ul><li>No tocar ni masajear la zona</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción</li></ul>', 1, 0, 1, 0, 1, 140, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Bruxism Treatment', NULL, 'Bruxism is an involuntary habit that causes people to clench and tighten their jaw forcefully, grinding their teeth with no functional purpose. Bruxism treatment with…', '<p>Bruxism is an involuntary habit that causes people to clench and tighten their jaw forcefully, grinding their teeth with no functional purpose.</p>
+<p>Bruxism treatment with Botox consists of injecting botulinum toxin into the masseter muscles in order to relax them and eliminate the excessive force they exert every day.</p>
+<p>It is an outpatient, minimally invasive treatment. The patient will undergo a comprehensive aesthetic evaluation, in which Dr. Natalia Elejalde will assess the case and estimate how many units of Botox will be needed according to the patient''s needs.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>To reduce tension and relax the masseter muscles when bruxism is present.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes</p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Use of aminoglycoside antibiotics</li><li>Recent application (within the previous 4 months).</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>No sports for 24 hours after the application</li></ul>
+<ul><li>Avoid the sun</li></ul>
+<ul><li>Do not touch or massage the area</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site</li></ul>', NULL, NULL),
+(15, 1, 'bioestimuladores-de-colageno', 'Bioestimuladores de Colágeno', NULL, 'Son sustancias que promueven la producción de colágeno en la piel. Se utilizan comúnmente en tratamientos estéticos para mejorar la elasticidad y firmeza de la piel, así como para reducir arrugas y líneas finas.…', '2025/01/BIOESTIMULACION-DE-COLAGENO-RIONEGRO-1-1024x683.jpg', '<p>Son sustancias que promueven la producción de colágeno en la piel. Se utilizan comúnmente en tratamientos estéticos para mejorar la elasticidad y firmeza de la piel, así como para reducir arrugas y líneas finas. Estos tratamientos pueden variar en su duración y resultados.</p>', '<p><strong>Radiesse: </strong>Conocido como hidroxiapatita de calcio, es una sustancia que se encuentra de forma natural en nuestro cuerpo especialmente en los huesos y dientes, nos ayuda a mejorar la apariencia de la piel y restaurar el volumen facial.</p>
+<p><strong>Sculptra: </strong>Es utilizado para mejorar la textura y firmeza de la piel , su principal componente es el ácido poliláctico, una sustancia biodegradable que estimula la producción de colágeno en la piel.</p>
+<p><strong><br></strong><strong>Harmonyca:</strong> Combina dos ingredientes hidroxiapatita de calcio y ácido hialurónico. Esta combinación permite mejorar la apariencia de la piel, restaurar el volumen facial y estimular la producción de colágeno de forma natural.<strong></p>
+<p></strong></p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>pacientes que presentan flacidez</li><li>arrugas y líneas finas</li><li>textura irregular de la piel</li><li>perdida de volumen</li><li>prevención del envejecimiento.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No consumir bebidas alcohólicas dos días antes de realizar el procedimiento</li><li>Asistir con la piel limpia al procedimiento </li><li>No tomar medicamentos como la Aspirina</li><li>No tener alergias activas </li></ul>
+<p><strong>DURACIÓN: </strong>40 minutos</p>
+<p><strong>DOLOR: </strong>4/10 – Anestesia</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo y lactancia</li><li>Enfermedades autoinmunes</li><li>Trastornos de coagulación</li><li>Infecciones activas </li><li>Alergias o hipersensibilidad</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponerse a fuentes de calor (turco, jacuzzi, sauna)</li><li>Evitar la exposición al sol</li><li>No tocar la zona </li><li>Mantener la piel hidratada </li><li>No realizar ejercicio las primeras 24 horas</li><li>Seguir las indicaciones del médico tratante </p>
+<p></li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación</li><li>Enrojecimiento </li><li>Dolor </li><li>Morados</li><li>Sensación de dureza </li><li>Reacciones alérgicas</li></ul>', 1, 0, 1, 0, 1, 150, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Collagen Biostimulators', NULL, 'These are substances that promote collagen production in the skin. They are commonly used in aesthetic treatments to improve skin elasticity and firmness, as well as to reduce wrinkles and fine lines…', '<p>These are substances that promote collagen production in the skin. They are commonly used in aesthetic treatments to improve skin elasticity and firmness, as well as to reduce wrinkles and fine lines. These treatments may vary in duration and results.</p>', '<p><strong>Radiesse: </strong>Known as calcium hydroxylapatite, it is a substance found naturally in our body, especially in bones and teeth. It helps improve the appearance of the skin and restore facial volume.</p>
+<p><strong>Sculptra: </strong>It is used to improve skin texture and firmness. Its main component is poly-L-lactic acid, a biodegradable substance that stimulates collagen production in the skin.</p>
+<p><strong><br></strong><strong>Harmonyca:</strong> It combines two ingredients: calcium hydroxylapatite and hyaluronic acid. This combination helps improve the appearance of the skin, restore facial volume, and naturally stimulate collagen production.<strong></p>
+<p></strong></p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with skin laxity</li><li>Wrinkles and fine lines</li><li>Uneven skin texture</li><li>Volume loss</li><li>Aging prevention.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not drink alcohol for two days before the procedure</li><li>Arrive for the procedure with clean skin </li><li>Do not take medications such as aspirin</li><li>Do not have any active allergies </li></ul>
+<p><strong>DURATION: </strong>40 minutes</p>
+<p><strong>PAIN: </strong>4/10 – Anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy and breastfeeding</li><li>Autoimmune diseases</li><li>Blood clotting disorders</li><li>Active infections </li><li>Allergies or hypersensitivity</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid heat sources (steam room, hot tub, sauna)</li><li>Avoid sun exposure</li><li>Do not touch the area </li><li>Keep the skin moisturized </li><li>Do not exercise for the first 24 hours</li><li>Follow your treating physician''s instructions </p>
+<p></li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling</li><li>Redness </li><li>Pain </li><li>Bruising</li><li>A sensation of hardness </li><li>Allergic reactions</li></ul>', NULL, NULL),
+(16, 1, 'mesoterapia-facial', 'Mesoterapia Facial', NULL, 'La mesoterapia fácil es un tratamiento estético no quirúrgico que consiste en la aplicación de pequeñas inyecciones de sustancias nutritivas, vitaminas, minerales y otros ingredientes activos de la capa media de la…', '2025/01/MESOTERAPIA-FACIAL-RIONEGRO-683x1024.jpg', '<p>La mesoterapia fácil es un tratamiento estético no quirúrgico que consiste en la aplicación de pequeñas inyecciones de sustancias nutritivas, vitaminas, minerales y otros ingredientes activos de la capa media de la piel del rostro, aclarando y rejuveneciendo la piel, mejorado la estimulación de colágeno y dando una apariencia de una piel hidratada y no invasiva </p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desean hidratar y nutrir la piel </li></ul>
+<ul><li>Pacientes que desean rejuvenecer la piel </li></ul>
+<ul><li>Pacientes que desean aclarar la piel </li></ul>
+<ul><li>Pacientes que desean realizar una estimulación de colágeno </li></ul>
+<p><strong>CUIDADOS PREVIOS </strong></p>
+<ul><li>No tener aplicado ningún tipo de crema ni maquillaje el día del procedimiento </li></ul>
+<p><strong>DURACIÓN: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo o lactancia </li></ul>
+<ul><li>Infecciones activas en la piel </li></ul>
+<ul><li>Alergia a algún componente de la mesoterapia </li></ul>
+<ul><li>Trastornos de coagulación </li></ul>
+<ul><li>Historial de cicatrización anormal </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>evitar la exposición al sol </li></ul>
+<ul><li>no aplicar maquillaje durante 2 días después del tratamiento </li></ul>
+<ul><li>seguir indicaciones medica </li></ul>
+<p><strong>EFECTOS SECUNDARIOS </strong></p>
+<ul><li>enrojecimiento </li></ul>
+<ul><li>inflamación</li></ul>
+<ul><li>sensibilidad o dolor </li></ul>
+<ul><li>picazón</li></ul>', 1, 1, 1, 0, 1, 160, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Facial Mesotherapy', NULL, 'Facial mesotherapy is a non-surgical aesthetic treatment that involves small injections of nourishing substances, vitamins, minerals, and other active ingredients into the middle layer of the…', '<p>Facial mesotherapy is a non-surgical aesthetic treatment that involves small injections of nourishing substances, vitamins, minerals, and other active ingredients into the middle layer of the facial skin. It brightens and rejuvenates the skin, enhances collagen stimulation, and gives the skin a hydrated appearance in a non-invasive way. </p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to hydrate and nourish their skin </li></ul>
+<ul><li>Patients who want to rejuvenate their skin </li></ul>
+<ul><li>Patients who want to brighten their skin </li></ul>
+<ul><li>Patients who want to stimulate collagen production </li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not wear any cream or makeup on the day of the procedure </li></ul>
+<p><strong>DURATION: </strong>20 minutes </p>
+<p><strong>PAIN: </strong>3/10 – topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy or breastfeeding </li></ul>
+<ul><li>Active skin infections </li></ul>
+<ul><li>Allergy to any component of the mesotherapy solution </li></ul>
+<ul><li>Blood clotting disorders </li></ul>
+<ul><li>History of abnormal scarring </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid sun exposure </li></ul>
+<ul><li>Do not wear makeup for 2 days after the treatment </li></ul>
+<ul><li>Follow your doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS: </strong></p>
+<ul><li>Redness </li></ul>
+<ul><li>Swelling</li></ul>
+<ul><li>Tenderness or pain </li></ul>
+<ul><li>Itching</li></ul>', NULL, NULL),
+(17, 1, 'tratamiento-de-aranitas-faciales', 'Tratamiento de Arañitas Faciales', NULL, 'Procedimiento estético no invasivo que elimina pequeñas venas visibles en el rostro, conocidas como arañitas. Se utilizan tecnologías como láser vascular o luz pulsada intensa (IPL), que actúan directamente sobre los…', '2025/01/TRATAMIENTO-PARA-ARANITAS-FACIALES-RIONEGRO-683x1024.jpg', '<p>Procedimiento estético no invasivo que elimina pequeñas venas visibles en el rostro, conocidas como arañitas. Se utilizan tecnologías como láser vascular o luz pulsada intensa (IPL), que actúan directamente sobre los vasos dilatados sin dañar la piel circundante. El tratamiento mejora la apariencia de la piel, reduce el enrojecimiento y aporta un aspecto más uniforme y rejuvenecido.</p>
+<p>El tratamiento para arañitas faciales, también conocidas como telangiectasias o capilares dilatados, pueden variar según la severidad y la causa, así como sus tratramiento</p>', '<p><strong>CON SPIDER </strong></p>
+<p>Se utilizan microagujas descartables, esterilizadas y recubiertas con un material aislante que protege los tejidos circundantes. La sesión dura alrededor de 20 minutos. En ese lugar queda una pequeña cascarita que desaparece en 10 días.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Telangiectasias</li><li>Cuperosis</li><li>rosácea </li><li>puntos rubí.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>5/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 dias </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>aplicar cicatrizante en la zona trata </li></ul>
+<ul><li>no retirar la costra bruscamente dejar que caiga sola</li></ul>
+<ul><li>aplicar protector solar </li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones </li></ul>
+<ul><li>no uso de maquillaje por 10 dias</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Leve eritema (rojez)</li><li>Leve edema (Inflamación)</li><li>Ardor o picor en la zona </li><li>Aparición de costras </li><li>Hiperpigmentación por mal cuidado posteríos</li></ul>
+<p><strong>CON LASER </strong></p>
+<p>Las telangiectasias faciales son lesiones de la piel del rostro que necesariamente, requieren tratamientos sucesivos, simultáneos y seguros como la fotocoagulación a través del láser o las luces pulsadas, que deben ser aplicados por un dermatólogo experimentado.</p>
+<p>El láser de KTP de 532 nm es altamente efectivo para las lesiones vasculares superficiales de escaso diámetro, como las arañas vasculares del rostro. </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Telangiectasias</li><li>rosácea </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos zona </p>
+<p><strong>DOLOR: </strong>5/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 dias </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>aplicar cicatrizante en la zona trata </li></ul>
+<ul><li>no retirar la costra bruscamente dejar que caiga sola</li></ul>
+<ul><li>aplicar protector solar </li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones </li></ul>
+<ul><li>no uso de maquillaje por 10 dias</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Leve eritema (rojez)</li><li>Leve edema (Inflamación)</li><li>Ardor o picor en la zona </li><li>Aparición de costras </li><li>Hiperpigmentación por mal cuidado posteríos</li></ul>', 1, 0, 1, 0, 1, 170, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Facial Spider Vein Treatment', NULL, 'A non-invasive aesthetic procedure that removes small visible veins on the face, known as spider veins. Technologies such as vascular laser or intense pulsed light (IPL) are used, acting directly on the…', '<p>A non-invasive aesthetic procedure that removes small visible veins on the face, known as spider veins. Technologies such as vascular laser or intense pulsed light (IPL) are used, acting directly on the dilated vessels without damaging the surrounding skin. The treatment improves the appearance of the skin, reduces redness, and provides a more even, rejuvenated look.</p>
+<p>Treatment for facial spider veins, also known as telangiectasias or dilated capillaries, may vary depending on their severity and cause.</p>', '<p><strong>WITH SPIDER </strong></p>
+<p>Disposable, sterilized microneedles coated with an insulating material that protects the surrounding tissue are used. The session lasts about 20 minutes. A small scab remains at the treated spot and disappears within 10 days.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Telangiectasias</li><li>Couperose</li><li>Rosacea </li><li>Cherry angiomas (ruby spots).</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>5/10 – topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Apply a healing ointment to the treated area </li></ul>
+<ul><li>Do not pull off the scab; let it fall off on its own</li></ul>
+<ul><li>Apply sunscreen </li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area, to avoid pigmentation or scarring </li></ul>
+<ul><li>No makeup for 10 days</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild erythema (redness)</li><li>Mild edema (swelling)</li><li>Burning or itching in the area </li><li>Scabbing </li><li>Hyperpigmentation due to improper aftercare</li></ul>
+<p><strong>WITH LASER </strong></p>
+<p>Facial telangiectasias are skin lesions of the face that necessarily require successive, simultaneous, and safe treatments, such as photocoagulation with laser or pulsed light, which must be performed by an experienced dermatologist.</p>
+<p>The 532 nm KTP laser is highly effective for small-diameter superficial vascular lesions, such as facial spider veins. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Telangiectasias</li><li>Rosacea </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes per area </p>
+<p><strong>PAIN: </strong>5/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Apply a healing ointment to the treated area </li></ul>
+<ul><li>Do not pull off the scab; let it fall off on its own</li></ul>
+<ul><li>Apply sunscreen </li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area, to avoid pigmentation or scarring </li></ul>
+<ul><li>No makeup for 10 days</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild erythema (redness)</li><li>Mild edema (swelling)</li><li>Burning or itching in the area </li><li>Scabbing </li><li>Hyperpigmentation due to improper aftercare</li></ul>', NULL, NULL),
+(18, 1, 'lifting-facial-no-invasivo', 'Lifting Facial No Invasivo', NULL, 'Este hace referencia a una variedad de tratamientos estéticos diseñados para mejorar la apariencia del rostro sin necesidad de cirugía. Estos tratamientos suelen enfocarse en tensar la piel, reducir arrugas y…', '2025/01/LIFTING-FACIAL-NO-INVASIVO-RIONEGRO-683x1024.jpg', '<p>Este hace referencia a una variedad de tratamientos estéticos diseñados para mejorar la apariencia del rostro sin necesidad de cirugía. Estos tratamientos suelen enfocarse en tensar la piel, reducir arrugas y restaurar el volumen de la piel, estos tratamientos pueden requerir un poco de tiempo y ofrecen resultados naturales.</p>', '<p><strong>CON ENDYMED</strong></p>
+<p>Endymed intensif RF usa microagujas para entregar la energía de la radiofrecuencia selectivamente en las capas mas profundas de la piel. La nueva piel generada a partir de la producción de colágeno reemplaza progresivamente a la piel afectada ayudando a lograr la retracción y el tensado de la piel, mejorar su calidad y grosor y disminuir la flacidez”.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Para pacientes tengan flacidez facial</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 min </p>
+<p><strong>DOLOR: </strong>5/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Marcapasos</li><li>Implantes metálicos</li><li>Joyas</li><li>Cáncer</li><li>Patologías cutáneas o heridas</li><li>Cirugías o peeling reciente</li><li>Tratamientos con isotretinoina o retinoicos.</li><li>Historial previo de queloide</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona ni depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>uso de cicatrizante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento</li><li>Pequeñas costras </li><li>dolor</li><li>Picazón</li><li>Hinchazón</li><li>hiperpigmentación post inflamatoria </li></ul>
+<p><strong>CON CONTOUR SHAPE</strong></p>
+<p>El Contour Shape es un equipo muy completo que usa 4 tecnologías diferentes, Radiofrecuencia Bipolar, Infrarrojo, Endermología y vacumterapia, éstas diferentes tecnologías trabajan en conjunto para lograr la reducción del espesor de la célula grasa consiguiendo una notable mejoría en la flacidez facial.</p>
+<p>¡¡La formación de colágeno logra mejorar la flacidez facial!</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con flacidez facial</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>20 minutos por zona </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no broncearse en caso de equimosis </li></ul>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Irritación </li><li>Equimosis </li></ul>
+<p><strong>CON CONTOURPRO </strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares alterados responsables de diferentes problemas estéticos como son, flacidez facial.</p>
+<p>Activa el colágeno y elastina de la zona tratada para obtener piel firme y tensa.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con flacidez facial </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras</li></ul>', 1, 0, 1, 0, 1, 180, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Non-Invasive Facelift', NULL, 'This refers to a variety of aesthetic treatments designed to improve the appearance of the face without the need for surgery. These treatments usually focus on tightening the skin, reducing wrinkles, and…', '<p>This refers to a variety of aesthetic treatments designed to improve the appearance of the face without the need for surgery. These treatments usually focus on tightening the skin, reducing wrinkles, and restoring volume. They may take some time and deliver natural-looking results.</p>', '<p><strong>WITH ENDYMED</strong></p>
+<p>EndyMed Intensif RF uses microneedles to deliver radiofrequency energy selectively into the deeper layers of the skin. The new skin generated through collagen production gradually replaces the affected skin, helping to retract and tighten the skin, improve its quality and thickness, and reduce skin laxity.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>For patients with facial skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Do not tan for at least 4 weeks before the treatment </li></ul>
+<p><strong>DURATION: </strong>60 min </p>
+<p><strong>PAIN: </strong>5/10 – topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pacemaker</li><li>Metal implants</li><li>Jewelry</li><li>Cancer</li><li>Skin conditions or wounds</li><li>Recent surgery or peel</li><li>Treatment with isotretinoin or retinoids.</li><li>History of keloids</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If peeling occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>Use a healing ointment </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness</li><li>Small scabs </li><li>Pain</li><li>Itching</li><li>Swelling</li><li>Post-inflammatory hyperpigmentation </li></ul>
+<p><strong>WITH CONTOUR SHAPE</strong></p>
+<p>Contour Shape is a very comprehensive device that uses 4 different technologies: bipolar radiofrequency, infrared, endermology, and vacuum therapy. These technologies work together to reduce the thickness of fat cells, achieving a noticeable improvement in facial skin laxity.</p>
+<p>Collagen formation helps improve facial skin laxity!</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with facial skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes per area </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>Do not tan if bruising occurs </li></ul>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Maintain a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Irritation </li><li>Bruising </li></ul>
+<p><strong>WITH CONTOURPRO </strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates the impaired cellular mechanisms responsible for various aesthetic concerns, such as facial skin laxity.</p>
+<p>It activates collagen and elastin in the treated area for firm, tight skin.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with facial skin laxity </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Arrive with clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the treatment area </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Maintain a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not manipulate the area or put it in contact with cold sources, ice packs, or compresses after the day of the procedure.</li><li>If you experience pain, warmth, persistent redness, scabs, or linear marks in the area, contact and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs</li></ul>', NULL, NULL),
+(19, 1, 'tratamiento-de-enzimas-recombinandes', 'Tratamiento de Enzimas Recombinantes', NULL, 'Las enzimas recombinantes son una serie de enzimas (hialuronidasa, colagenasa y lipasa) que actúan en los tejidos para mejorar las zonas que requieran de reafirmación, eliminación de fibrosis e incluso eliminación de…', '2025/01/ENZIMAS-RECOMBINANTES-RIONEGRO-1024x683.jpg', '<p>Las enzimas recombinantes son una serie de enzimas (hialuronidasa, colagenasa y lipasa) que actúan en los tejidos para mejorar las zonas que requieran de reafirmación, eliminación de fibrosis e incluso eliminación de pequeñas cantidades de grasa.</p>
+<p>Es un tratamiento no invasivo, que se realiza en la consulta y se colocan las enzimas a través de inyecciones con agujas muy delgadas.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Flacidez en rostro </li><li>Papada</li><li>Fibrosis</li><li>Cicatrices</li><li>Grasa localizada </li><li>Celulitis</li><li>Bolsas en la ojera</li><li>Estrías</li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en la zona a tratar el día de la sesión.</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>No realizarlo en estado de embarazo o lactancia.</li><li>No realizarlo si hay historial de alergias al ácido hialurónico o alguna de las enzimas.</li><li>No realizar si se encuentra en tratamiento oncológico (activo en los últimos 6 meses).</li><li>No realizarlo si se encuentra en tratamiento con antibióticos, antihistamínicos, corticoesteroides, betabloqueadores, retinoides, ácido azelaico, terapias anti acné o cuyo tratamiento haya finalizado en 2 semanas anteriores.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No realizar otros tratamientos en la zona posterior al tratamiento.</li><li> Mantener una dieta balanceada.</li><li>Beber abundante agua.</li><li>No aplicar compresas frías o hielo.</li><li>Evitar piscinas y sauna por 1 semana.</li><li>Seguir las instrucciones de su especialista.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Malestar general, que se reducen con el uso de analgésicos antiinflamatorios no esteroides (AINEs).</li></ul>', 1, 0, 1, 0, 1, 190, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Recombinant Enzyme Treatment', NULL, 'Recombinant enzymes are a group of enzymes (hyaluronidase, collagenase, and lipase) that act on tissues to improve areas that need firming, fibrosis removal, or even the removal of…', '<p>Recombinant enzymes are a group of enzymes (hyaluronidase, collagenase, and lipase) that act on tissues to improve areas that need firming, fibrosis removal, or even the removal of small amounts of fat.</p>
+<p>It is a non-invasive, in-office treatment in which the enzymes are administered through injections with very fine needles.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Facial skin laxity </li><li>Double chin</li><li>Fibrosis</li><li>Scars</li><li>Localized fat </li><li>Cellulite</li><li>Under-eye bags</li><li>Stretch marks</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not apply any creams to the treatment area on the day of the session.</li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Not to be performed during pregnancy or breastfeeding.</li><li>Not to be performed if there is a history of allergy to hyaluronic acid or any of the enzymes.</li><li>Not to be performed if you are undergoing cancer treatment (active within the last 6 months).</li><li>Not to be performed if you are being treated with antibiotics, antihistamines, corticosteroids, beta-blockers, retinoids, azelaic acid, or acne therapies, or if such treatment ended within the previous 2 weeks.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not undergo other treatments on the area after this treatment.</li><li> Maintain a balanced diet.</li><li>Drink plenty of water.</li><li>Do not apply cold compresses or ice.</li><li>Avoid swimming pools and saunas for 1 week.</li><li>Follow your specialist''s instructions.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Pruritus (itching) </li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>General discomfort, which can be relieved with nonsteroidal anti-inflammatory drugs (NSAIDs).</li></ul>', NULL, NULL),
+(20, 1, 'acido-hialuronico-rionegro', 'Tratamientos con Ácido Hialurónico', NULL, 'El ácido hialurónico es un gran complemento para mejorar o fortalecer la estética, ya que este tratamiento puede aplicarse en zonas que se necesitan retocar debido a cambios producidos por la edad o factores externos…', '2025/01/TRATAMIENTOS-CON-ACIDO-HIALURONICO-RIONEGRO-683x1024.jpg', '<p>El ácido hialurónico es un gran complemento para mejorar o fortalecer la estética, ya que este tratamiento puede aplicarse en zonas que se necesitan retocar debido a cambios producidos por la edad o factores externos que afectaron significativamente la piel. En la medicina estética el ácido hialurónico inyectado es el tratamiento más utilizado para eliminar significativamente los signos naturales de la edad; las arrugas, líneas de expresión, reposición de volumen, aportando hidratación y revitalización.</p>', '<p><strong>INDICACIONES: </strong></p>
+<ul><li>Arrugas.</li><li>Líneas de expresión.</li><li>Reposición de Pómulos</li><li>Relleno de Ojeras </li><li>Reposición de fosas temporales </li><li>Relleno de surco naso geniano</li><li>Relleno y perfilación de labios </li><li>Proyección de mentón </li><li>Perfilación mandibular </li><li>Rinomodelación </li><li>Armonización Facial </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en la zona a tratar el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 a 40 minutos, dependiendo de la zona a tratar</p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo y lactancia.</li><li>Trastornos neuromusculares</li><li>Aplicación reciente, 4 meses previos.</li><li>Alergias </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar accesorios que hagan presión en los sitios de punción como: cascos, gorros, sombreros, o balacas</li><li>No usar cremas en casa, el día de la aplicación</li><li>No exposición solar directa hasta un 10 día después del tratamiento</li><li>No tocar ni masajear la zona de inyección.</li><li>En caso de morado o zonas blanquecinas avisar inmediatamente a su medico </li><li>evitar las saunas y los baños turcos</li><li>evitar el consumo de alcohol, y no tomar aspirinas ni antiinflamatorios</li><li>no realizar ejercicio por 24 horas </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Puede producirse alguna asimetría en la cara ya que la base del propio rostro es asimétrico.</li><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Puede notar la presencia de algún «bultito» durante aproximadamente una semana</li></ul>', 1, 0, 1, 0, 1, 200, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Hyaluronic Acid Treatments', NULL, 'Hyaluronic acid is a great complement for enhancing or strengthening your appearance, as this treatment can be applied to areas that need a touch-up due to changes caused by aging or external factors…', '<p>Hyaluronic acid is a great complement for enhancing or strengthening your appearance, as this treatment can be applied to areas that need a touch-up due to changes caused by aging or external factors that have significantly affected the skin. In aesthetic medicine, injectable hyaluronic acid is the most widely used treatment to significantly reduce the natural signs of aging, such as wrinkles and expression lines, and to restore volume, while providing hydration and revitalization.</p>', '<p><strong>INDICATIONS: </strong></p>
+<ul><li>Wrinkles.</li><li>Expression lines.</li><li>Cheek volume restoration</li><li>Under-eye hollow (tear trough) filling </li><li>Temple volume restoration </li><li>Nasolabial fold filling</li><li>Lip filling and contouring </li><li>Chin projection </li><li>Jawline contouring </li><li>Non-surgical rhinoplasty (nose reshaping) </li><li>Facial harmonization </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the treatment area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 to 40 minutes, depending on the treatment area</p>
+<p><strong>PAIN: </strong>3/10 – topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Recent application (within the previous 4 months).</li><li>Allergies </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not wear accessories that put pressure on the injection sites, such as helmets, caps, hats, or headbands</li><li>Do not use creams at home on the day of the application</li><li>No direct sun exposure for up to 10 days after the treatment</li><li>Do not touch or massage the injection area.</li><li>If you notice bruising or whitish areas, notify your doctor immediately </li><li>Avoid saunas and steam rooms</li><li>Avoid alcohol, and do not take aspirin or anti-inflammatory drugs</li><li>Do not exercise for 24 hours </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Some facial asymmetry may occur, since the face itself is naturally asymmetrical.</li><li>Erythema (redness)</li><li>Pruritus (itching) </li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>You may notice a small “bump” for about a week</li></ul>', NULL, NULL);
+
+INSERT INTO treatments (id, category_id, slug, title, card_title, excerpt, image, intro_html, body_html, for_women, for_men, has_page, is_featured, is_active, sort_order, seo_title, meta_description, created_at, updated_at, title_en, card_title_en, excerpt_en, intro_html_en, body_html_en, seo_title_en, meta_description_en) VALUES
+(21, 1, 'tratamietos-de-papada', 'Tratamientos de Papada', NULL, 'Procedimientos estéticos que ayudan a reducir el exceso de grasa submentoniana y mejorar la firmeza de la piel en la zona del cuello y mandíbula. Se pueden aplicar técnicas como lipólisis con enzimas,…', '2025/01/TRATAMIENTOS-DE-PAPADA-RIONEGRO-683x1024.jpg', '<p>Procedimientos estéticos que ayudan a reducir el exceso de grasa submentoniana y mejorar la firmeza de la piel en la zona del cuello y mandíbula. Se pueden aplicar técnicas como lipólisis con enzimas, radiofrecuencia, ultrasonido focalizado (HIFU) o hilos tensores, según las necesidades del paciente. El objetivo es lograr un perfil más definido, estilizado y rejuvenecido sin cirugía</p>', '<p>El tratamiento para reducir la papada puede variar dependiendo de la causa y la severidad del problema </p>
+<p><strong>CON ENZIMAS</strong></p>
+<p>Esta, consiste en microinyecciones de diferentes enzimas que son infiltradas en el tejido adiposo a nivel de la papada. </p>
+<p>Las enzimas son moléculas de naturaleza proteica que existen de forma natural en nuestro cuerpo y que mantienen el 100% de sus propiedades alcanzando los más altos estándares de pureza.</p>
+<p>Al combinarlas, se obtiene un tratamiento altamente efectivo para reducir significativamente la grasa acumulada en zonas específicas.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Armonización facial </li></ul>
+<ul><li>Perfilación facial </li></ul>
+<ul><li>Papada </li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en la zona a tratar el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>no estar tomando anticoagulantes</li></ul>
+<ul><li>embarazo o lactancia</li></ul>
+<ul><li>infección cutánea activa</li></ul>
+<ul><li>alergias</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>tomar abundante agua </li></ul>
+<ul><li>No aplicar compresas frías o hielo.</li><li>Evitar piscinas y sauna por 1 semana.</li><li>Seguir las instrucciones de su especialista.</li><li>Realizar los masajes post indicados por la médico tratante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li></ul>
+<p><strong>CON CRISTAL ICE LIPO </strong></p>
+<p>Es un tratamiento dermatológico no invasivo, cuyo objetivo es destruir las células grasas (adiposos) bajando su temperatura para que se descompongan y sean eliminadas, sin dañar el resto de las células de la piel. Las temperaturas utilizadas son por debajo de los ceros grados. sin cirugías ni incapacidades </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con exceso de grasa localizada </li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener aplicados ningún tipo de cremas en la zona a tratar el día de la sesión</li><li>Asistir con topa cómoda </li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>6/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo o en proceso de lactancia</li><li>No es recomendable en menores de edad </li><li>Personas con enfermedades cardiovasculares </li><li>Personas con enfermedad de Raynaud</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantener buena hidratación (8 a 10 vasos de agua al día)</li><li>Tener un estilo de vida saludable, incluyendo una dieta balanceada y nutricional</li><li>Masajear el área tratada dos o tres veces al día con el método de “palpate-roll” durante la primera semana después del tratamiento</li><li>Hacer ejercicio diariamente (mínimo 30 minutos de caminata diarios)</li><li>Evitar el consumo del alcohol y cae durante el proceso de drenaje linfático. También se recomienda combinar otros tipos de tratamiento, como drenaje linfático, masaje de drenaje </li><li>Realizar los masajes post indicados por la medico tratante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Dolor del teiido muscular </li><li>Picazón</li><li>Hinchazón</li><li>pequeños moretones</li><li>sensación de entumecimiento en las áreas tratadas</li><li>Quemadura o congelamiento</li><li>Hiperpigmentación o manchas</li></ul>', 1, 0, 1, 0, 1, 210, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Double Chin Treatments', NULL, 'Aesthetic procedures that help reduce excess submental fat and improve skin firmness in the neck and jawline area. Techniques such as enzyme lipolysis,…', '<p>Aesthetic procedures that help reduce excess submental fat and improve skin firmness in the neck and jawline area. Techniques such as enzyme lipolysis, radiofrequency, focused ultrasound (HIFU), or thread lifts may be used, depending on the patient''s needs. The goal is a more defined, refined, and rejuvenated profile without surgery.</p>', '<p>Treatment to reduce a double chin may vary depending on the cause and severity of the problem. </p>
+<p><strong>WITH ENZYMES</strong></p>
+<p>This treatment consists of micro-injections of different enzymes that are infiltrated into the fatty tissue of the double chin. </p>
+<p>Enzymes are protein molecules that occur naturally in our body; they retain 100% of their properties and meet the highest standards of purity.</p>
+<p>Combining them results in a highly effective treatment to significantly reduce fat accumulated in specific areas.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Facial harmonization </li></ul>
+<ul><li>Facial contouring </li></ul>
+<ul><li>Double chin </li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not apply any creams to the treatment area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Current use of anticoagulants</li></ul>
+<ul><li>Pregnancy or breastfeeding</li></ul>
+<ul><li>Active skin infection</li></ul>
+<ul><li>Allergies</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Drink plenty of water </li></ul>
+<ul><li>Do not apply cold compresses or ice.</li><li>Avoid swimming pools and saunas for 1 week.</li><li>Follow your specialist''s instructions.</li><li>Perform the post-treatment massages prescribed by your treating physician </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Pruritus (itching) </li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li></ul>
+<p><strong>WITH CRISTAL ICE LIPO </strong></p>
+<p>It is a non-invasive dermatological treatment whose goal is to destroy fat cells (adipocytes) by lowering their temperature so that they break down and are eliminated, without damaging the other skin cells. The temperatures used are below 0 °C, with no surgery and no downtime. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with excess localized fat </li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not apply any creams to the treatment area on the day of the session</li><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>6/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy or breastfeeding</li><li>Not recommended for minors </li><li>People with cardiovascular disease </li><li>People with Raynaud''s disease</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Stay well hydrated (8 to 10 glasses of water a day)</li><li>Maintain a healthy lifestyle, including a balanced and nutritious diet</li><li>Massage the treated area two or three times a day using the “palpate-roll” method during the first week after treatment</li><li>Exercise daily (at least 30 minutes of walking per day)</li><li>Avoid alcohol and coffee during the lymphatic drainage process. Combining other types of treatment, such as lymphatic drainage or drainage massage, is also recommended </li><li>Perform the post-treatment massages prescribed by your treating physician </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Muscle tissue pain </li><li>Itching</li><li>Swelling</li><li>Small bruises</li><li>Numbness in the treated areas</li><li>Burns or frostbite</li><li>Hyperpigmentation or dark spots</li></ul>', NULL, NULL),
+(22, 1, 'tratamientos-para-cuello', 'Tratamientos para Cuello', NULL, 'Procedimientos estéticos que mejoran la firmeza, textura y apariencia de la piel del cuello. Se aplican técnicas como radiofrecuencia, ultrasonido focalizado (HIFU), bioestimulación con factores regenerativos, hilos…', '2025/01/TRATAMIENTOS-PARA-CUELLO-RIONEGRO-1024x683.jpg', '<p>Procedimientos estéticos que mejoran la firmeza, textura y apariencia de la piel del cuello. Se aplican técnicas como radiofrecuencia, ultrasonido focalizado (HIFU), bioestimulación con factores regenerativos, hilos tensores o rellenos con ácido hialurónico, según las necesidades del paciente. El objetivo es reducir la flacidez, suavizar líneas horizontales y lograr un cuello más estilizado y rejuvenecido.</p>', '<p>Existen varios tratamietnos para mejorar la apariencia y el contorno del cuello, dependiendo de las preocupaciones especificas como la flacidez, arrugas, líneas finas y otros signos de envejecimiento </p>
+<p><strong>CON CONTOURPRO </strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares alterados responsables de diferentes problemas estéticos como son, flacidez</p>
+<p>Activa el colágeno y elastina de la zona tratada para obtener piel firme y tensa.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con flacidez en cuello</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras</li></ul>
+<p><strong>CON ENDYMED</strong></p>
+<p>Endymed intensif RF usa microagujas para entregar la energía de la radiofrecuencia selectivamente en las capas mas profundas de la piel. La nueva piel generada a partir de la producción de colágeno reemplaza progresivamente a la piel afectada ayudando a lograr la retracción y el tensado de la piel, mejorar su calidad y grosor y disminuir la flacidez”.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Para pacientes tengan flacidez en cuello</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 min </p>
+<p><strong>DOLOR: </strong>5/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Marcapasos</li><li>Implantes metálicos</li><li>Joyas</li><li>Cáncer</li><li>Patologías cutáneas o heridas</li><li>Cirugías o peeling reciente</li><li>Tratamientos con isotretinoina o retinoicos.</li><li>Historial previo de queloide</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona ni depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>uso de cicatrizante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento</li><li>Pequeñas costras </li><li>dolor</li><li>Picazón</li><li>Hinchazón</li><li>hiperpigmentación post inflamatoria </li></ul>
+<p><strong>CON CONTOUR SHAPE</strong></p>
+<p>El Contour Shape es un equipo muy completo que usa 4 tecnologías diferentes, Radiofrecuencia Bipolar, Infrarrojo, Endermología y vacumterapia, éstas diferentes tecnologías trabajan en conjunto para lograr la reducción del espesor de la célula grasa consiguiendo una notable mejoría en la flacidez en cuello.</p>
+<p>¡¡La formación de colágeno logra mejorar la flacidez cuello! </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con flacidez en cuello</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>20 minutos por zona </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no broncearse en caso de equimosis </li></ul>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Irritación </li><li>Equimosis </li></ul>
+<p><strong>CON TOXINA BOTULINICA </strong></p>
+<p>Se puede aplicar toxina botulínica en la zona del cuello para suavizar las líneas de expresión y arrugas verticales que aparecen con la edad </p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>disminuir la tensión y relajar los músculos que nos generan las arugas es el cuello.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACIÓN: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y Lactancia.</li><li>Trastornos neuromusculares</li><li>Uso de antibióticos de tipo aminoglucosidos</li><li>Aplicación reciente, 4 meses previos.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No hacer deporte durante 24 horas después de su aplicación </li></ul>
+<ul><li>Evitar el sol </li></ul>
+<ul><li>No tocar ni masajear la zona </li></ul>
+<ul><li>No acostarse en las próximas 4 horas después de la aplicación </li></ul>
+<ul><li>No realizar ejercicio físico intenso </li></ul>
+<ul><li>Evitar gesticulación brusca</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li><ul><li>Eritema (rojez)</li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li></ul>
+<ul><li>Dolor en la zona de punción</li></ul>
+<p><strong>CON ACIDO HIALURONICO</strong></p>
+<p>las inyecciones de ácido hialuronico pueden ser utilizadas para hidratar y rellenar líneas finas y arrugas del cuello mejorando así su apariencia </p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Arrugas.</li><li>Líneas de expresión.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en la zona a tratar el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 a 40 minutos, dependiendo de la zona a tratar</p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo y lactancia.</li><li>Trastornos neuromusculares</li><li>Aplicación reciente, 4 meses previos.</li><li>Alergias </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar accesorios que hagan presión en los sitios de punción como: cascos, gorros, sombreros, o balacas</li><li>No usar cremas en casa, el día de la aplicación</li><li>No exposición solar directa hasta un 10 día después del tratamiento</li><li>No tocar ni masajear la zona de inyección.</li><li>En caso de morado o zonas blanquecinas avisar inmediatamente a su medico </li><li>evitar las saunas y los baños turcos</li><li>evitar el consumo de alcohol, y no tomar aspirinas ni antiinflamatorios</li><li>no realizar ejercicio por 24 horas </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Puede producirse alguna asimetría en la cara ya que la base del propio rostro es asimétrico. </li><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Puede notar la presencia de algún «bultito» durante aproximadamente una semana</li></ul>', 1, 0, 1, 0, 1, 220, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Neck Treatments', NULL, 'Aesthetic procedures that improve the firmness, texture, and appearance of the skin on the neck. Techniques such as radiofrequency, focused ultrasound (HIFU), biostimulation with regenerative factors, thread…', '<p>Aesthetic procedures that improve the firmness, texture, and appearance of the skin on the neck. Techniques such as radiofrequency, focused ultrasound (HIFU), biostimulation with regenerative factors, thread lifts, or hyaluronic acid fillers are used, depending on the patient''s needs. The goal is to reduce skin laxity, soften horizontal lines, and achieve a more refined, rejuvenated neck.</p>', '<p>There are several treatments to improve the appearance and contour of the neck, depending on specific concerns such as skin laxity, wrinkles, fine lines, and other signs of aging. </p>
+<p><strong>WITH CONTOURPRO </strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates the impaired cellular mechanisms responsible for various aesthetic concerns, such as skin laxity.</p>
+<p>It activates collagen and elastin in the treated area for firm, tight skin.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with neck skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Arrive with clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the treatment area </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Maintain a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not manipulate the area or put it in contact with cold sources, ice packs, or compresses after the day of the procedure.</li><li>If you experience pain, warmth, persistent redness, scabs, or linear marks in the area, contact and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs</li></ul>
+<p><strong>WITH ENDYMED</strong></p>
+<p>EndyMed Intensif RF uses microneedles to deliver radiofrequency energy selectively into the deeper layers of the skin. The new skin generated through collagen production gradually replaces the affected skin, helping to retract and tighten the skin, improve its quality and thickness, and reduce skin laxity.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>For patients with neck skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Do not tan for at least 4 weeks before the treatment </li></ul>
+<p><strong>DURATION: </strong>60 min </p>
+<p><strong>PAIN: </strong>5/10 – topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pacemaker</li><li>Metal implants</li><li>Jewelry</li><li>Cancer</li><li>Skin conditions or wounds</li><li>Recent surgery or peel</li><li>Treatment with isotretinoin or retinoids.</li><li>History of keloids</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If peeling occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>Use a healing ointment </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness</li><li>Small scabs </li><li>Pain</li><li>Itching</li><li>Swelling</li><li>Post-inflammatory hyperpigmentation </li></ul>
+<p><strong>WITH CONTOUR SHAPE</strong></p>
+<p>Contour Shape is a very comprehensive device that uses 4 different technologies: bipolar radiofrequency, infrared, endermology, and vacuum therapy. These technologies work together to reduce the thickness of fat cells, achieving a noticeable improvement in neck skin laxity.</p>
+<p>Collagen formation helps improve neck skin laxity! </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with neck skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes per area </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>Do not tan if bruising occurs </li></ul>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Maintain a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Irritation </li><li>Bruising </li></ul>
+<p><strong>WITH BOTULINUM TOXIN </strong></p>
+<p>Botulinum toxin can be applied to the neck area to soften the expression lines and vertical wrinkles that appear with age. </p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Reducing tension and relaxing the muscles that cause wrinkles in the neck.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes </p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Use of aminoglycoside antibiotics</li><li>Recent application (within the previous 4 months).</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not play sports for 24 hours after the application </li></ul>
+<ul><li>Avoid the sun </li></ul>
+<ul><li>Do not touch or massage the area </li></ul>
+<ul><li>Do not lie down for 4 hours after the application </li></ul>
+<ul><li>Avoid strenuous physical exercise </li></ul>
+<ul><li>Avoid sudden, exaggerated facial expressions</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li><ul><li>Erythema (redness)</li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li></ul>
+<ul><li>Pain at the injection site</li></ul>
+<p><strong>WITH HYALURONIC ACID</strong></p>
+<p>Hyaluronic acid injections can be used to hydrate and fill fine lines and wrinkles on the neck, thereby improving its appearance. </p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Wrinkles.</li><li>Expression lines.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the treatment area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 to 40 minutes, depending on the treatment area</p>
+<p><strong>PAIN: </strong>3/10 – topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy and breastfeeding.</li><li>Neuromuscular disorders</li><li>Recent application (within the previous 4 months).</li><li>Allergies </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not wear accessories that put pressure on the injection sites, such as helmets, caps, hats, or headbands</li><li>Do not use creams at home on the day of the application</li><li>No direct sun exposure for up to 10 days after the treatment</li><li>Do not touch or massage the injection area.</li><li>If you notice bruising or whitish areas, notify your doctor immediately </li><li>Avoid saunas and steam rooms</li><li>Avoid alcohol, and do not take aspirin or anti-inflammatory drugs</li><li>Do not exercise for 24 hours </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Some facial asymmetry may occur, since the face itself is naturally asymmetrical. </li><li>Erythema (redness)</li><li>Pruritus (itching) </li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>You may notice a small “bump” for about a week</li></ul>', NULL, NULL),
+(23, 1, 'tratamientos-para-escote', 'Tratamientos para Escote', NULL, 'Procedimientos estéticos que mejoran la textura, firmeza y apariencia de la piel en la zona del escote. Se aplican técnicas como bioestimulación con factores regenerativos, ácido hialurónico, láser, luz pulsada…', '2025/01/TRATAMIENTO-DE-ESCOTE-RIONEGRO-683x1024.jpg', '<p>Procedimientos estéticos que mejoran la textura, firmeza y apariencia de la piel en la zona del escote. Se aplican técnicas como bioestimulación con factores regenerativos, ácido hialurónico, láser, luz pulsada intensa (IPL) y radiofrecuencia, que ayudan a reducir arrugas finas, manchas solares y flacidez. El resultado es una piel más luminosa, uniforme y juvenil.</p>', '<p>El escote es una zona muy visible y delicada que también pude mostrar signos de envejecimiento, como arrugas, manchas solares y perdida de elasticidad</p>
+<p><strong>CON LASER DE CO2 </strong></p>
+<p>El laser de co2 emite un haz de luz laser que penetra profundamente en la piel, creando micro columnas de tratamiento que eliminan las capas superficiales dañadas y estimula la producción de colágeno en las capas mas profundas. Esto ayuda a mejorar la textura de la piel, reducir las arrugas finas, suavizar las líneas de expresión, y tratar problemas como manchas solares, cicatrices y pigmentación irregular</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>pacientes con foto envejecimiento en escote</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<ul><li>informar sobre medicamentos que se están tomando para verificar su fotosensibilidad </li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante según indicaciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>piel tirante </li></ul>
+<ul><li>enrojecimiento </li></ul>
+<ul><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>
+<p><strong>CON PEELING </strong></p>
+<p>El peeling para escote es un tratamiento estético que se utiliza para mejorar la textura de la piel, tratar manchas, reducir pequeñas arrugas, promover la renovación celular en esta área expuesta. </p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>pacientes con foto envejecimiento en escote </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Suspender el uso de retinoides</li><li>Evitar exposición al sol </li><li>Suspender el uso de exfoliantes y ácidos</li></ul>
+<p><strong>DURACIÓN: </strong>30 minutos</p>
+<p><strong>DOLOR: </strong>2/10 <strong><br></strong><strong><br></strong><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Infecciones cutáneas activas </li><li>Heridas abiertas </li><li>Sensibilidad cutánea extrema</li><li>Embarazo y lactancia</li><li>Exposición reciente al sol </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Hidratar la piel</li><li>Protección solar</li><li>Evitar aplicar irritantes </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picor y ardor </li><li>Sensibilidad </li><li>Descamación</li><li>Sequedad </li><li>Inflamación</li></ul>
+<p><strong>CON CONTOURPRO </strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares alterados responsables de diferentes problemas estéticos como son, flacidez</p>
+<p>Activa el colágeno y elastina de la zona tratada para obtener piel firme y tensa.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desean mejorar la apariencia de la zona del escote </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras</li></ul>
+<p><strong>CON ENDYMED</strong></p>
+<p>Endymed intensif RF usa microagujas para entregar la energía de la radiofrecuencia selectivamente en las capas mas profundas de la piel. La nueva piel generada a partir de la producción de colágeno reemplaza progresivamente a la piel afectada ayudando a lograr la retracción y el tensado de la piel, mejorar su calidad y grosor y disminuir la flacidez”.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desean mejorar la apariencia de la zona del escote </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 min </p>
+<p><strong>DOLOR: </strong>5/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Marcapasos</li><li>Implantes metálicos</li><li>Joyas</li><li>Cáncer</li><li>Patologías cutáneas o heridas</li><li>Cirugías o peeling reciente</li><li>Tratamientos con isotretinoina o retinoicos.</li><li>Historial previo de queloide</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona ni depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>uso de cicatrizante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento</li><li>Pequeñas costras </li><li>dolor</li><li>Picazón</li><li>Hinchazón</li><li>hiperpigmentación post inflamatoria</li></ul>', 1, 0, 1, 0, 1, 230, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Décolletage Treatments', NULL, 'Aesthetic procedures that improve the texture, firmness, and appearance of the skin in the décolletage area. Techniques such as biostimulation with regenerative factors, hyaluronic acid, laser, intense pulsed…', '<p>Aesthetic procedures that improve the texture, firmness, and appearance of the skin in the décolletage area. Techniques such as biostimulation with regenerative factors, hyaluronic acid, laser, intense pulsed light (IPL), and radiofrequency are used to help reduce fine wrinkles, sun spots, and skin laxity. The result is brighter, more even, youthful-looking skin.</p>', '<p>The décolletage is a very visible and delicate area that can also show signs of aging, such as wrinkles, sun spots, and loss of elasticity.</p>
+<p><strong>WITH CO2 LASER </strong></p>
+<p>The CO2 laser emits a beam of laser light that penetrates deep into the skin, creating treatment micro-columns that remove damaged surface layers and stimulate collagen production in the deeper layers. This helps improve skin texture, reduce fine wrinkles, soften expression lines, and treat concerns such as sun spots, scars, and uneven pigmentation.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with photoaging on the décolletage</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<ul><li>Tell us about any medications you are taking so we can check for photosensitivity </li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>3/10 – topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If peeling occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing ointment as directed by the doctor </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Tight-feeling skin </li></ul>
+<ul><li>Redness </li></ul>
+<ul><li>Itching</li><li>Swelling</li><li>Peeling </li><li>Irritation </li></ul>
+<p><strong>WITH A PEEL </strong></p>
+<p>A décolletage peel is an aesthetic treatment used to improve skin texture, treat dark spots, reduce small wrinkles, and promote cell renewal in this exposed area. </p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with photoaging on the décolletage </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Stop using retinoids</li><li>Avoid sun exposure </li><li>Stop using exfoliants and acids</li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>2/10 <strong><br></strong><strong><br></strong><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Active skin infections </li><li>Open wounds </li><li>Extreme skin sensitivity</li><li>Pregnancy and breastfeeding</li><li>Recent sun exposure </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Moisturize the skin</li><li>Sun protection</li><li>Avoid applying irritants </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching and burning </li><li>Sensitivity </li><li>Peeling</li><li>Dryness </li><li>Swelling</li></ul>
+<p><strong>WITH CONTOURPRO </strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates the impaired cellular mechanisms responsible for various aesthetic concerns, such as skin laxity.</p>
+<p>It activates collagen and elastin in the treated area for firm, tight skin.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to improve the appearance of the décolletage area </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Arrive with clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the treatment area </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Maintain a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not manipulate the area or put it in contact with cold sources, ice packs, or compresses after the day of the procedure.</li><li>If you experience pain, warmth, persistent redness, scabs, or linear marks in the area, contact and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs</li></ul>
+<p><strong>WITH ENDYMED</strong></p>
+<p>EndyMed Intensif RF uses microneedles to deliver radiofrequency energy selectively into the deeper layers of the skin. The new skin generated through collagen production gradually replaces the affected skin, helping to retract and tighten the skin, improve its quality and thickness, and reduce skin laxity.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to improve the appearance of the décolletage area </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Do not tan for at least 4 weeks before the treatment </li></ul>
+<p><strong>DURATION: </strong>60 min </p>
+<p><strong>PAIN: </strong>5/10 – topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pacemaker</li><li>Metal implants</li><li>Jewelry</li><li>Cancer</li><li>Skin conditions or wounds</li><li>Recent surgery or peel</li><li>Treatment with isotretinoin or retinoids.</li><li>History of keloids</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If peeling occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>Use a healing ointment </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness</li><li>Small scabs </li><li>Pain</li><li>Itching</li><li>Swelling</li><li>Post-inflammatory hyperpigmentation</li></ul>', NULL, NULL),
+(24, 2, 'clean-skin-pro', 'Clean Skin Pro', NULL, 'Es un tratamiento que utiliza la tecnología de vanguardia para mejorar la salud y apariencia de la piel. Se basa en el uso de técnicas y dispositivos diseñados para limpiar, exfoliar y rejuvenecer la piel.', '2025/10/CLEAR-SKIN-PRO-683x1024.jpg', '<p>Es un tratamiento que utiliza la tecnología de vanguardia para mejorar la salud y apariencia de la piel. Se basa en el uso de técnicas y dispositivos diseñados para limpiar, exfoliar y rejuvenecer la piel. </p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Esta indicado para personas que buscan mejorar la apariencia y salud de su piel a través de una limpieza facial profunda.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Evitar el uso de retinoides</li><li>Asistir sin maquillaje en la zona a tratar</li><li>Informar sobre alergias </li><li>Evitar el alcohol</li></ul>
+<p><strong>DURACIÓN:</strong>1 hora</p>
+<p><strong>DOLOR:</strong>2/10</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Infecciones activas</li></ul>
+<ul><li>Enfermedades de la piel </li></ul>
+<ul><li>Alergias a productos </li></ul>
+<ul><li>embarazo y lactancia</li></ul>
+<ul><li>Condiciones medicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Utilizar protector solar</li><li>No exponerse al sol directo</li><li>No maquillar la piel las siguientes 24 horas después de realizado el tratamiento</li><li>No exponerse a zonas húmedas (turco, sauna, jacuzzi y piscina)</li><li>No realizar depilación con ceras en la zona facial el mismo día</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación </li></ul>
+<ul><li>Enrojecimiento </li></ul>
+<ul><li>Molestias</li></ul>
+<ul><li>Descamación</li></ul>', 1, 0, 1, 1, 1, 240, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Clean Skin Pro', NULL, 'A treatment that uses cutting-edge technology to improve the health and appearance of the skin. It is based on techniques and devices designed to cleanse, exfoliate, and rejuvenate the skin.', '<p>A treatment that uses cutting-edge technology to improve the health and appearance of the skin. It is based on techniques and devices designed to cleanse, exfoliate, and rejuvenate the skin. </p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>It is indicated for people looking to improve the appearance and health of their skin through a deep facial cleansing.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Avoid using retinoids</li><li>Arrive with no makeup on the treatment area</li><li>Tell us about any allergies </li><li>Avoid alcohol</li></ul>
+<p><strong>DURATION:</strong> 1 hour</p>
+<p><strong>PAIN:</strong> 2/10</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Active infections</li></ul>
+<ul><li>Skin conditions </li></ul>
+<ul><li>Allergies to products </li></ul>
+<ul><li>Pregnancy and breastfeeding</li></ul>
+<ul><li>Medical conditions </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Use sunscreen</li><li>Avoid direct sun exposure</li><li>Do not wear makeup for 24 hours after the treatment</li><li>Avoid humid environments (steam room, sauna, hot tub, and swimming pool)</li><li>Do not wax the face on the same day</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling </li></ul>
+<ul><li>Redness </li></ul>
+<ul><li>Discomfort</li></ul>
+<ul><li>Peeling</li></ul>', NULL, NULL),
+(25, 2, 'peeling', 'Peeling', NULL, 'El peeling es un tratamiento estético que exfolia profundamente la piel para mejorar su apariencia, eliminar imperfecciones y estimular la regeneración celular. Puede realizarse con sustancias químicas, mecánicas o…', '2025/01/PEELINGS-Y-MASCARILLAS-RIONEGRO-1024x683.jpg', '<p>El peeling es un tratamiento estético que exfolia profundamente la piel para mejorar su apariencia, eliminar imperfecciones y estimular la regeneración celular. Puede realizarse con sustancias químicas, mecánicas o naturales, y existen distintos tipos según la profundidad y el objetivo del tratamiento.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>pacientes con acné</li><li>pacientes con pigmentaciones</li><li>pacientes con cicatrices de acné</li><li>pacientes con textura irregular de la piel</li><li>pacientes con piel opaca y poros dilatados.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Suspender el uso de retinoides</li><li>Evitar exposición al sol </li><li>Suspender el uso de exfoliantes y ácidos</p>
+<p></li></ul>
+<p><strong>DURACIÓN: </strong>30 minutos</p>
+<p><strong>DOLOR: </strong>2/10 <strong><br></strong><strong><br></strong><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Infecciones cutáneas activas </li><li>Heridas abiertas </li><li>Sensibilidad cutánea extrema</li><li>Embarazo y lactancia</li><li>Exposición reciente al sol </li></ul>
+<p><strong>CUIDADOS POSTERIORES: </strong></p>
+<ul><li>Hidratar la piel</li><li>Protección solar</li><li>Evitar aplicar irritantes </p>
+<p></li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li></ul>
+<ul><li>Picor y ardor </li></ul>
+<ul><li>Sensibilidad </li></ul>
+<ul><li>Descamación</li></ul>
+<ul><li>Sequedad </li></ul>
+<ul><li>Inflamación</li></ul>', 1, 1, 1, 0, 1, 250, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Peeling', NULL, 'A peel is an aesthetic treatment that deeply exfoliates the skin to improve its appearance, remove imperfections and stimulate cell regeneration. It can be performed with chemical, mechanical or…', '<p>A peel is an aesthetic treatment that deeply exfoliates the skin to improve its appearance, remove imperfections and stimulate cell regeneration. It can be performed with chemical, mechanical or natural agents, and there are different types depending on the depth and goal of the treatment.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with acne</li><li>Patients with pigmentation</li><li>Patients with acne scars</li><li>Patients with uneven skin texture</li><li>Patients with dull skin and enlarged pores.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Stop using retinoids</li><li>Avoid sun exposure </li><li>Stop using exfoliants and acids</p>
+<p></li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>2/10 <strong><br></strong><strong><br></strong><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Active skin infections </li><li>Open wounds </li><li>Extremely sensitive skin</li><li>Pregnancy and breastfeeding</li><li>Recent sun exposure </li></ul>
+<p><strong>AFTERCARE: </strong></p>
+<ul><li>Keep the skin moisturized</li><li>Sun protection</li><li>Avoid applying irritating products </p>
+<p></li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li></ul>
+<ul><li>Itching and burning </li></ul>
+<ul><li>Sensitivity </li></ul>
+<ul><li>Flaking</li></ul>
+<ul><li>Dryness </li></ul>
+<ul><li>Inflammation</li></ul>', NULL, NULL),
+(26, 2, 'mascarillas', 'Mascarillas', NULL, 'Son tratamientos tópicos que se aplican sobre la piel del rostro para proporcionar beneficios específicos, dependiendo de los ingredientes y la formulación.', '2025/01/PEELINGS-Y-MASCARILLAS-RIONEGRO-1024x683.jpg', '<p>Son tratamientos tópicos que se aplican sobre la piel del rostro para proporcionar beneficios específicos, dependiendo de los ingredientes y la formulación.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Las mascarillas están indicadas para una amplia variedad de personas y su uso depende de las características y necesidades específicas de la piel<strong>.</strong></li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Asistir sin maquillaje</li></ul>
+<p><strong>DURACIÓN:</strong>30 minutos</p>
+<p><strong>DOLOR: </strong>0 /10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Alergia a productos</li><li>Hipersensibilidad</li><li>Enfermedades de la piel</li><li>Heridas abiertas <strong></p>
+<p></strong></li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Aplicar protección solar</li></ul>
+<ul><li>Aplicar crema hidratante </li></ul>
+<ul><li>Evitar el uso de productos irritantes</li></ul>
+<ul><li>No tocarse el rostro</li></ul>
+<ul><li>Evitar el maquillaje inmediato</li></ul>
+<p><strong>EFECTOS SECUNDARIOS: </strong></p>
+<ul><li>Enrojecimiento</li></ul>
+<ul><li>Tirantez</li></ul>
+<ul><li>Irritación </li><li>Sensibilidad</li></ul>', 1, 1, 1, 0, 1, 260, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Facial Masks', NULL, 'These are topical treatments applied to the skin of the face to provide specific benefits, depending on their ingredients and formulation.', '<p>These are topical treatments applied to the skin of the face to provide specific benefits, depending on their ingredients and formulation.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Facial masks are suitable for a wide variety of people, and their use depends on the specific characteristics and needs of the skin<strong>.</strong></li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Come to your appointment without makeup</li></ul>
+<p><strong>DURATION:</strong> 30 minutes</p>
+<p><strong>PAIN: </strong>0/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Allergy to the products</li><li>Hypersensitivity</li><li>Skin conditions</li><li>Open wounds <strong></p>
+<p></strong></li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen</li></ul>
+<ul><li>Apply moisturizer </li></ul>
+<ul><li>Avoid using irritating products</li></ul>
+<ul><li>Avoid touching your face</li></ul>
+<ul><li>Avoid applying makeup right away</li></ul>
+<p><strong>SIDE EFFECTS: </strong></p>
+<ul><li>Redness</li></ul>
+<ul><li>Tightness</li></ul>
+<ul><li>Irritation </li><li>Sensitivity</li></ul>', NULL, NULL),
+(27, 2, 'despigmentacion-de-zonas-delicadas-codos-rodillas-entrepiernas-axilas-y-zona-intima', 'Despigmentación de Zonas Delicadas', 'Despigmentación en Zonas Delicadas (codos, rodillas, entrepiernas, axilas y zona íntima)', 'La despigmentación de zonas delicadas como codos, rodillas, entrepiernas, axilas y zona íntima busca aclarar la piel oscurecida por factores como fricción, depilación, hormonas o genética, mediante tratamientos…', '2025/01/DESPIGMENTACION-DE-ZONAS-DELICADAS-RIONEGRO-684x1024.jpg', '<p>La despigmentación de zonas delicadas como codos, rodillas, entrepiernas, axilas y zona íntima busca aclarar la piel oscurecida por factores como fricción, depilación, hormonas o genética, mediante tratamientos seguros y específicos para cada área.</p>', '<p>Los tratamientos para despigmentar zonas delicadas pueden variar dependiendo de la causa de la pigmentación</p>
+<p><strong>CON LASER CO2 </strong></p>
+<p>Es una tecnología que utiliza una técnica fraccionada que produce micro perforación de la piel hasta llegar a capas profundas y permite una rápida recuperación del paciente, a nivel superficial mejora las manchas o pigmentaciones debido a que elimina la primera capa de la piel y a nivel profundo produce una retracción del colágeno aumentando la firmeza de la piel y obteniendo un efecto de rejuvenecimiento cutáneo </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con zona intima oscura o pigmentada</li><li>Pacientes con manchas en rodillas, codos, axilar o entrepierna </li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 minutos depende de la zona </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Embarazo o lactancia</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li><li>No exponer la zona tratada al sol durante 10 días</li><li>No piscinas, turcos, sauna o jacuzzi </li><li>Suspender cremas por 10 días, excepto el protector solar (codos, rodillas) </li><li>Uso de hidratante solo si la doctora lo indica </li><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li><li>Uso de cicatrizanter 5 dias después de la sesión </li><li>En caso de descamación lavar y secar a toques no bruscamente</li><li>No rascarse la zona tratada </li><li>No rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li><li>No broncearse </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Piel tirante </li><li>Enrojecimiento </li><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>
+<p><strong>CON PEELING</strong></p>
+<p>El peeling químico es un tratamiento seguro que ayuda eliminando la primara capa de manera controlada disminuyendo las manchas o pigmentos en la piel. </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con zona intima oscura o pigmentada</li><li>Pacientes con manchas en rodillas, codos, axilar o entrepierna </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Antecedentes de cáncer </li><li>hipersensibilidad</li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Embarazo o lactancia</li><li>Tratamientos con isotetrinoina (hasta 6 meses después de la ultima toma) </li><li>Medicamento que generen fotosensibilidad </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li><li>No exponer la zona tratada al sol durante 10 días</li><li>No piscinas, turcos, sauna o jacuzzi </li><li>Suspender cremas por 5 días </li><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li><li>En caso de descamación lavar y secar a toques no bruscamente</li><li>No rascarse la zona tratada </li><li>No rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li><li>No broncearse </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Piel tirante </li><li>Enrojecimiento </li><li>Picazón</li><li>Descamación</li><li>Irritación </li><li>Reacciones alérgicas</li></ul>', 1, 0, 1, 0, 1, 270, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Depigmentation of Delicate Areas', 'Depigmentation of Delicate Areas (Elbows, Knees, Inner Thighs, Underarms and Intimate Area)', 'Depigmentation of delicate areas such as the elbows, knees, inner thighs, underarms and intimate area aims to lighten skin that has darkened due to factors such as friction, hair removal, hormones or genetics, using treatments…', '<p>Depigmentation of delicate areas such as the elbows, knees, inner thighs, underarms and intimate area aims to lighten skin that has darkened due to factors such as friction, hair removal, hormones or genetics, using safe treatments tailored to each area.</p>', '<p>Treatments to lighten delicate areas may vary depending on the cause of the pigmentation</p>
+<p><strong>WITH CO2 LASER </strong></p>
+<p>This technology uses a fractional technique that creates micro-perforations in the skin, reaching the deeper layers while allowing a quick recovery. At the surface level, it improves dark spots and pigmentation by removing the top layer of the skin; at a deeper level, it causes collagen contraction, increasing skin firmness and producing a skin-rejuvenating effect </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with a darkened or pigmented intimate area</li><li>Patients with dark spots on the knees, elbows, underarms or inner thighs </li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li><li>Let us know about any medications you are taking so we can check for photosensitivity</li><li>Avoid tanning for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>60 minutes, depending on the area </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Pregnancy or breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li><li>Do not expose the treated area to the sun for 10 days</li><li>No swimming pools, steam rooms, saunas or hot tubs </li><li>Stop using creams for 10 days, except sunscreen (elbows, knees) </li><li>Use moisturizer only if the doctor recommends it </li><li>Do not use any creams that have not been recommended by the doctor </li><li>Use a healing cream 5 days after the session </li><li>If flaking occurs, wash gently and pat dry; do not rub</li><li>Do not scratch the treated area </li><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li><li>Do not tan </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Skin tightness </li><li>Redness </li><li>Itching</li><li>Swelling</li><li>Flaking </li><li>Irritation </li></ul>
+<p><strong>WITH CHEMICAL PEEL</strong></p>
+<p>A chemical peel is a safe treatment that removes the top layer of the skin in a controlled way, reducing dark spots and pigmentation. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with a darkened or pigmented intimate area</li><li>Patients with dark spots on the knees, elbows, underarms or inner thighs </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Avoid tanning for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>History of cancer </li><li>Hypersensitivity</li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Pregnancy or breastfeeding</li><li>Isotretinoin treatment (up to 6 months after the last dose) </li><li>Medications that cause photosensitivity </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li><li>Do not expose the treated area to the sun for 10 days</li><li>No swimming pools, steam rooms, saunas or hot tubs </li><li>Stop using creams for 5 days </li><li>Do not use any creams that have not been recommended by the doctor </li><li>If flaking occurs, wash gently and pat dry; do not rub</li><li>Do not scratch the treated area </li><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li><li>Do not tan </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Skin tightness </li><li>Redness </li><li>Itching</li><li>Flaking</li><li>Irritation </li><li>Allergic reactions</li></ul>', NULL, NULL),
+(28, 6, 'retiro-de-lesiones-cutaneas', 'Retiro de Lesiones Cutáneas', NULL, 'Este procedimiento se realiza con nuestro equipo PLASMAGE es un aparato de medicina estética y dermatológica de energía fraccionada de plasma para numerosos tratamientos no quirúrgicos Se trata de un tratamiento muy…', '2025/01/RETIRO-DE-LESIONES-CUTANEAS-RIONEGRO-1024x683.jpg', '<p>Este procedimiento se realiza con nuestro equipo PLASMAGE es un aparato de medicina estética y dermatológica de energía fraccionada de plasma para numerosos tratamientos no quirúrgicos</p>
+<p>Se trata de un tratamiento muy seguro, se actúa en la epidermis y no se pasa a papila dérmica a salvo que el medico lo requiera retirando lesiones cutáneas</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Xantelasma</li><li>Lunares</li><li>Verrugas</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en el rostro el día de la sesión</li><li>Informar de cualquier medicamento que este tomando para verificar la fotosensibilidad</li></ul>
+<p><strong>DURACION: </strong>20 min </p>
+<p><strong>DOLOR: </strong>3/10 anestesia local </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li><li>Piel bronceada</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 dias </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>aplicar cicatrizante en la zona trata </li></ul>
+<ul><li>no retirar la costra bruscamente dejar que caiga sola</li></ul>
+<ul><li>aplicar protector solar </li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Hinchazón</li><li>pequeños moretones</li><li>Hiperpigmentación o manchas</li></ul>', 1, 1, 1, 0, 1, 280, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Skin Lesion Removal', NULL, 'This procedure is performed with our PLASMAGE device, an aesthetic and dermatological medical device that uses fractional plasma energy for numerous non-surgical treatments. It is a very…', '<p>This procedure is performed with our PLASMAGE device, an aesthetic and dermatological medical device that uses fractional plasma energy for numerous non-surgical treatments.</p>
+<p>It is a very safe treatment that removes skin lesions by working on the epidermis, without reaching the dermal papilla unless the physician deems it necessary.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Xanthelasma</li><li>Moles</li><li>Warts</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to your face on the day of the session</li><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<p><strong>DURATION: </strong>20 min </p>
+<p><strong>PAIN: </strong>3/10, with local anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li><li>Tanned skin</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Apply a healing cream to the treated area </li></ul>
+<ul><li>Do not pick off the scab; let it fall off on its own</li></ul>
+<ul><li>Apply sunscreen </li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area, to avoid pigmentation or scarring </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>Swelling</li><li>Minor bruising</li><li>Hyperpigmentation or dark spots</li></ul>', NULL, NULL),
+(29, 2, 'skin-luminous', 'Skin Luminous', NULL, 'El tratamiento estético “Skin Luminous” o “Luminous Face” se basa en la activación de cinco puntos estratégicos del rostro mediante infiltraciones de ácido hialurónico para devolverle luminosidad, volumen y juventud…', '2025/01/SKIN-LUMIONOUS-RIONEGRO-683x1024.jpg', '<p>El tratamiento estético “Skin Luminous” o “Luminous Face” se basa en la activación de cinco puntos estratégicos del rostro mediante infiltraciones de ácido hialurónico para devolverle luminosidad, volumen y juventud sin cirugía.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que tiene un evento y quieren lucir su piel radiante </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>45 minutos </p>
+<p><strong>DOLOR: </strong>1/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Piel sensible </li></ul>
+<ul><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>uso de protector solar </li></ul>
+<ul><li>en caso de descamación lavar y secar el rostro a toques no bruscamente </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li></ul>', 1, 1, 1, 0, 1, 290, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Skin Luminous', NULL, 'The “Skin Luminous” or “Luminous Face” aesthetic treatment is based on activating five strategic points of the face with hyaluronic acid injections to restore radiance, volume and youthfulness…', '<p>The “Skin Luminous” or “Luminous Face” aesthetic treatment is based on activating five strategic points of the face with hyaluronic acid injections to restore radiance, volume and youthfulness without surgery.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with an upcoming event who want radiant-looking skin </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>45 minutes </p>
+<p><strong>PAIN: </strong>1/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Sensitive skin </li></ul>
+<ul><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Use sunscreen </li></ul>
+<ul><li>If flaking occurs, wash your face gently and pat it dry; do not rub </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li></ul>', NULL, NULL),
+(30, 2, 'tratamientos-de-acne', 'Tratamientos de Acné', NULL, 'Los tratamientos para controlar el acne pueden variar desde el cuidado diario hasta tratamientos con diferentes tecnologías, dependiendo de la gravedad del acne.', '2025/01/TRATAMIENTOS-DE-ACNE-RIONEGRO-683x1024.jpg', '<p>Los tratamientos para controlar el acne pueden variar desde el cuidado diario hasta tratamientos con diferentes tecnologías, dependiendo de la gravedad del acne.</p>', '<p><strong>TERAPIA ANTI-ACNE COMPLETO</strong></p>
+<p>se realizan diferentes protocolos como Nanopore, Peeling, Spectrum mask e Intradermoterapia con medicamentos indicados buscando tratar tanto la aparición de lesiones de acné como sus secuelas </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con acné activo </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ninguna crema en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>60 min </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Piel sensible </li></ul>
+<ul><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes alérgicos </li><li>Pacientes alérgicos al níquel </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 5 días </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar el rostro a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta este irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>
+<p><strong>CON LASER IPL </strong></p>
+<p>IPL o Luz Pulsada Intensa ataca a la bacteria que genera el acné más conocido como sebo la cual obstruye los poros. El IPL actúa sobre los vasos sanguíneos que alimentan la glándula sebácea buscando reducir la producción de la grasa sin hacer daño a la piel.</p>
+<p>El IPL no solo ayuda a disminuir la generación de grasa, también es bactericida, ayuda a la eliminación del acné activo y atenúa las manchas generadas por el acné </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con acné activo </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de cremas en la zona el día de la sesión</li><li>Evitar broncearse antes del tratamiento, incluye cámaras de bronceo, al menos 4 semanas antes </li></ul>
+<p><strong>DURACION: </strong>20-30 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li><li>Piel bronceada</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar el rostro a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante según indicaciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Sensación de calor en la zona </li><li>En caso de que el paciente se mueva brusco puede causar una quemadura leve </li><li>Hiperpigmentación temporal </li><li>Descamación </li><li>Sensibilidad a la luz solar</li></ul>', 1, 1, 1, 0, 1, 300, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Acne Treatments', NULL, 'Acne control treatments can range from daily skin care to treatments with different technologies, depending on the severity of the acne.', '<p>Acne control treatments can range from daily skin care to treatments with different technologies, depending on the severity of the acne.</p>', '<p><strong>COMPLETE ANTI-ACNE THERAPY</strong></p>
+<p>Different protocols are performed, such as Nanopore, Peeling, Spectrum mask and intradermal therapy with appropriate medications, aiming to treat both new acne lesions and their aftereffects </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with active acne </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>60 min </p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Sensitive skin </li></ul>
+<ul><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with allergies </li><li>Patients allergic to nickel </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 5 days </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash your face gently and pat it dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>Swelling</li><li>Flaking </li><li>Irritation </li></ul>
+<p><strong>WITH IPL LASER </strong></p>
+<p>IPL, or Intense Pulsed Light, targets the acne-causing bacteria and the sebum that clogs pores. IPL acts on the blood vessels that feed the sebaceous glands, aiming to reduce oil production without damaging the skin.</p>
+<p>IPL not only helps reduce oil production; it is also bactericidal, helps clear active acne and fades the dark marks left by acne </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with active acne </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li><li>Avoid tanning, including tanning beds, for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>20–30 minutes </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li><li>Tanned skin</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash your face gently and pat it dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream as directed by the doctor </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>A feeling of warmth in the area </li><li>If the patient moves suddenly, a mild burn may occur </li><li>Temporary hyperpigmentation </li><li>Flaking </li><li>Sensitivity to sunlight</li></ul>', NULL, NULL),
+(31, 2, 'tratamientos-de-cicatrices', 'Tratamientos de Cicatrices', NULL, 'Los tratamientos para cicatrices buscan mejorar la apariencia de la piel sin necesidad de cirugía, utilizando tecnologías avanzadas y procedimientos mínimamente invasivos.', '2025/01/TRATAMIENTO-PARA-CICATRICES-RIOENGRO-1024x683.jpg', '<p>Los tratamientos para cicatrices buscan mejorar la apariencia de la piel sin necesidad de cirugía, utilizando tecnologías avanzadas y procedimientos mínimamente invasivos.</p>', '<p><strong>TERAPIA PARA CICATRICES DE ACNE COMPLETO </strong></p>
+<p>Tratamiento realizado con diferentes protocolos como Nanopore, Peeling, Spectrum mask con medicamentos indicados para las cicatrices</p>
+<p>Es un tratamiento completo que busca tratar las lesiones cicatrizadas de acne hipertróficas (sobre levantadas) y atróficas (hundidas) </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con cicatrices producidas por el acné</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicado en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Piel sensible </li></ul>
+<ul><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes alérgicos </li><li>Pacientes alérgicos al níquel </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 5 días </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar el rostro a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>
+<p><strong>CON LASER CO2 </strong></p>
+<p>El laser Co2 fraccionado es un sistema de luz que interactúa con la piel, eliminando sus capas más superficiales para renovación de la epidermis y regenerando las capas profundas para tensarla, atenuando la cicatriz; puede usarse en cualquier cicatriz previamente evaluada por la doctora </p>
+<p>Adicional a esto el laser de Co2 nos ayuda a mejorar arugas superficiales, poros, machas superficiales y lentigos solares </p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>pacientes con cicatrización, esta debe ser evaluada por la doctora </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<ul><li>informar sobre medicamentos que se están tomando para verificar su fotosensibilidad </li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante según indicaciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>piel tirante </li></ul>
+<ul><li>enrojecimiento </li></ul>
+<ul><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>
+<p><strong>CON ENDYMED </strong></p>
+<p>Endymed intensif RF usa microagujas para entregar la energía de la radiofrecuencia selectivamente en las capas mas profundas de la piel. La nueva piel generada a partir de la producción de colágeno reemplaza progresivamente a la piel afectada; puede usarse en cualquier cicatriz previamente evaluada por la doctora </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con cicatrices de acné </li><li>Pacientes con cicatrices por traumas </li></ul>
+<ul><li>Pacientes con cicatrices por cirugías</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Evitar bronceo por lo menos 4 semanas antes de la sesión </li><li>No tener aplicad ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>60 minutos depende de la zona a tratar </p>
+<p><strong>DOLOR: </strong>5/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Marcapasos</li><li>Implantes metálicos</li><li>Joyas</li><li>Herpes en el área a tratar</li><li>Cáncer</li><li>Patologías cutáneas o heridas</li><li>Cirugías o peeling reciente</li><li>Tratamientos con isotretinoina o retinoicos.</li><li>Historial previo de queloide</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>dolor</li><li>Picazón</li><li>Hinchazón</li><li>pequeños moretones</li><li>hiperpigmentación post inflamatoria </li></ul>
+<ul><li><strong>CON PLASMAGE </strong></li></ul>
+<p>El tratamiento con plasmage funciona creando una serio puntos diminutos en la piel que desencadena una contracción y un rejuvenecimiento instantáneo de las fibras de la piel, remodelador y rejuvenecedor del área tratada, mejorando la textura, el tamaño o profundidad de la cicatriz; también es ideal para cicatrices queloides, Se trata de un tratamiento muy seguro, se actúa en la epidermis y no se pasa a papila dérmica a salvo que el medico lo requiera.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con cicatrices de acné </li><li>Pacientes con cicatrices por traumas </li></ul>
+<ul><li>Pacientes con cicatrices por cirugías</li></ul>
+<ul><li>Queloide </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>30 minutos depende de la zona a tratar </p>
+<p><strong>DOLOR: </strong>3/10 anestesia local </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes cardiacos</li></ul>
+<ul><li>Pacientes con marcapasos </li></ul>
+<ul><li>Implantes metálicos </li></ul>
+<ul><li>Embarazo o lactancia </li></ul>
+<ul><li>Pacientes que reciben tratamientos de coagulación </li></ul>
+<ul><li>Piel bronceada</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Mantener la lesión cubierta con fixomull según indicaciones de la doctora y si lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>lavar y secar el rostro a toques no bruscamente</li></ul>
+<ul><li>no retirar la costra dejar que caiga por si sola </li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 días </li></ul>
+<ul><li>uso de cicatrizante como lo indique la doctora</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Pacientes cardiacos</li></ul>
+<ul><li>Pacientes con marcapasos </li></ul>
+<ul><li>Implantes metálicos </li></ul>
+<ul><li>Embarazo o lactancia </li></ul>
+<ul><li>Pacientes que reciben tratamientos de coagulación </li></ul>', 1, 1, 1, 0, 1, 310, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Scar Treatments', NULL, 'Scar treatments aim to improve the appearance of the skin without surgery, using advanced technologies and minimally invasive procedures.', '<p>Scar treatments aim to improve the appearance of the skin without surgery, using advanced technologies and minimally invasive procedures.</p>', '<p><strong>COMPLETE ACNE SCAR THERAPY </strong></p>
+<p>A treatment that combines different protocols such as Nanopore, Peeling and Spectrum mask with medications indicated for scars</p>
+<p>It is a comprehensive treatment for both hypertrophic (raised) and atrophic (depressed) acne scars </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with acne scars</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Sensitive skin </li></ul>
+<ul><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with allergies </li><li>Patients allergic to nickel </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 5 days </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash your face gently and pat it dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>Swelling</li><li>Flaking </li><li>Irritation </li></ul>
+<p><strong>WITH CO2 LASER </strong></p>
+<p>The fractional CO2 laser is a light-based system that interacts with the skin, removing its most superficial layers to renew the epidermis and regenerating the deeper layers to tighten it, which softens the scar; it can be used on any scar previously evaluated by the doctor </p>
+<p>In addition, the CO2 laser helps improve fine wrinkles, pores, superficial dark spots and solar lentigines (sun spots) </p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with scarring (scars must be evaluated by the doctor) </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity </li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream as directed by the doctor </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Skin tightness </li></ul>
+<ul><li>Redness </li></ul>
+<ul><li>Itching</li><li>Swelling</li><li>Flaking </li><li>Irritation </li></ul>
+<p><strong>WITH ENDYMED </strong></p>
+<p>Endymed Intensif RF uses microneedles to deliver radiofrequency energy selectively into the deeper layers of the skin. The new skin generated through collagen production gradually replaces the affected skin; it can be used on any scar previously evaluated by the doctor </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with acne scars </li><li>Patients with scars from injuries </li></ul>
+<ul><li>Patients with surgical scars</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Avoid tanning for at least 4 weeks before the session </li><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>60 minutes, depending on the area being treated </p>
+<p><strong>PAIN: </strong>5/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pacemaker</li><li>Metal implants</li><li>Jewelry</li><li>Herpes in the treatment area</li><li>Cancer</li><li>Skin conditions or wounds</li><li>Recent surgery or peel</li><li>Treatment with isotretinoin or retinoids.</li><li>History of keloids</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Pain</li><li>Itching</li><li>Swelling</li><li>Minor bruising</li><li>Post-inflammatory hyperpigmentation </li></ul>
+<ul><li><strong>WITH PLASMAGE </strong></li></ul>
+<p>Plasmage treatment works by creating a series of tiny dots on the skin that trigger an instant contraction and rejuvenation of the skin fibers, remodeling and rejuvenating the treated area and improving the texture, size or depth of the scar; it is also ideal for keloid scars. It is a very safe treatment that works on the epidermis and does not reach the dermal papilla unless the physician deems it necessary.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with acne scars </li><li>Patients with scars from injuries </li></ul>
+<ul><li>Patients with surgical scars</li></ul>
+<ul><li>Keloids </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Avoid tanning for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the area being treated </p>
+<p><strong>PAIN: </strong>3/10, with local anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with heart conditions</li></ul>
+<ul><li>Patients with a pacemaker </li></ul>
+<ul><li>Metal implants </li></ul>
+<ul><li>Pregnancy or breastfeeding </li></ul>
+<ul><li>Patients on anticoagulant therapy </li></ul>
+<ul><li>Tanned skin</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Keep the lesion covered with Fixomull if and as directed by the doctor </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>Wash your face gently and pat it dry; do not rub</li></ul>
+<ul><li>Do not pick off the scab; let it fall off on its own </li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream as directed by the doctor</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Patients with heart conditions</li></ul>
+<ul><li>Patients with a pacemaker </li></ul>
+<ul><li>Metal implants </li></ul>
+<ul><li>Pregnancy or breastfeeding </li></ul>
+<ul><li>Patients on anticoagulant therapy </li></ul>', NULL, NULL),
+(32, 2, 'tratamiento-antiedad', 'Tratamiento Antiedad', NULL, 'El tratamiento antiedad abarca una variedad de enfoques y productos destinados a reducir los signos del envejecimiento y mejorar la apariencia de la piel.', '2025/01/TRATAMIENTOS-ANTIEDAD-RIONEGRO-683x1024.jpg', '<p>El tratamiento antiedad abarca una variedad de enfoques y productos destinados a reducir los signos del envejecimiento y mejorar la apariencia de la piel.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>pacientes que deseen reducir arrugas</li></ul>
+<ul><li>pacientes mejorar la textura de la piel</li></ul>
+<ul><li>paciente aumentar la elasticidad y firmeza</li></ul>
+<ul><li>mejorar la hidratación de la piel.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Evitar irritantes</li><li>Asistir sin maquillaje </li><li>Evitar el consumo de alcohol </li><li>No tomar medicamentos antiinflamatorios </li></ul>
+<p><strong>DURACIÓN: </strong>30 minutos</p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Lactancia y embarazo</li></ul>
+<ul><li>Infecciones activas </li></ul>
+<ul><li>Enfermedades de la piel <strong></p>
+<p></strong></li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso del protector solar </li></ul>
+<ul><li>No exponerse al sol directamente </li></ul>
+<ul><li>No exponerse a fuentes de calor (turcos, saunas, jacuzzi)</p>
+<p></li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li></ul>
+<ul><li>Inflamación</li></ul>
+<ul><li>Tirantez </li></ul>
+<ul><li>Irritación</li></ul>', 1, 1, 1, 0, 1, 320, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Anti-Aging Treatment', NULL, 'Anti-aging treatment covers a variety of approaches and products designed to reduce the signs of aging and improve the appearance of the skin.', '<p>Anti-aging treatment covers a variety of approaches and products designed to reduce the signs of aging and improve the appearance of the skin.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who wish to reduce wrinkles</li></ul>
+<ul><li>Patients who wish to improve skin texture</li></ul>
+<ul><li>Patients who wish to increase skin elasticity and firmness</li></ul>
+<ul><li>Improving skin hydration.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Avoid irritants</li><li>Come to your appointment without makeup </li><li>Avoid drinking alcohol </li><li>Do not take anti-inflammatory medications </li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Breastfeeding and pregnancy</li></ul>
+<ul><li>Active infections </li></ul>
+<ul><li>Skin conditions <strong></p>
+<p></strong></li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Use sunscreen </li></ul>
+<ul><li>Avoid direct sun exposure </li></ul>
+<ul><li>Avoid heat sources (steam rooms, saunas, hot tubs)</p>
+<p></li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li></ul>
+<ul><li>Inflammation</li></ul>
+<ul><li>Tightness </li></ul>
+<ul><li>Irritation</li></ul>', NULL, NULL),
+(33, 2, 'tratamiento-de-hiperopigmentacion-o-manchas', 'Tratamiento de Hiperpigmentación o Manchas', 'Tratamiento de Hiperpigmentación', 'El tratamiento de hiperpigmentación en medicina estética consiste en reducir o eliminar las manchas oscuras de la piel mediante técnicas como peelings químicos, láser, microneedling y el uso de activos…', '2025/01/TRATAMIENTO-DE-HIPERPIGMENTACION-MANCHAS-RIONEGRO-1024x683.jpg', '<p>El tratamiento de hiperpigmentación en medicina estética consiste en reducir o eliminar las manchas oscuras de la piel mediante técnicas como peelings químicos, láser, microneedling y el uso de activos despigmentantes. Estos procedimientos buscan equilibrar el tono cutáneo, estimular la renovación celular y mejorar la apariencia general de la piel, siempre acompañados de protección solar y seguimiento profesional.</p>', '<p><strong>TERAPIA PARA MACHAS COMPLETO</strong></p>
+<p>Tratamiento realizado con diferentes protocolos como Nanopore, Peeling, Spectrum mask con medicamentos indicados para tratar las manchas</p>
+<p>Es un tratamiento completo que busca tratar manchas, mejorando la apariencia de la mancha, promoviendo la renovación celular y estimular el colágeno de la piel </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes hiperpigmentación o manchas </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicado en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Piel sensible </li></ul>
+<ul><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes alérgicos </li><li>Pacientes alérgicos al níquel </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 5 días </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar el rostro a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>
+<p><strong>CON LASER IPL </strong></p>
+<p>El IPL emite pulsos de luz de alta intensidad que se dirigen selectivamente a las células que contienen el pigmento , como las células responsables de las manchas oscuras sin hacer daño a la piel, mejorando las irregularidades causadas por el pigmento y ayudando a la estimulación de colageno </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes hiperpigmentación o manchas </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de cremas en la zona el día de la sesión</li><li>Evitar broncearse antes del tratamiento, incluye cámaras de bronceo, al menos 4 semanas antes </li></ul>
+<p><strong>DURACION: </strong>20-30 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li><li>Piel bronceada </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar el rostro a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante según indicaciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Sensación de calor en la zona </li><li>En caso de que el paciente se mueva brusco puede causar una quemadura leve </li><li>Hiperpigmentación temporal </li><li>Descamación </li><li>Sensibilidad a la luz solar </li></ul>
+<p><strong>CON LASER Q-SWITCHED</strong></p>
+<p>Es una tecnología avanzada utilizada específicamente para tratar diversas formas de hiperpigmentación y machas de la piel.</p>
+<p>El laser Q-switched emite pulsos de luz extremadamente cortos pero muy intensos. Estos pulsos tienen una duración de nanosegundos y son capaces de fragmentar las partículas de pigmento en las capas mas profundas de la piel.</p>
+<p>La energía del láser es absorbida selectivamente por las células pigmentadas, esto provoca que el pigmento se rompa en partículas más pequeñas que luego son eliminadas por el sistema linfático. </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Lentigos solares</li></ul>
+<ul><li>Melasma</li></ul>
+<ul><li>Pecas</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de cremas ni maquillaje el día del tratamiento </li></ul>
+<ul><li>No haberse bronceado al menos 5 días antes del tratamiento </li></ul>
+<p><strong>DURACIÓN: </strong>60 minutos depende de la lesión </p>
+<p><strong>DOLOR: </strong>4/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li><li>Piel bronceada </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 5 días </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar el rostro a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Sensación de calor en la zona </li><li>En caso de que el paciente se mueva brusco puede causar una quemadura leve </li><li>Hiperpigmentación temporal </li><li>Descamación </li><li>Sensibilidad a la luz solar </li></ul>
+<ul><li><strong>CON LASER CO2 </strong></li></ul>
+<p>El laser de co2 es un tipo de laser que se utiliza principalmente para el rejuvenecimiento de la piel y tratamiento de diversas condiciones dermatológicas, incluyendo algunas formas de hiperpigmentación y manchas de la piel.</p>
+<p>El láser de co2 emite pulsos de luz que vaporiza las capas superficiales de la piel de manera controlada y precisa. Esto estimula la renovación de celular y la producción de colágeno en la piel, el laser de co2 puede penetrar mas profundamente en las capas dérmicas, lo que hace efectivo para tratar manchas y problemas pigmentarios en las capas mas profundas </p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>pacientes con hiperpigmentación </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<ul><li>informar sobre medicamentos que se están tomando para verificar su fotosensibilidad </li></ul>
+<ul><li>no haberse bronceado al menos 5 días antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li><li>Piel bronceada </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante según indicaciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>piel tirante </li></ul>
+<ul><li>enrojecimiento </li></ul>
+<ul><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>
+<ul><li><strong>CON LASER ERBIUM </strong></li></ul>
+<p>El láser erbium emite una luz en una longitud de onda especifica que es absorbida por el agua de las capas superficiales de la piel. Esto permite una ablación controlada y precisa de las capaz externas de la piel, el laser erbium elimina las capas superficiales de la piel de manera selectiva, lo que puede incluir células pigmentadas que contribuyen a las manchas faciales y otras irregularidades pigmentaria </p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>pacientes con hiperpigmentación</li></ul>
+<ul><li>pacientes con lentigos solares </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<ul><li>informar sobre medicamentos que se están tomando para verificar su fotosensibilidad </li></ul>
+<ul><li>no haberse bronceado al menos 5 días antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>3/10 anestesia tópica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes cardiacos </li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia</li><li>Piel bronceada </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante según indicaciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>piel tirante </li></ul>
+<ul><li>enrojecimiento </li></ul>
+<ul><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación</li></ul>', 1, 1, 1, 0, 1, 330, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Hyperpigmentation or Dark Spot Treatment', 'Hyperpigmentation Treatment', 'Hyperpigmentation treatment in aesthetic medicine aims to reduce or eliminate dark spots on the skin using techniques such as chemical peels, laser, microneedling and the use of active…', '<p>Hyperpigmentation treatment in aesthetic medicine aims to reduce or eliminate dark spots on the skin using techniques such as chemical peels, laser, microneedling and depigmenting active ingredients. These procedures seek to even out skin tone, stimulate cell renewal and improve the overall appearance of the skin, always combined with sun protection and professional follow-up.</p>', '<p><strong>COMPLETE DARK SPOT THERAPY</strong></p>
+<p>A treatment that combines different protocols such as Nanopore, Peeling and Spectrum mask with medications indicated for treating dark spots</p>
+<p>It is a comprehensive treatment for dark spots that improves their appearance, promotes cell renewal and stimulates the skin''s collagen </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with hyperpigmentation or dark spots </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to your face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Sensitive skin </li></ul>
+<ul><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with allergies </li><li>Patients allergic to nickel </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 5 days </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash your face gently and pat it dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>Swelling</li><li>Flaking </li><li>Irritation </li></ul>
+<p><strong>WITH IPL LASER </strong></p>
+<p>IPL emits high-intensity pulses of light that selectively target pigment-containing cells, such as the cells responsible for dark spots, without damaging the skin, improving pigment-related irregularities and helping stimulate collagen </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with hyperpigmentation or dark spots </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li><li>Avoid tanning, including tanning beds, for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>20–30 minutes </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li><li>Tanned skin </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash your face gently and pat it dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream as directed by the doctor </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>A feeling of warmth in the area </li><li>If the patient moves suddenly, a mild burn may occur </li><li>Temporary hyperpigmentation </li><li>Flaking </li><li>Sensitivity to sunlight </li></ul>
+<p><strong>WITH Q-SWITCHED LASER</strong></p>
+<p>This is an advanced technology used specifically to treat various forms of hyperpigmentation and dark spots on the skin.</p>
+<p>The Q-switched laser emits extremely short but very intense pulses of light. These pulses last nanoseconds and are able to break up pigment particles in the deeper layers of the skin.</p>
+<p>The laser energy is selectively absorbed by pigmented cells, causing the pigment to break into smaller particles that are then cleared by the lymphatic system. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Solar lentigines (sun spots)</li></ul>
+<ul><li>Melasma</li></ul>
+<ul><li>Freckles</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not wear any creams or makeup on the day of treatment </li></ul>
+<ul><li>Avoid tanning for at least 5 days before treatment </li></ul>
+<p><strong>DURATION: </strong>60 minutes, depending on the lesion </p>
+<p><strong>PAIN: </strong>4/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li><li>Tanned skin </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 5 days </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash your face gently and pat it dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>A feeling of warmth in the area </li><li>If the patient moves suddenly, a mild burn may occur </li><li>Temporary hyperpigmentation </li><li>Flaking </li><li>Sensitivity to sunlight </li></ul>
+<ul><li><strong>WITH CO2 LASER </strong></li></ul>
+<p>The CO2 laser is a type of laser used mainly for skin rejuvenation and to treat various dermatological conditions, including some forms of hyperpigmentation and dark spots.</p>
+<p>The CO2 laser emits pulses of light that vaporize the superficial layers of the skin in a controlled and precise way. This stimulates cell renewal and collagen production in the skin; the CO2 laser can penetrate deeper into the dermal layers, which makes it effective for treating dark spots and pigmentation problems in the deeper layers </p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with hyperpigmentation </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity </li></ul>
+<ul><li>Avoid tanning for at least 5 days before treatment </li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li><li>Tanned skin </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream as directed by the doctor </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Skin tightness </li></ul>
+<ul><li>Redness </li></ul>
+<ul><li>Itching</li><li>Swelling</li><li>Flaking </li><li>Irritation </li></ul>
+<ul><li><strong>WITH ERBIUM LASER </strong></li></ul>
+<p>The erbium laser emits light at a specific wavelength that is absorbed by the water in the superficial layers of the skin. This allows a controlled and precise ablation of the outer layers of the skin; the erbium laser selectively removes the superficial layers, which may include pigmented cells that contribute to facial dark spots and other pigment irregularities </p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with hyperpigmentation</li></ul>
+<ul><li>Patients with solar lentigines (sun spots) </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity </li></ul>
+<ul><li>Avoid tanning for at least 5 days before treatment </li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>3/10, with topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with a pacemaker</li><li>Patients with heart conditions </li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area, or with hives (urticaria) </li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding</li><li>Tanned skin </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream as directed by the doctor </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Skin tightness </li></ul>
+<ul><li>Redness </li></ul>
+<ul><li>Itching</li><li>Swelling</li><li>Flaking </li><li>Irritation</li></ul>', NULL, NULL),
+(34, 2, 'tratamiento-de-rojez-facial-o-rosacea', 'Tratamiento de Rojez Facial o Rosácea', NULL, 'El tratamiento de la rojez facial o rosácea se enfoca en reducir el enrojecimiento, los vasos visibles y los brotes inflamatorios mediante tecnologías como láser vascular, luz pulsada intensa (IPL) y cuidados tópicos…', '2025/01/TRATAMIENTO-DE-ROJEZ-ROSACEA-RIONEGRO-683x1024.jpg', '<p>El tratamiento de la rojez facial o rosácea se enfoca en reducir el enrojecimiento, los vasos visibles y los brotes inflamatorios mediante tecnologías como láser vascular, luz pulsada intensa (IPL) y cuidados tópicos especializados.</p>', '<p><strong>CON ENDYMED</strong></p>
+<p>Endymed intensif RF usa microagujas para entregar la energía de la radiofrecuencia selectivamente en las capas mas profundas de la piel. La nueva piel generada a partir de la producción de colágeno reemplaza progresivamente a la piel afectada ayudando a reducir el los vasos dilatados que generan la rojez en el rostro </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes presentan rojes fácilmente en rostro </li></ul>
+<ul><li>Pacientes con diagnóstico de rosácea </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 min </p>
+<p><strong>DOLOR: </strong>5/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Marcapasos</li><li>Implantes metálicos</li><li>Joyas</li><li>Herpes en el área a tratar</li><li>Cáncer</li><li>Patologías cutáneas o heridas</li><li>Cirugías o peeling reciente</li><li>Tratamientos con isotretinoina o retinoicos.</li><li>Historial previo de queloide</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>dolor</li><li>Picazón</li><li>Hinchazón</li><li>pequeños moretones</li><li>hiperpigmentación post inflamatoria </li></ul>
+<p><strong>CON LASER IPL </strong></p>
+<p>La tecnología IPL es utilizada para tratar gran variedad de condiciones de la piel, entre ellas la rosácea, la luz pulsada intensa penetra la superficie de la piel y trata el problema de la raíz, penetra la dermis, una capa mas profunda, sin afectar o lesionar la capa visible de la piel que es la dermis. Destruye el exceso de pigmentación en partículas pequeñas que pueden ser naturalmente eliminadas por el drenaje linfático </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes presentan rojes fácilmente en rostro </li></ul>
+<ul><li>Pacientes con diagnóstico de rosácea </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>20 minutos </p>
+<p><strong>DOLOR: </strong>4/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Marcapasos</li><li>Implantes metálicos</li><li>Joyas</li><li>Herpes en el área a tratar</li><li>Cáncer</li><li>Patologías cutáneas o heridas</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<ul><li>uso de cicatrizante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>dolor</li><li>Picazón</li><li>hiperpigmentación</li></ul>', 1, 1, 1, 0, 1, 340, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Facial Redness or Rosacea Treatment', NULL, 'Treatment for facial redness or rosacea focuses on reducing redness, visible blood vessels and inflammatory flare-ups using technologies such as vascular laser, intense pulsed light (IPL) and specialized topical…', '<p>Treatment for facial redness or rosacea focuses on reducing redness, visible blood vessels and inflammatory flare-ups using technologies such as vascular laser, intense pulsed light (IPL) and specialized topical care.</p>', '<p><strong>WITH ENDYMED</strong></p>
+<p>Endymed Intensif RF uses microneedles to deliver radiofrequency energy selectively into the deeper layers of the skin. The new skin generated through collagen production gradually replaces the affected skin, helping reduce the dilated blood vessels that cause facial redness </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients whose face becomes red easily </li></ul>
+<ul><li>Patients diagnosed with rosacea </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Avoid tanning for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>60 min </p>
+<p><strong>PAIN: </strong>5/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pacemaker</li><li>Metal implants</li><li>Jewelry</li><li>Herpes in the treatment area</li><li>Cancer</li><li>Skin conditions or wounds</li><li>Recent surgery or peel</li><li>Treatment with isotretinoin or retinoids.</li><li>History of keloids</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Pain</li><li>Itching</li><li>Swelling</li><li>Minor bruising</li><li>Post-inflammatory hyperpigmentation </li></ul>
+<p><strong>WITH IPL LASER </strong></p>
+<p>IPL technology is used to treat a wide variety of skin conditions, including rosacea. Intense pulsed light penetrates the surface of the skin and treats the problem at its root, reaching the dermis, a deeper layer, without affecting or injuring the visible layer of the skin, the epidermis. It breaks up excess pigmentation into small particles that can be naturally cleared by lymphatic drainage </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients whose face becomes red easily </li></ul>
+<ul><li>Patients diagnosed with rosacea </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any cream to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medications you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Avoid tanning for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>20 minutes </p>
+<p><strong>PAIN: </strong>4/10, with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pacemaker</li><li>Metal implants</li><li>Jewelry</li><li>Herpes in the treatment area</li><li>Cancer</li><li>Skin conditions or wounds</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, to protect yourself from the sun </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use moisturizer only if the doctor recommends it </li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>If flaking occurs, wash gently and pat dry; do not rub</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>No makeup for 10 days </li></ul>
+<ul><li>Use a healing cream </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Pain</li><li>Itching</li><li>Hyperpigmentation</li></ul>', NULL, NULL),
+(35, 3, 'tratamiento-preventivo-capilar', 'Tratamiento Preventivo Capilar', NULL, 'Un tratamiento preventivo capilar se centra en mantener la salud del cuero cabelludo y del cabello para prevenir problemas futuros como la caída del cabello, la debilitación o la perdida de volumen. Se puede realizar…', '2025/01/TRATAMIENTOS-CAPILARES-RIONEGRO-1024x683.jpg', '<p>Un tratamiento preventivo capilar se centra en mantener la salud del cuero cabelludo y del cabello para prevenir problemas futuros como la caída del cabello, la debilitación o la perdida de volumen.</p>
+<p>Se puede realizar con formula médica, nanopore capilar</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con pérdida de cabello </li><li>Pacientes con cabello débil </li><li>Pacientes con pérdida de volumen</li></ul>', 1, 1, 1, 0, 1, 350, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Preventive Hair Treatment', NULL, 'A preventive hair treatment focuses on maintaining the health of the scalp and hair to prevent future problems such as hair loss, weakening, or loss of volume. It can be performed…', '<p>A preventive hair treatment focuses on maintaining the health of the scalp and hair to prevent future problems such as hair loss, weakening, or loss of volume.</p>
+<p>It can be performed with a medical prescription or with scalp Nanopore</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with hair loss </li><li>Patients with weak hair </li><li>Patients with loss of volume</li></ul>', NULL, NULL),
+(36, 3, 'tratamiento-para-la-caida-del-pelo', 'Tratamiento para la Caída del Cabello', NULL, 'El tratamiento para la caída del pelo se basa en estimular el crecimiento capilar, fortalecer los folículos pilosos y frenar la alopecia mediante técnicas no invasivas y personalizadas según la causa del problema.', '2025/01/TRATAMIENTOS-PARA-CAIDA-DEL-CABELLO-RIONEGRO-683x1024.jpg', '<p>El tratamiento para la caída del pelo se basa en estimular el crecimiento capilar, fortalecer los folículos pilosos y frenar la alopecia mediante técnicas no invasivas y personalizadas según la causa del problema.</p>', '<p><strong>CON NANOPORE</strong></p>
+<p>Nanopore Stylus de Sesderma es un protocolo con micro-agujas para tratar el área facial, cuello, escote y cuero cabelludo.</p>
+<p>Con Nanopore se estimula la producción de colágeno y elastina, la regeneración de nuevo cabello, provocando la disminución de su caída y mejorando su calidad. Los resultados son diferentes en cada paciente.</p>
+<p>Este procedimiento es realizado con un dispositivo que nos permite máxima precisión en el área tratada gracias a las micro-agujas, abriendo al menos 1,500 micro-canales por cm cuadrado que ayudan a que los cocteles que preparamos según las necesidades de cada paciente penetren a la dermis de forma efectiva, segura y sin dolor</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que deseen mejorar la calidad del cabello</li><li>Pacientes que deseen activar la producción de colágeno</li><li>Pacientes que deseen activar la producción de elastina</li><li>Pacientes con alopecia</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado tratamientos en el momento de la sesión </li></ul>
+<p><strong>DURACION: </strong>45 a 60 minutos</p>
+<p><strong>DOLOR: </strong>3/10 anestesia topica </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Piel sensible </li></ul>
+<ul><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes alérgicos </li><li>Pacientes alérgicos al níquel </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>Uso de gorras, sombrero o sombrilla para proteger del sol </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por tratamientos días </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no broncearse </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón</li><li>Hinchazón</li><li>Descamación </li><li>Irritación </li></ul>', 1, 1, 1, 0, 1, 360, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Hair Loss Treatment', NULL, 'Hair loss treatment is based on stimulating hair growth, strengthening hair follicles, and slowing alopecia through non-invasive techniques tailored to the cause of the problem.', '<p>Hair loss treatment is based on stimulating hair growth, strengthening hair follicles, and slowing alopecia through non-invasive techniques tailored to the cause of the problem.</p>', '<p><strong>WITH NANOPORE</strong></p>
+<p>Nanopore Stylus by Sesderma is a microneedling protocol for treating the face, neck, décolletage, and scalp.</p>
+<p>Nanopore stimulates the production of collagen and elastin and the regeneration of new hair, reducing hair loss and improving hair quality. Results vary from patient to patient.</p>
+<p>This procedure is performed with a device that gives us maximum precision in the treated area thanks to its microneedles, which open at least 1,500 microchannels per square centimeter. These help the cocktails we prepare according to each patient''s needs penetrate the dermis effectively, safely, and painlessly</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to improve hair quality</li><li>Patients who want to activate collagen production</li><li>Patients who want to activate elastin production</li><li>Patients with alopecia</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any treatments applied at the time of the session </li></ul>
+<p><strong>DURATION: </strong>45 to 60 minutes</p>
+<p><strong>PAIN: </strong>3/10, topical anesthesia </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Sensitive skin </li></ul>
+<ul><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with allergies </li><li>Patients allergic to nickel </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Wear a cap or hat, or use an umbrella, for sun protection </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Stop using creams for the days following treatment </li></ul>
+<ul><li>Do not use any creams not recommended by the doctor </li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not tan </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>Swelling</li><li>Peeling </li><li>Irritation </li></ul>', NULL, NULL),
+(37, 4, 'tratamiento-para-celulitis', 'Tratamiento para Celulitis', NULL, 'El tratamiento para la celulitis consiste en reducir la apariencia de la “piel de naranja” mediante técnicas que mejoran la circulación, estimulan el colágeno y eliminan acumulaciones de grasa localizada.', '2025/01/TRATAMIENTO-PARA-CELULITIS-RIONEGRO-683x1024.jpg', '<p>El tratamiento para la celulitis consiste en reducir la apariencia de la “piel de naranja” mediante técnicas que mejoran la circulación, estimulan el colágeno y eliminan acumulaciones de grasa localizada.</p>', '<p><strong>TERAPIA CELULITIS (VACUMTERAPIA, PRESOTERAPIA Y OZONOTERAPIA) </strong></p>
+<p>Es un tratamiento que combina 3 tecnologías </p>
+<p>La vacumterapia que es un tratamiento no invasivo para combatir la celulitis de primer nivel drenando el tejido adiposo movilizando la grasa hacia el sistema linfático. </p>
+<p>Ozonoterapia consiste en la aplicación de micro-inyecciones subcutáneas a nivel de profundidad suficiente como para alcanzar la hipodermis. El problema principal de la celulitis es la inflamación del tejido que circunda a las células grasas, donde se forma un edema y se quiebra la circulación. Allí no hay manera de metabolizar el tejido adiposo que se encuentra mezclado con líquido y toxinas, formando los típicos nódulos. En ese sentido, la ozonoterapia podría llegar a reducir el depósito de grasa, y en cierta manera activar la circulación para que no vuelva a formarse nuevamente.</p>
+<p>La presoterapia que se trata de un tratamiento estético que utiliza aire a presión para hacer un drenaje linfático y mejorando la circulación.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Pacientes con celulitis en pierna posterior y glúteos</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>45 minutos </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Piel sensible </li></ul>
+<ul><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no broncearse en caso de equimosis </li></ul>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón leve</li><li>Irritación </li><li>Equimosis </li></ul>
+<p><strong>CON CONTOUR SHAPE</strong></p>
+<p>El Contour Shape es un equipo muy completo que usa 4 tecnologías diferentes, Radiofrecuencia Bipolar, Infrarrojo, Endermología y vacumterapia, éstas diferentes tecnologías trabajan en conjunto para lograr la reducción del espesor de la célula grasa consiguiendo una y mejoramiento de la celulitis. </p>
+<p>Es un tratamiento no invasivo que nos ayuda a mejorar visible de la apariencia de piel de naranja. </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con celulitis en pierna posterior y glúteos</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>10 minutos por zona </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no broncearse en caso de equimosis </li></ul>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Irritación </li><li>Equimosis </li></ul>
+<p><strong>CON CRISTAL ICE LIPO </strong></p>
+<p>Es un tratamiento dermatológico no invasivo, cuyo objetivo es destruir las células grasas (adiposos) bajando su temperatura para que se descompongan y sean eliminadas, sin dañar el resto de las células de la piel. Las temperaturas utilizadas son por debajo de los ceros grados. sin cirugías ni incapacidades, esta técnica puede reducir la celulitis y los depósitos de grasa.</p>
+<p>Las células grasas son extremadamente intolerantes al frío. Los adipocitos que se exponen a temperaturas bajo cero, sufren apoptosis celular y se autodestruyen. El contenido de las células grasas se elimina a través del sistema linfático. Al eliminar los depósitos de grasa y la grasa subyacente, la celulitis disminuye.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Pacientes con celulitis en pierna posterior y glúteos</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION:</strong> 90 min por zona</p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CUIDADOS POSTERIORES: </strong></p>
+<ul><li>Mantener buena hidratación (8 a 10 vasos de agua al día)</li><li>Tener un estilo de vida saludable, incluyendo una dieta balanceada y nutricional</li><li>Masajear el área tratada dos o tres veces al día con el método de “palpate-roll” durante la primera semana después del tratamiento</li><li>Hacer ejercicio diariamente (mínimo 30 minutos de caminata diarios)</li><li>Evitar el consumo del alcohol y cae durante el proceso de drenaje linfático. También se recomienda combinar otros tipos de tratamiento, como drenaje linfático, masaje de drenaje </li></ul>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo o en proceso de lactancia</li><li>No es recomendable en menores de edad </li><li>Personas con enfermedades cardiovasculares </li><li>Personas con enfermedad de Raynaud</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Dolor del teiido muscular </li><li>Picazón</li><li>Hinchazón</li><li>pequeños moretones</li><li>Sensación de entumecimiento en las áreas tratadas</li><li>Quemadura o congelamiento</li><li>Hiperpigmentación o manchas </li><li>Plurito</li></ul>
+<p><strong>CON ENZIMAS</strong></p>
+<p>Las enzimas son un grupo de sustancias naturales metabólicas que están presentes de manera normal en el cuerpo. Ayudan a nuestro organismo a mantener y controlar las funciones de nuestro cuerpo.</p>
+<p>Las enzimas recombinantes se obtienen de un proceso biocompatible y natural, que permite concentrar al máximo los principios activos de 3 enzimas: colagenasa, hialuronidasa y lipasa; las que en conjunto ayudan a disminuir la celulitis.</p>
+<p>Con las enzimas se logra penetrar el tejido subcutáneo, llegando de mejor manera hasta los nódulos de grasa y células adiposas, por lo que eliminar la celulitis y las células de grasa, es más factible que con otros tratamientos. La cantidad de sesiones las determinará la doctora y pueden ser combinadas con Radiofrecuencia dependiendo de la evaluación entregada por el especialista.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que quieren mejorar la celulitis</li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en la zona a tratar el día de la sesión </li><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>no estar tomando anticoagulantes</li></ul>
+<ul><li>embarazo o lactancia</li></ul>
+<ul><li>infección cutánea activa</li></ul>
+<ul><li>alergias</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>tomar abundante agua </li></ul>
+<ul><li>No aplicar compresas frías o hielo.</li><li>Evitar piscinas y sauna por 1 semana.</li><li>Seguir las instrucciones de su especialista.</li><li>Realizar los masajes post indicados por el médico tratante </li><li>No realizar ejercicio por 24 horas</li><li>Mantener actividad física después de las 24 horas pots al tratamiento </li><li>Llevar una dieta baja en carbohidratos </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Pequeñas equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción</li><li>Enrojecimiento </li></ul>
+<ul><li>Picazón</li></ul>
+<p><strong>CON CONTOURPRO </strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares alterados responsables de diferentes problemas estéticos como son, flacidez, fibrosis, celulitis entre otros.<br>Al ser la más potente y óptima, tiene excelentes resultados en tratamientos para la celulitis, alcanzando un incremento de temperatura hasta los 45 °C, que permite deshidratar los adipocitos y mejorar la calidad de la piel, mediante la expansión de las arterias y vasos sanguíneos, lo que genera una mayor irrigación sanguínea, flujo de oxígeno y nutrientes a la piel.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con celulistis</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras</li></ul>', 1, 0, 1, 0, 1, 370, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Cellulite Treatment', NULL, 'Cellulite treatment aims to reduce the appearance of “orange peel” skin through techniques that improve circulation, stimulate collagen, and eliminate localized fat deposits.', '<p>Cellulite treatment aims to reduce the appearance of “orange peel” skin through techniques that improve circulation, stimulate collagen, and eliminate localized fat deposits.</p>', '<p><strong>CELLULITE THERAPY (VACUUM THERAPY, PRESSOTHERAPY, AND OZONE THERAPY) </strong></p>
+<p>This treatment combines 3 technologies </p>
+<p>Vacuum therapy is a non-invasive treatment for first-degree cellulite that drains adipose tissue by mobilizing fat toward the lymphatic system. </p>
+<p>Ozone therapy consists of applying subcutaneous micro-injections deep enough to reach the hypodermis. The main problem in cellulite is inflammation of the tissue surrounding the fat cells, where edema forms and circulation breaks down. There, the body has no way to metabolize the adipose tissue, which is mixed with fluid and toxins, forming the typical nodules. In this sense, ozone therapy may help reduce fat deposits and, to some extent, activate circulation so that they do not form again.</p>
+<p>Pressotherapy is an aesthetic treatment that uses pressurized air to perform lymphatic drainage and improve circulation.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with cellulite on the back of the legs and buttocks</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>45 minutes </p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Sensitive skin </li></ul>
+<ul><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Do not use any creams not recommended by the doctor </li></ul>
+<ul><li>Do not tan if bruising occurs </li></ul>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Mild itching</li><li>Irritation </li><li>Bruising </li></ul>
+<p><strong>WITH CONTOUR SHAPE</strong></p>
+<p>Contour Shape is a very comprehensive device that uses 4 different technologies: bipolar radiofrequency, infrared, endermology, and vacuum therapy. These technologies work together to reduce the thickness of fat cells, resulting in an improvement in cellulite. </p>
+<p>It is a non-invasive treatment that helps visibly improve the orange-peel appearance of the skin. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with cellulite on the back of the legs and buttocks</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>10 minutes per area </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not use any creams not recommended by the doctor </li></ul>
+<ul><li>Do not tan if bruising occurs </li></ul>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Irritation </li><li>Bruising </li></ul>
+<p><strong>WITH CRISTAL ICE LIPO </strong></p>
+<p>This is a non-invasive dermatological treatment designed to destroy fat cells (adipocytes) by lowering their temperature so that they break down and are eliminated, without damaging the rest of the skin cells. The temperatures used are below zero degrees. With no surgery and no downtime, this technique can reduce cellulite and fat deposits.</p>
+<p>Fat cells are extremely intolerant of cold. Adipocytes exposed to sub-zero temperatures undergo cellular apoptosis and self-destruct. The contents of the fat cells are eliminated through the lymphatic system. As fat deposits and the underlying fat are eliminated, cellulite decreases.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients with cellulite on the back of the legs and buttocks</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION:</strong> 90 min per area</p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>AFTERCARE: </strong></p>
+<ul><li>Stay well hydrated (8 to 10 glasses of water a day)</li><li>Maintain a healthy lifestyle, including a balanced, nutritious diet</li><li>Massage the treated area two or three times a day using the “palpate-roll” method during the first week after treatment</li><li>Exercise daily (at least 30 minutes of walking a day)</li><li>Avoid alcohol and coffee during the lymphatic drainage process. Combining other types of treatment, such as lymphatic drainage or drainage massage, is also recommended </li></ul>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy or breastfeeding</li><li>Not recommended for minors </li><li>People with cardiovascular disease </li><li>People with Raynaud''s disease</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Muscle tissue pain </li><li>Itching</li><li>Swelling</li><li>Small bruises</li><li>Numbness in the treated areas</li><li>Burns or frostbite</li><li>Hyperpigmentation or dark spots </li><li>Pruritus</li></ul>
+<p><strong>WITH ENZYMES</strong></p>
+<p>Enzymes are a group of natural metabolic substances that are normally present in the body. They help our body maintain and regulate its functions.</p>
+<p>Recombinant enzymes are obtained through a biocompatible, natural process that maximizes the concentration of the active ingredients of 3 enzymes: collagenase, hyaluronidase, and lipase, which together help reduce cellulite.</p>
+<p>Enzymes are able to penetrate the subcutaneous tissue, reaching fat nodules and adipose cells more effectively, which makes eliminating cellulite and fat cells more feasible than with other treatments. The number of sessions will be determined by the doctor, and they may be combined with radiofrequency depending on the specialist''s assessment.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to improve cellulite</li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not have any creams applied to the treatment area on the day of the session </li><li>Do not tan for at least 4 weeks before treatment </li></ul>
+<ul><li>Let us know about any medication you are taking so we can check for photosensitivity</li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Taking anticoagulants</li></ul>
+<ul><li>Pregnancy or breastfeeding</li></ul>
+<ul><li>Active skin infection</li></ul>
+<ul><li>Allergies</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Drink plenty of water </li></ul>
+<ul><li>Do not apply cold compresses or ice.</li><li>Avoid swimming pools and saunas for 1 week.</li><li>Follow your specialist''s instructions.</li><li>Do the post-treatment massages indicated by your treating physician </li><li>Do not exercise for 24 hours</li><li>Stay physically active once 24 hours have passed after treatment </li><li>Follow a low-carbohydrate diet </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Small bruises</li><li>Edema (swelling)</li><li>Pain at the injection site</li><li>Redness </li></ul>
+<ul><li>Itching</li></ul>
+<p><strong>WITH CONTOURPRO </strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates the altered cellular mechanisms responsible for various aesthetic concerns such as skin laxity, fibrosis, and cellulite, among others.<br>Because it is the most powerful and optimal option, it achieves excellent results in cellulite treatment, raising the temperature up to 45 °C, which dehydrates adipocytes and improves skin quality by dilating arteries and blood vessels, generating greater blood flow and delivery of oxygen and nutrients to the skin.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with cellulite</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Have clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the area to be treated </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not handle the area or expose it to cold sources, ice packs, or compresses after the day of the procedure.</li><li>If you experience pain, heat, persistent redness, scabs, or linear marks in the area, see your doctor and let them know.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs</li></ul>', NULL, NULL),
+(38, 4, 'tratamientos-para-flacidez', 'Tratamientos para Flacidez', NULL, 'En medicina estética, los tratamientos para la flacidez buscan recuperar la firmeza y elasticidad de la piel mediante técnicas no invasivas que estimulan el colágeno, mejoran la textura y redefinen los contornos…', '2025/01/TRATAMIENTOS-PARA-FLACIDEZ-RIONEGRO-683x1024.jpg', '<p>En medicina estética, los tratamientos para la flacidez buscan recuperar la firmeza y elasticidad de la piel mediante técnicas no invasivas que estimulan el colágeno, mejoran la textura y redefinen los contornos corporales y faciales.</p>', '<p><strong>CON ENDYMED</strong></p>
+<p>Endymed intensif RF usa microagujas para entregar la energía de la radiofrecuencia selectivamente en las capas mas profundas de la piel. La nueva piel generada a partir de la producción de colágeno reemplaza progresivamente a la piel afectada ayudando a lograr la retracción y el tensado de la piel, mejorar su calidad y grosor y disminuir la flacidez”.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Para pacientes tengan flacidez a causa de los embarazos, la edad o cualquier otra causa.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li></ul>
+<ul><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li></ul>
+<ul><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>60 min </p>
+<p><strong>DOLOR: </strong>5/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Marcapasos</li><li>Implantes metálicos</li><li>Joyas</li><li>Cáncer</li><li>Patologías cutáneas o heridas</li><li>Cirugías o peeling reciente</li><li>Tratamientos con isotretinoina o retinoicos.</li><li>Historial previo de queloide</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li></ul>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>Suspender cremas por 10 días, excepto el protector solar </li></ul>
+<ul><li>Uso de hidratante solo si la doctora lo indica </li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>en caso de descamación lavar y secar a toques no bruscamente</li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona ni depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li></ul>
+<ul><li>no broncearse </li></ul>
+<ul><li>uso de cicatrizante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento</li><li>Pequeñas costras </li><li>dolor</li><li>Picazón</li><li>Hinchazón</li><li>hiperpigmentación post inflamatoria </li></ul>
+<p><strong>CON CONTOUR SHAPE</strong></p>
+<p>El Contour Shape es un equipo muy completo que usa 4 tecnologías diferentes, Radiofrecuencia Bipolar, Infrarrojo, Endermología y vacumterapia, éstas diferentes tecnologías trabajan en conjunto para lograr la reducción del espesor de la célula grasa consiguiendo una notable mejoría en la flacidez tanto fácil como corporal.</p>
+<p>¡¡La formación de colágeno logra mejorar la flacidez corporal y facial!</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con flacidez </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>20 minutos por zona </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no broncearse en caso de equimosis </li></ul>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Irritación </li><li>Equimosis </li></ul>
+<p><strong>CON CONTOURPRO </strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares alterados responsables de diferentes problemas estéticos como son, flacidez, fibrosis, celulitis entre otros.</p>
+<p>Activa el colágeno y elastina de la zona tratada para obtener piel firme y tensa.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con flacidez</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras</li></ul>', 1, 0, 1, 0, 1, 380, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Skin Laxity Treatments', NULL, 'In aesthetic medicine, skin laxity treatments aim to restore the skin''s firmness and elasticity through non-invasive techniques that stimulate collagen, improve texture, and redefine contours…', '<p>In aesthetic medicine, skin laxity treatments aim to restore the skin''s firmness and elasticity through non-invasive techniques that stimulate collagen, improve texture, and redefine body and facial contours.</p>', '<p><strong>WITH ENDYMED</strong></p>
+<p>Endymed Intensif RF uses microneedles to deliver radiofrequency energy selectively into the deepest layers of the skin. The new skin generated through collagen production progressively replaces the affected skin, helping to achieve skin retraction and tightening, improve its quality and thickness, and reduce laxity.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>For patients with skin laxity caused by pregnancy, aging, or any other cause.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any cream applied to the treatment area on the day of the session</li></ul>
+<ul><li>Let us know about any medication you are taking so we can check for photosensitivity</li></ul>
+<ul><li>Do not tan for at least 4 weeks before treatment </li></ul>
+<p><strong>DURATION: </strong>60 min </p>
+<p><strong>PAIN: </strong>5/10, topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pacemakers</li><li>Metal implants</li><li>Jewelry</li><li>Cancer</li><li>Skin conditions or wounds</li><li>Recent surgery or peel</li><li>Treatment with isotretinoin or retinoids.</li><li>History of keloids</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li></ul>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Stop using creams for 10 days, except sunscreen </li></ul>
+<ul><li>Use a moisturizer only if the doctor indicates it </li></ul>
+<ul><li>Do not use any creams not recommended by the doctor </li></ul>
+<ul><li>If peeling occurs, wash and pat dry gently, without rubbing</li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not tan </li></ul>
+<ul><li>Use a healing ointment </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness</li><li>Small scabs </li><li>Pain</li><li>Itching</li><li>Swelling</li><li>Post-inflammatory hyperpigmentation </li></ul>
+<p><strong>WITH CONTOUR SHAPE</strong></p>
+<p>Contour Shape is a very comprehensive device that uses 4 different technologies: bipolar radiofrequency, infrared, endermology, and vacuum therapy. These technologies work together to reduce the thickness of fat cells, achieving a noticeable improvement in both facial and body skin laxity.</p>
+<p>Collagen formation helps improve body and facial skin laxity!</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with skin laxity </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>20 minutes per area </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not use any creams not recommended by the doctor </li></ul>
+<ul><li>Do not tan if bruising occurs </li></ul>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Irritation </li><li>Bruising </li></ul>
+<p><strong>WITH CONTOURPRO </strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates the altered cellular mechanisms responsible for various aesthetic concerns such as skin laxity, fibrosis, and cellulite, among others.</p>
+<p>It activates collagen and elastin in the treated area for firm, tight skin.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Have clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the area to be treated </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not handle the area or expose it to cold sources, ice packs, or compresses after the day of the procedure.</li><li>If you experience pain, heat, persistent redness, scabs, or linear marks in the area, see your doctor and let them know.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs</li></ul>', NULL, NULL),
+(39, 4, 'tratamientos-de-reduccion-y-moldeamiento-corporal', 'Reducción y Moldeamiento Corporal', 'Tratamiento de Reducción y Moldeamiento Corporal', 'En medicina estética, los tratamientos de reducción y moldeamiento corporal están diseñados para eliminar grasa localizada, mejorar la silueta y tonificar la piel sin necesidad de cirugía, ofreciendo resultados…', '2025/01/TRATAMIENTOS-PARA-REDUCCION-Y-MOLDEAMIENTO-CORPORAL-RIONEGRO-2-1024x683.jpg', '<p>En medicina estética, los tratamientos de reducción y moldeamiento corporal están diseñados para eliminar grasa localizada, mejorar la silueta y tonificar la piel sin necesidad de cirugía, ofreciendo resultados visibles y progresivos.</p>', '<p><strong>CON CRISTAL ICE LIPO </strong></p>
+<p>Es un tratamiento dermatológico no invasivo, cuyo objetivo es destruir las células grasas (adiposos) bajando su temperatura para que se descompongan y sean eliminadas, sin dañar el resto de las células de la piel. Las temperaturas utilizadas son por debajo de los ceros grados. sin cirugías ni incapacidades.</p>
+<p>Puede aplicarse en abdomen, espalda, brazos, piernas, papada.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con exceso de grasa localizada </li></ul>
+<p><strong>CUIDADOS PREVIOS: </strong></p>
+<ul><li>No tener aplicados ningún tipo de cremas en la zona a tratar el día de la sesión</li><li>Asistir con topa cómoda </li></ul>
+<p><strong>DURACION: </strong>60 minutos </p>
+<p><strong>DOLOR: </strong>6/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo o en proceso de lactancia</li><li>No es recomendable en menores de edad </li><li>Personas con enfermedades cardiovasculares </li><li>Personas con enfermedad de Raynaud</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantener buena hidratación (8 a 10 vasos de agua al día)</li><li>Tener un estilo de vida saludable, incluyendo una dieta balanceada y nutricional</li><li>Masajear el área tratada dos o tres veces al día con el método de “palpate-roll” durante la primera semana después del tratamiento</li><li>Hacer ejercicio diariamente (mínimo 30 minutos de caminata diarios)</li><li>Evitar el consumo del alcohol y cae durante el proceso de drenaje linfático. También se recomienda combinar otros tipos de tratamiento, como drenaje linfático, masaje de drenaje </li><li>Realizar los masajes post indicados por la medico tratante </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Dolor del teiido muscular </li><li>Picazón</li><li>Hinchazón</li><li>pequeños moretones</li><li>sensación de entumecimiento en las áreas tratadas</li><li>Quemadura o congelamiento</li><li>Hiperpigmentación o manchas </li></ul>
+<p><strong>CON CONTOUR SHAPE</strong></p>
+<p>El Contour Shape es un equipo muy completo que usa 4 tecnologías diferentes, Radiofrecuencia Bipolar, Infrarrojo, Endermología y vacumterapia, éstas diferentes tecnologías trabajan en conjunto para lograr la reducción del espesor de la célula grasa consiguiendo una notable reducción de medidas.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desea moldear su cuerpo </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>10 minutos por zona </p>
+<p><strong>DOLOR: </strong>4/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no broncearse en caso de equimosis </li></ul>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Irritación </li><li>Equimosis </li></ul>
+<p><strong>CON ENZIMAS </strong></p>
+<p>Las enzimas recombinantes son una serie de enzimas (específicamente tres: hialuronidasa, colagenasa y lipasa) que actúan en los tejidos para mejorar las zonas que requieran de reafirmación, eliminación de fibrosis e incluso eliminación de pequeñas cantidades de grasa, dando resultados geniales a partir de la primera sesión que son permanentes.</p>
+<p>tratamiento para grasa localizada o Lipo enzimática (abdomen, papada, piernas, brazos.)</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desea moldear su cuerpo </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>No realizarlo en estado de embarazo o lactancia.</li><li>No realizarlo si hay historial de alergias al ácido hialurónico o alguna de las enzimas.</li><li>No realizar si se encuentra en tratamiento oncológico (activo en los últimos 6 meses).</li><li>No realizarlo si se encuentra en tratamiento con antibióticos, antihistamínicos, corticoesteroides, betabloqueadores, retinoides, ácido azelaico, terapias anti acné o cuyo tratamiento haya finalizado en 2 semanas anteriores.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantener una dieta balanceada.</li><li>Beber abundante agua.</li><li>No aplicar compresas frías o hielo.</li><li>Evitar piscinas y sauna por 1 semana.</li><li>Seguir las instrucciones de su especialista.</li><li>No realizar otros tratamientos en la zona posterior al tratamiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Eritema (rojez)</li><li>Prurito (picazón) </li><li>Equimosis (morados)</li><li>Edema (Inflamación)</li><li>Dolor en la zona de punción.</li><li>Malestar general, que se reducen con el uso de analgésicos antiinflamatorios no esteroides (AINEs).</li></ul>
+<p><strong>CON CONTOURPRO </strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares.</p>
+<p>Con nuestra tecnología, puedes obtener una reducción del contorno corporal, levantamiento de zonas caídas, aumento de la producción de colágeno y elastina, ayudando a que la piel sea más firme y con más brillo.</p>
+<p>Adicional a esto es un excelente equipo para post- operatorios con excelentes resultados.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con flacidez</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras o ampollas</li></ul>', 1, 0, 1, 1, 1, 390, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Body Reduction and Contouring', 'Body Reduction and Contouring Treatment', 'In aesthetic medicine, body reduction and contouring treatments are designed to eliminate localized fat, improve your silhouette, and tone the skin without surgery, delivering results…', '<p>In aesthetic medicine, body reduction and contouring treatments are designed to eliminate localized fat, improve your silhouette, and tone the skin without surgery, delivering visible, progressive results.</p>', '<p><strong>WITH CRISTAL ICE LIPO </strong></p>
+<p>This is a non-invasive dermatological treatment designed to destroy fat cells (adipocytes) by lowering their temperature so that they break down and are eliminated, without damaging the rest of the skin cells. The temperatures used are below zero degrees. No surgery and no downtime.</p>
+<p>It can be applied to the abdomen, back, arms, legs, and double chin.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with excess localized fat </li></ul>
+<p><strong>BEFORE YOUR TREATMENT: </strong></p>
+<ul><li>Do not have any creams applied to the treatment area on the day of the session</li><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>60 minutes </p>
+<p><strong>PAIN: </strong>6/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy or breastfeeding</li><li>Not recommended for minors </li><li>People with cardiovascular disease </li><li>People with Raynaud''s disease</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Stay well hydrated (8 to 10 glasses of water a day)</li><li>Maintain a healthy lifestyle, including a balanced, nutritious diet</li><li>Massage the treated area two or three times a day using the “palpate-roll” method during the first week after treatment</li><li>Exercise daily (at least 30 minutes of walking a day)</li><li>Avoid alcohol and coffee during the lymphatic drainage process. Combining other types of treatment, such as lymphatic drainage or drainage massage, is also recommended </li><li>Do the post-treatment massages indicated by your treating physician </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Muscle tissue pain </li><li>Itching</li><li>Swelling</li><li>Small bruises</li><li>Numbness in the treated areas</li><li>Burns or frostbite</li><li>Hyperpigmentation or dark spots </li></ul>
+<p><strong>WITH CONTOUR SHAPE</strong></p>
+<p>Contour Shape is a very comprehensive device that uses 4 different technologies: bipolar radiofrequency, infrared, endermology, and vacuum therapy. These technologies work together to reduce the thickness of fat cells, achieving a noticeable reduction in body measurements.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to contour their body </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>10 minutes per area </p>
+<p><strong>PAIN: </strong>4/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not use any creams not recommended by the doctor </li></ul>
+<ul><li>Do not tan if bruising occurs </li></ul>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Irritation </li><li>Bruising </li></ul>
+<p><strong>WITH ENZYMES </strong></p>
+<p>Recombinant enzymes are a group of enzymes (specifically three: hyaluronidase, collagenase, and lipase) that act on the tissues to improve areas that need firming, eliminate fibrosis, and even eliminate small amounts of fat, delivering great results from the first session that are permanent.</p>
+<p>Treatment for localized fat, or enzymatic lipo (abdomen, double chin, legs, arms).</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to contour their body </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Do not undergo this treatment if you are pregnant or breastfeeding.</li><li>Do not undergo this treatment if you have a history of allergy to hyaluronic acid or to any of the enzymes.</li><li>Do not undergo this treatment if you are receiving cancer treatment (active within the last 6 months).</li><li>Do not undergo this treatment if you are being treated with antibiotics, antihistamines, corticosteroids, beta-blockers, retinoids, azelaic acid, or anti-acne therapies, or if any such treatment ended within the previous 2 weeks.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Maintain a balanced diet.</li><li>Drink plenty of water.</li><li>Do not apply cold compresses or ice.</li><li>Avoid swimming pools and saunas for 1 week.</li><li>Follow your specialist''s instructions.</li><li>Do not undergo other treatments in the area after this treatment.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Erythema (redness)</li><li>Pruritus (itching) </li><li>Ecchymosis (bruising)</li><li>Edema (swelling)</li><li>Pain at the injection site.</li><li>General discomfort, which is relieved with nonsteroidal anti-inflammatory drugs (NSAIDs).</li></ul>
+<p><strong>WITH CONTOURPRO </strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates cellular mechanisms.</p>
+<p>With our technology, you can achieve a reduction in body contour, lifting of sagging areas, and increased collagen and elastin production, helping your skin become firmer and more radiant.</p>
+<p>In addition, it is an excellent device for post-operative care, with excellent results.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with skin laxity</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Have clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the area to be treated </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not handle the area or expose it to cold sources, ice packs, or compresses after the day of the procedure.</li><li>If you experience pain, heat, persistent redness, scabs, or linear marks in the area, see your doctor and let them know.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs or blisters</li></ul>', NULL, NULL),
+(40, 4, 'tratamientos-para-fibrosis', 'Tratamientos para Fibrosis', NULL, 'En medicina estética, los tratamientos para la fibrosis buscan suavizar las zonas endurecidas de la piel, mejorar la textura y reducir molestias causadas por acumulaciones de tejido cicatricial, especialmente después…', '2025/01/TRATAMIENTOS-PARA-FIBROSIS-RIONEGRO-1024x683.jpg', '<p>En medicina estética, los tratamientos para la fibrosis buscan suavizar las zonas endurecidas de la piel, mejorar la textura y reducir molestias causadas por acumulaciones de tejido cicatricial, especialmente después de cirugías como liposucción o abdominoplastia.</p>', '<p><strong>CON ENZIMAS</strong></p>
+<p>Las enzimas recombinantes son una serie de enzimas (específicamente tres: hialuronidasa, colagenasa y lipasa) que actúan en los tejidos para mejorar las zonas que requieran de reafirmación, eliminación de fibrosis e incluso eliminación de pequeñas cantidades de grasa, dando resultados geniales a partir de la primera sesión que son permanentes. se usan para casos de fibrosis posterior a alguna cicatriz por un traumatismo tipo quemadura o alguna fibrosis postoperatoria disminuyéndola e incluso eliminándola</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que presentan fibrosis </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>No realizarlo en estado de embarazo o lactancia.</li><li>No realizarlo si hay historial de alergias al ácido hialurónico o alguna de las enzimas.</li><li>No realizar si se encuentra en tratamiento oncológico (activo en los últimos 6 meses).</li><li>No realizarlo si se encuentra en tratamiento con antibióticos, antihistamínicos, corticoesteroides, betabloqueadores, retinoides, ácido azelaico, terapias anti acné o cuyo tratamiento haya finalizado en 2 semanas anteriores.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantener una dieta balanceada.</li><li>Beber abundante agua.</li><li>No aplicar compresas frías o hielo.</li><li>Evitar piscinas y sauna por 1 semana.</li><li>Seguir las instrucciones de su especialista.</li><li>No realizar otros tratamientos en la zona posterior al tratamiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Rojez </li><li>Picazon</li><li>Morados </li><li>Inflamacion</li></ul>
+<ul><li>Dolor en la zona de punción</li><li>Malestar general</li></ul>
+<p><strong>CON CONTOURPRO</strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares alterados responsables de diferentes problemas estéticos como son, flacidez, fibrosis, celulitis entre otros.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con fibrosis </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras o ampollas</li></ul>', 1, 0, 1, 0, 1, 400, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Fibrosis Treatments', NULL, 'In aesthetic medicine, fibrosis treatments aim to soften hardened areas of the skin, improve texture, and reduce discomfort caused by buildup of scar tissue, especially after…', '<p>In aesthetic medicine, fibrosis treatments aim to soften hardened areas of the skin, improve texture, and reduce discomfort caused by buildup of scar tissue, especially after surgeries such as liposuction or abdominoplasty.</p>', '<p><strong>WITH ENZYMES</strong></p>
+<p>Recombinant enzymes are a group of enzymes (specifically three: hyaluronidase, collagenase, and lipase) that act on the tissues to improve areas that need firming, eliminate fibrosis, and even eliminate small amounts of fat, delivering great results from the first session that are permanent. They are used in cases of fibrosis following a scar from trauma such as a burn, or in postoperative fibrosis, reducing it and even eliminating it</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with fibrosis </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any creams to the area on the day of the session</li></ul>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Do not undergo this treatment if you are pregnant or breastfeeding.</li><li>Do not undergo this treatment if you have a history of allergy to hyaluronic acid or to any of the enzymes.</li><li>Do not undergo this treatment if you are receiving cancer treatment (active within the last 6 months).</li><li>Do not undergo this treatment if you are being treated with antibiotics, antihistamines, corticosteroids, beta-blockers, retinoids, azelaic acid, or anti-acne therapies, or if any such treatment ended within the previous 2 weeks.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Maintain a balanced diet.</li><li>Drink plenty of water.</li><li>Do not apply cold compresses or ice.</li><li>Avoid swimming pools and saunas for 1 week.</li><li>Follow your specialist''s instructions.</li><li>Do not undergo other treatments in the area after this treatment.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Itching</li><li>Bruising </li><li>Swelling</li></ul>
+<ul><li>Pain at the injection site</li><li>General discomfort</li></ul>
+<p><strong>WITH CONTOURPRO</strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates the altered cellular mechanisms responsible for various aesthetic concerns such as skin laxity, fibrosis, and cellulite, among others.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with fibrosis </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Have clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the area to be treated </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators, or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not handle the area or expose it to cold sources, ice packs, or compresses after the day of the procedure.</li><li>If you experience pain, heat, persistent redness, scabs, or linear marks in the area, see your doctor and let them know.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs or blisters</li></ul>', NULL, NULL);
+
+INSERT INTO treatments (id, category_id, slug, title, card_title, excerpt, image, intro_html, body_html, for_women, for_men, has_page, is_featured, is_active, sort_order, seo_title, meta_description, created_at, updated_at, title_en, card_title_en, excerpt_en, intro_html_en, body_html_en, seo_title_en, meta_description_en) VALUES
+(41, 4, 'tratamiento-de-aranitas-corporales', 'Tratamiento de Arañitas Corporales', NULL, 'En medicina estética, el tratamiento de arañitas corporales (telangiectasias) consiste en eliminar o reducir las pequeñas venas visibles en la piel mediante técnicas como escleroterapia o láser vascular, mejorando la…', '2025/10/TRATAMIENTO-PARA-ARANITAS-CORPORALES-1024x683.jpg', '<p>En medicina estética, el tratamiento de arañitas corporales (telangiectasias) consiste en eliminar o reducir las pequeñas venas visibles en la piel mediante técnicas como escleroterapia o láser vascular, mejorando la apariencia y salud de las piernas y otras zonas afectadas.</p>', '<p><strong>CON SPIDER </strong></p>
+<p>Se utilizan microagujas descartables, esterilizadas y recubiertas con un material aislante que protege los tejidos circundantes. La sesión dura alrededor de 20 minutos. En ese lugar queda una pequeña cascarita que desaparece en 10 días.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Telangiectasias</li><li>Cuperosis</li><li>rosácea </li><li>puntos rubí.</li><li>arañitas</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>5/10 anestesia topica</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Pacientes alérgicos al acero quirúrgico de grado médico utilizado en las agujas.</li><li>Embarazo o lactancia </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 dias </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>aplicar cicatrizante en la zona trata </li></ul>
+<ul><li>no retirar la costra bruscamente dejar que caiga sola</li></ul>
+<ul><li>aplicar protector solar </li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Leve eritema (rojez)</li><li>Leve edema (Inflamación)</li></ul>
+<ul><li>Ardor o picor en la zona </li></ul>
+<ul><li>Aparición de costras </li></ul>
+<ul><li>Hiperpigmentación por mal cuidado posteríos </li></ul>
+<p><strong>CON LASER </strong></p>
+<p>Las telangiectasias faciales son lesiones de la piel del rostro que necesariamente, requieren tratamientos sucesivos, simultáneos y seguros como la fotocoagulación a través del láser o las luces pulsadas, que deben ser aplicados por un dermatólogo experimentado.</p>
+<p>El láser de KTP de 532 nm es altamente efectivo para las lesiones vasculares superficiales de escaso diámetro, como las arañas vasculares del rostro. </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Telangiectasias</li><li>rosácea </li><li>arañitas</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener ningún tipo de cremas aplicadas en el rostro el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos zona </p>
+<p><strong>DOLOR: </strong>5/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 dias </li></ul>
+<ul><li>No piscinas, turcos, sauna o jacuzzi </li></ul>
+<ul><li>aplicar cicatrizante en la zona trata </li></ul>
+<ul><li>no retirar la costra bruscamente dejar que caiga sola</li></ul>
+<ul><li>aplicar protector solar </li></ul>
+<ul><li>no rascarse la zona tratada </li></ul>
+<ul><li>no rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones </li></ul>
+<ul><li>no uso de maquillaje por 10 dias </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Leve eritema (rojez)</li><li>Leve edema (Inflamación)</li><li>Ardor o picor en la zona </li></ul>
+<ul><li>Aparición de costras </li></ul>
+<ul><li>Hiperpigmentación por mal cuidado posteríos </li></ul>
+<ul><li><strong>ESCLEROTERIA </strong></li></ul>
+<p>Consiste en inyectar una solución en la vena mediante una aguja. La solución de escleroterapia hace que la vena se fibrose. La fibrosis obliga a la sangre a circular por venas sanas. Luego, la vena colapsada desaparece.</p>
+<p>Después de la escleroterapia, las venas tratadas tienden a desaparecer en unas pocas semanas, aunque a veces no desaparecen del todo. El resultado final puede tardar un mes o más en verse. Normalmente se requieren más de una sesión de escleroterapia.</p>
+<p>La escleroterapia permite tratar las venas retorcidas y dilatadas, que se conocen como várices. Las várices suelen formarse en las piernas. Este tratamiento funciona mejor en várices pequeñas</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con venas varices</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No consumir medicamentos anticoagulantes una semana antes de la sesión </li></ul>
+<ul><li>No te afeites las piernas antes de la sesión </li></ul>
+<ul><li>no apliques cremas en ellas el día de la sesión </li></ul>
+<ul><li>Usa prendas sueltas y cómodas<strong>.</strong></li></ul>
+<p><strong>DURACION: </strong>30 minutos</p>
+<p><strong>DOLOR: </strong>2/10 </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>El embarazo</li><li>antecedentes de hipercoagulación </li><li>alergia a cualquier agente</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>El uso de medias de compresión o vendajes (generalmente durante unas dos semanas) mantendrá la presión sobre las venas tratadas.</li><li>No te afeites la pierna ni apliques cremas hasta que la zona cicatrice.</li><li>Realizar caminara continua</li><li>Evitar la exposición al sol durante 5 días después de la sesión </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Morados </li></ul>
+<ul><li>Dolor</li></ul>
+<ul><li>Inflamación </li></ul>
+<ul><li>Oscurecimiento de la piel </li><li>Reacción alérgica </li></ul>', 1, 1, 1, 0, 1, 410, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Body Spider Vein Treatment', NULL, 'In aesthetic medicine, body spider vein treatment (telangiectasias) consists of eliminating or reducing the small veins visible on the skin through techniques such as sclerotherapy or vascular laser, improving the…', '<p>In aesthetic medicine, body spider vein treatment (telangiectasias) consists of eliminating or reducing the small veins visible on the skin through techniques such as sclerotherapy or vascular laser, improving the appearance and health of the legs and other affected areas.</p>', '<p><strong>WITH SPIDER </strong></p>
+<p>Disposable, sterilized microneedles coated with an insulating material that protects the surrounding tissue are used. The session lasts about 20 minutes. A small scab remains at the treated spot and disappears within 10 days.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Telangiectasias</li><li>Couperose</li><li>Rosacea </li><li>Cherry angiomas (ruby spots).</li><li>Spider veins</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to the face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>5/10, topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Patients with pacemakers</li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Patients allergic to the medical-grade surgical steel used in the needles.</li><li>Pregnancy or breastfeeding </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Apply a healing ointment to the treated area </li></ul>
+<ul><li>Do not pick off the scab; let it fall off on its own</li></ul>
+<ul><li>Apply sunscreen </li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not wear makeup for 10 days </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild erythema (redness)</li><li>Mild edema (swelling)</li></ul>
+<ul><li>Burning or itching in the area </li></ul>
+<ul><li>Scab formation </li></ul>
+<ul><li>Hyperpigmentation due to improper aftercare </li></ul>
+<p><strong>WITH LASER </strong></p>
+<p>Facial telangiectasias are skin lesions on the face that necessarily require successive, simultaneous, and safe treatments such as photocoagulation with laser or pulsed light, which must be performed by an experienced dermatologist.</p>
+<p>The 532 nm KTP laser is highly effective for small-diameter superficial vascular lesions, such as facial spider veins. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Telangiectasias</li><li>Rosacea </li><li>Spider veins</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not have any creams applied to the face on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes per area </p>
+<p><strong>PAIN: </strong>5/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers</li><li>Patients with skin infections or skin conditions in the area to be treated.</li><li>Pregnancy or breastfeeding </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days </li></ul>
+<ul><li>No swimming pools, steam rooms, saunas, or hot tubs </li></ul>
+<ul><li>Apply a healing ointment to the treated area </li></ul>
+<ul><li>Do not pick off the scab; let it fall off on its own</li></ul>
+<ul><li>Apply sunscreen </li></ul>
+<ul><li>Do not scratch the treated area </li></ul>
+<ul><li>Do not shave or wax the area, to avoid pigmentation or scarring </li></ul>
+<ul><li>Do not wear makeup for 10 days </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild erythema (redness)</li><li>Mild edema (swelling)</li><li>Burning or itching in the area </li></ul>
+<ul><li>Scab formation </li></ul>
+<ul><li>Hyperpigmentation due to improper aftercare </li></ul>
+<ul><li><strong>SCLEROTHERAPY </strong></li></ul>
+<p>It consists of injecting a solution into the vein with a needle. The sclerotherapy solution causes the vein to become fibrotic. The fibrosis forces the blood to flow through healthy veins. The collapsed vein then disappears.</p>
+<p>After sclerotherapy, the treated veins tend to disappear within a few weeks, although sometimes they do not disappear completely. The final result may take a month or more to show. More than one sclerotherapy session is usually required.</p>
+<p>Sclerotherapy can treat twisted, dilated veins, known as varicose veins. Varicose veins usually form on the legs. This treatment works best on small varicose veins</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with varicose veins</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not take anticoagulant medications for one week before the session </li></ul>
+<ul><li>Do not shave your legs before the session </li></ul>
+<ul><li>Do not apply creams to them on the day of the session </li></ul>
+<ul><li>Wear loose, comfortable clothing<strong>.</strong></li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>2/10 </p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy</li><li>History of hypercoagulability </li><li>Allergy to any of the agents</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Wearing compression stockings or bandages (usually for about two weeks) will keep pressure on the treated veins.</li><li>Do not shave your legs or apply creams until the area has healed.</li><li>Walk regularly</li><li>Avoid sun exposure for 5 days after the session </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Bruising </li></ul>
+<ul><li>Pain</li></ul>
+<ul><li>Swelling </li></ul>
+<ul><li>Darkening of the skin </li><li>Allergic reaction </li></ul>', NULL, NULL),
+(42, 4, 'tratamiento-de-tonificacion-muscular', 'Tratamiento de Tonificación Muscular', NULL, 'Musculptech es el primer y único equipo de estética y médico que combina la emisión Electromagnética Focalizada y la Neuro-estimulación Selectiva de Alta Intensidad. Combina la tecnología de campos magnéticos…', '2025/01/TRATAMIENTO-PARA-TONIFICACION-MUSCULAR-RIONEGRO-1024x684.jpg', '<p>Musculptech es el primer y único equipo de estética y médico que combina la emisión Electromagnética Focalizada y la Neuro-estimulación Selectiva de Alta Intensidad.</p>
+<p>Combina la tecnología de campos magnéticos focalizados con neuroestimulación selectiva, lo cual produce un aumento de la fibra muscular hasta un 16%, combinada con la radiofrecuencia bipolar y monopolar, lo cual reduce la grasa focalizada de 19 a 23% de manera simultánea.</p>
+<p>El campo electromagnético de 7 TESLAS atraviesa las capas superficiales de la piel y de forma NO INVASIVA interactúa con las neuronas motoras, que posteriormente desencadenan contracciones musculares supramáximas es decir que por acción voluntaria no se pudieran realizar. Dichas contrataciones inducen volumen, tonificación y marcación muscular.</p>
+<p>Esta avanzada tecnología, logra realizar y producir 30.000 contracciones supra máximas en sesiones de 30 minutos, lo cual es equivalente como si estuvieras haciendo 30.000 abdominales o sentadillas la cual nos ayuda el aumento de la fibra muscular, logrando así corregir la diástasis abdominal, tonificar los músculos del abdomen, los glúteos, las piernas y los brazos.</p>
+<p>Con esta tecnología, podemos tratar diferentes zonas o grupos musculares como brazos: biceps, triceps, hombros, espalda, abdomen, glúteos, pantorrillas, y muslos y pacientes post parto.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desean tonificar </li></ul>
+<ul><li>Pacientes que tiene rutina de ejercicio activa y desean mantener los resultados </li></ul>
+<ul><li>Pacientes post partos (Mejoramiento de diástasis abdominal)</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Consumir proteína una hora antes </li></ul>
+<ul><li>No estar en periodo menstrual </li></ul>
+<ul><li>No estar con el estómago llego al momento de la sesión </li></ul>
+<p><strong>DURACION: </strong>30 minutos por zona </p>
+<p><strong>DOLOR: </strong>2/10 </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo o lactancia.</li></ul>
+<ul><li>Pacientes con implantes metálicos o electrónicos (anillo anticonceptivo metálico, marcapasos cardíaco, desfibrilador cardíaco, estimulador nervioso, bomba de fármacos, clips metálicos).</li><li>Pacientes con tromboflebitis, enfermedades cerebrovasculares (pacientes con ictus), lesiones cerebrales o con cirugía cerebral.</li><li>Biopolímeros o implantes en los glúteos si es el grupo muscular que se quiere tratar. Material de osteosíntesis en la zona a tratar.</li><li>Hernia y malla abdominal.</li><li>Lipectomía abdominal (se podrá hacer el tratamiento pasados 6 meses de la cirugía).</li><li>Pacientes con enfermedades cardíacas, hipertensión, tiroides, tumor maligno, insuficiencia renal, epilepsia, pueden utilizar el tratamiento, pero con una mayor precaución y con prescripción de su médico tratante.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>ingerir alimentos una hora después de terminar cada sesión, alimentos altos en proteína </li></ul>
+<ul><li>llevar una dieta rica en proteina</li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>no saltarse las sesiones, se deben hacer mínimo dia por medio y 3 sesiones semanales.</li></ul>
+<ul><li>Tomar abundante liquido preferiblemente agua </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li><li>Avisar oportunamente de cualquier cambio que no haya sido explicado.</li><li>Si asiste al gimnasio, se recomienda no trabajar el mismo grupo muscular tratado, las siguientes 24 hrs.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Fatiga y dolor muscular </li></ul>
+<ul><li>Enrojecimiento leve</li></ul>', 1, 1, 1, 0, 1, 420, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Muscle Toning Treatment', NULL, 'Musculptech is the first and only aesthetic and medical device that combines Focused Electromagnetic emission and High-Intensity Selective Neurostimulation. It combines focused magnetic field technology…', '<p>Musculptech is the first and only aesthetic and medical device that combines Focused Electromagnetic emission and High-Intensity Selective Neurostimulation.</p>
+<p>It combines focused magnetic field technology with selective neurostimulation, which increases muscle fiber by up to 16%, together with bipolar and monopolar radiofrequency, which simultaneously reduces localized fat by 19 to 23%.</p>
+<p>The 7-TESLA electromagnetic field passes through the superficial layers of the skin and NON-INVASIVELY interacts with the motor neurons, which then trigger supramaximal muscle contractions, meaning contractions that could not be achieved voluntarily. These contractions build muscle volume, tone, and definition.</p>
+<p>This advanced technology produces 30,000 supramaximal contractions in 30-minute sessions, the equivalent of doing 30,000 crunches or squats. This helps increase muscle fiber, thereby correcting abdominal diastasis and toning the muscles of the abdomen, buttocks, legs, and arms.</p>
+<p>With this technology, we can treat different areas or muscle groups, such as the arms (biceps, triceps), shoulders, back, abdomen, buttocks, calves, and thighs, as well as postpartum patients.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to tone up </li></ul>
+<ul><li>Patients with an active exercise routine who want to maintain their results </li></ul>
+<ul><li>Postpartum patients (improvement of abdominal diastasis)</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Have clean skin on the day of the session</li></ul>
+<ul><li>Eat protein one hour before </li></ul>
+<ul><li>Do not be on your menstrual period </li></ul>
+<ul><li>Do not come to the session on a full stomach </li></ul>
+<p><strong>DURATION: </strong>30 minutes per area </p>
+<p><strong>PAIN: </strong>2/10 </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy or breastfeeding.</li></ul>
+<ul><li>Patients with metal or electronic implants (metal contraceptive ring, cardiac pacemaker, cardiac defibrillator, nerve stimulator, drug pump, metal clips).</li><li>Patients with thrombophlebitis, cerebrovascular disease (stroke patients), brain injuries, or a history of brain surgery.</li><li>Biopolymers or implants in the buttocks, if that is the muscle group to be treated. Osteosynthesis hardware in the area to be treated.</li><li>Hernia and abdominal mesh.</li><li>Abdominal lipectomy (treatment may be performed once 6 months have passed since surgery).</li><li>Patients with heart disease, hypertension, thyroid disease, malignant tumors, kidney failure, or epilepsy may use the treatment, but with greater caution and with a prescription from their treating physician.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise </li></ul>
+<ul><li>Eat high-protein foods one hour after finishing each session </li></ul>
+<ul><li>Follow a protein-rich diet</li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Do not skip sessions; they should be done at least every other day, with 3 sessions per week.</li></ul>
+<ul><li>Drink plenty of fluids, preferably water </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>If you experience pain, heat, persistent redness, scabs, or linear marks in the area, see your doctor and let them know.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li><li>Promptly report any change that has not been explained to you.</li><li>If you go to the gym, avoid working the same treated muscle group for the next 24 hours.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Muscle fatigue and soreness </li></ul>
+<ul><li>Mild redness</li></ul>', NULL, NULL),
+(43, 4, 'tratamientos-para-gluteos', 'Tratamientos para Glúteos', NULL, 'Los tratamientos para glúteos en medicina estética están diseñados para mejorar su forma, firmeza, volumen y textura sin necesidad de cirugía, adaptándose a los objetivos estéticos de cada paciente.', '2025/01/TRATAMIENTO-PARA-GLUTEOS-RIONEGRO-1024x684.jpg', '<p>Los tratamientos para glúteos en medicina estética están diseñados para mejorar su forma, firmeza, volumen y textura sin necesidad de cirugía, adaptándose a los objetivos estéticos de cada paciente.</p>', '<p><strong>CON VACUM</strong></p>
+<p>Vacumterapia en glúteos: Se emplea para levantar y aumentar el tejido muscular. Evita la flacidez de los glúteos a través de accesorios de gran tamaño, y moldea la grasa acumulada en esta zona.</p>
+<p><strong>INDICACIONES: </strong></p>
+<ul><li>Pacientes que quiere mejorar la apariencia del glúteo</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>no tener aplicado ningún tipo de cremas en la zona el día de la sesión</li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Piel sensible </li></ul>
+<ul><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 días</li></ul>
+<ul><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li></ul>
+<ul><li>no broncearse en caso de equimosis </li></ul>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>Picazón leve</li><li>Irritación </li><li>Equimosis </li></ul>
+<p><strong>CON MUSCULPTECH NEO </strong></p>
+<p>Musculptech es el primer y único equipo de estética y médico que combina la emisión Electromagnética Focalizada y la Neuro-estimulación Selectiva de Alta Intensidad.</p>
+<p>Combina la tecnología de campos magnéticos focalizados con neuroestimulación selectiva, lo cual produce un aumento de la fibra muscular hasta un 16%, combinada con la radiofrecuencia bipolar y monopolar, lo cual reduce la grasa focalizada de 19 a 23% de manera simultánea.</p>
+<p>El campo electromagnético de 7 TESLAS atraviesa las capas superficiales de la piel y de forma NO INVASIVA interactúa con las neuronas motoras, que posteriormente desencadenan contracciones musculares supramáximas es decir que por acción voluntaria no se pudieran realizar. Dichas contrataciones inducen volumen, tonificación y marcación muscular.</p>
+<p>Esta avanzada tecnología, logra realizar y producir 30.000 contracciones supra máximas en sesiones de 30 minutos, lo cual es equivalente como si estuvieras haciendo 30.000 abdominales o sentadillas la cual nos ayuda el aumento de la fibra muscular, tonificar los músculos de los glúteos.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desean tonificar los gluteos </li></ul>
+<ul><li>Pacientes que tiene rutina de ejercicio activa y desean mantener los resultados </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Consumir proteína una hora antes </li></ul>
+<ul><li>No estar en periodo menstrual </li></ul>
+<ul><li>No estar con el estómago llego al momento de la sesión </li></ul>
+<p><strong>DURACION: </strong>30 minutos por zona </p>
+<p><strong>DOLOR: </strong>2/10 </p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo o lactancia.</li></ul>
+<ul><li>Pacientes con implantes metálicos o electrónicos (anillo anticonceptivo metálico, marcapasos cardíaco, desfibrilador cardíaco, estimulador nervioso, bomba de fármacos, clips metálicos).</li><li>Pacientes con tromboflebitis, enfermedades cerebrovasculares (pacientes con ictus), lesiones cerebrales o con cirugía cerebral.</li><li>Biopolímeros o implantes en los glúteos si es el grupo muscular que se quiere tratar. Material de osteosíntesis en la zona a tratar.</li><li>Hernia y malla abdominal.</li><li>Lipectomía abdominal (se podrá hacer el tratamiento pasados 6 meses de la cirugía).</li><li>Pacientes con enfermedades cardíacas, hipertensión, tiroides, tumor maligno, insuficiencia renal, epilepsia, pueden utilizar el tratamiento, pero con una mayor precaución y con prescripción de su médico tratante.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>ingerir alimentos una hora después de terminar cada sesión, alimentos altos en proteína </li></ul>
+<ul><li>llevar una dieta rica en proteína</li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>no saltarse las sesiones, se deben hacer mínimo dia por medio y 3 sesiones semanales.</li></ul>
+<ul><li>Tomar abundante liquido preferiblemente agua </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li><li>Avisar oportunamente de cualquier cambio que no haya sido explicado.</li><li>Si asiste al gimnasio, se recomienda no trabajar el mismo grupo muscular tratado, las siguientes 24 hrs.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Fatiga y dolor muscular </li></ul>
+<ul><li>Enrojecimiento leve</li></ul>', 1, 0, 1, 0, 1, 430, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Buttock Treatments', NULL, 'Buttock treatments in aesthetic medicine are designed to improve shape, firmness, volume and texture without surgery, tailored to each patient''s aesthetic goals.', '<p>Buttock treatments in aesthetic medicine are designed to improve shape, firmness, volume and texture without surgery, tailored to each patient''s aesthetic goals.</p>', '<p><strong>WITH VACUUM THERAPY</strong></p>
+<p>Buttock vacuum therapy: Used to lift and increase muscle tissue. It helps prevent buttock laxity using large attachments, and it contours the fat accumulated in this area.</p>
+<p><strong>INDICATIONS: </strong></p>
+<ul><li>Patients who want to improve the appearance of their buttocks</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any type of cream to the area on the day of the session</li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Sensitive skin </li></ul>
+<ul><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days</li></ul>
+<ul><li>Do not use any creams that have not been recommended by the doctor </li></ul>
+<ul><li>Do not tan if bruising occurs </li></ul>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Mild itching</li><li>Irritation </li><li>Bruising </li></ul>
+<p><strong>WITH MUSCULPTECH NEO </strong></p>
+<p>Musculptech is the first and only aesthetic and medical device that combines Focused Electromagnetic emission with High-Intensity Selective Neurostimulation.</p>
+<p>It combines focused magnetic field technology with selective neurostimulation, which increases muscle fiber by up to 16%, together with bipolar and monopolar radiofrequency, which simultaneously reduces localized fat by 19 to 23%.</p>
+<p>The 7-TESLA electromagnetic field passes through the superficial layers of the skin and NON-INVASIVELY interacts with the motor neurons, which then trigger supramaximal muscle contractions, that is, contractions that could not be achieved voluntarily. These contractions build muscle volume, tone and definition.</p>
+<p>This advanced technology produces 30,000 supramaximal contractions in 30-minute sessions, the equivalent of doing 30,000 crunches or squats, which helps increase muscle fiber and tone the gluteal muscles.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to tone their buttocks </li></ul>
+<ul><li>Patients with an active exercise routine who want to maintain their results </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Have clean skin on the day of the session</li></ul>
+<ul><li>Eat protein one hour before </li></ul>
+<ul><li>Do not be on your menstrual period </li></ul>
+<ul><li>Do not come to the session on a full stomach </li></ul>
+<p><strong>DURATION: </strong>30 minutes per area </p>
+<p><strong>PAIN: </strong>2/10 </p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy or breastfeeding.</li></ul>
+<ul><li>Patients with metal or electronic implants (metal contraceptive ring, cardiac pacemaker, cardiac defibrillator, nerve stimulator, drug pump, metal clips).</li><li>Patients with thrombophlebitis, cerebrovascular disease (stroke patients), brain injuries or previous brain surgery.</li><li>Biopolymers or implants in the buttocks if that is the muscle group to be treated. Osteosynthesis hardware in the treatment area.</li><li>Hernia and abdominal mesh.</li><li>Abdominal lipectomy (treatment may be performed 6 months after surgery).</li><li>Patients with heart disease, hypertension, thyroid disease, malignant tumors, kidney failure or epilepsy may undergo the treatment, but with greater caution and with a prescription from their treating physician.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Eat one hour after finishing each session, choosing high-protein foods </li></ul>
+<ul><li>Follow a protein-rich diet</li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Do not skip sessions; they should be done at least every other day, with 3 sessions per week.</li></ul>
+<ul><li>Drink plenty of fluids, preferably water </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>If you experience pain, heat, persistent redness, scabs or linear marks in the area, consult and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li><li>Promptly report any change that has not been explained to you.</li><li>If you go to the gym, it is recommended not to work the same treated muscle group for the following 24 hours.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Muscle fatigue and soreness </li></ul>
+<ul><li>Mild redness</li></ul>', NULL, NULL),
+(44, 4, 'postquirurgicos', 'Postquirúrgicos', NULL, 'Los tratamientos postquirúrgicos en medicina estética están diseñados para acelerar la recuperación, reducir molestias y optimizar los resultados de procedimientos como liposucción, abdominoplastia, aumento de…', '2025/01/POSQUIRURGICOS-RIONEGRO-683x1024.jpg', '<p>Los tratamientos postquirúrgicos en medicina estética están diseñados para acelerar la recuperación, reducir molestias y optimizar los resultados de procedimientos como liposucción, abdominoplastia, aumento de glúteos, entre otros.</p>', '<p><strong>CON CONTOURPRO</strong></p>
+<p>Contour pro por medio de su radiofrecuencia monopolar, logra activar la circulación sanguínea y reactivar los mecanismos celulares alterados responsables de diferentes problemas estéticos como son, flacidez, fibrosis, celulitis entre otros.</p>
+<p>Si necesitas un post operatorio este dispositivo es ideal; activa el colágeno y elastina de la zona tratada para obtener piel firme y tensa ayudando a mejorar la inflamación, el dolor y activando el drenaje linfático. </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes post quirurgicos</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Tomar un vaso de agua antes de la sesión </li></ul>
+<ul><li>Tener la piel limpia el día de la sesión</li></ul>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos dependiendo de la zona a tratar </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Pequeñas costras o ampollas </li></ul>
+<p><strong>CON PRESOTERAPIA </strong></p>
+<p>La presoterapia realiza un drenaje linfático mecánico que mejora la circulación sanguínea y linfática. Gracias a esto disminuirá la retención de líquidos y además se eliminan grasas y toxinas, algo necesario tras una liposucción.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes post quirúrgicos </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>1/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Padecer de cualquier tipo de cáncer.</li><li>Sufrir procesos infecciosos sistémicos.</li><li>Tener insuficiencia renal.</li><li>Alteraciones renales graves o moderadas</li><li>Alteraciones cardiacas, coronarias y arteriales</li><li>Medicación con anticoagulantes</li><li>Edema pulmonar cardiaco</li><li>Cirrosis hepática</li><li>Cirugía mayor reciente</li><li>Balones intragásticos, bypass digestivos</li><li>Fracturas no consolidadas, artritis inflamatorias</li><li>Embarazo</li><li>Trombosis venosa profunda, tromboflebitis y problemas circulatorios severos o graves.</li><li>Insuficiencias cardíacas, uso de marcapaso o insuficiencias renales.</li></ul>
+<ul><li>Infecciones o lesiones de la piel.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantenerse bien hidratados para facilitar al cuerpo la eliminación de toxinas y favorecer a una correcta circulación de líquidos.</li><li>Realizar actividad física suave, evitando la actividad intensa o de impacto. La finalidad es siempre la de propiciar la circulación y evitar presión en las áreas tratadas.</li><li>Evitar la exposición al sol o a fuentes de calor y a la fricción de las prendas de vestir, utilizando ropa cómoda y holgada.</li><li>Elegir una dieta saludable y evitar el consumo de alcohol y tabaco.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Sensación de presión excesiva durante la sesión </li><li>Incomodidad en las extremidades</li></ul>', 1, 1, 1, 0, 1, 440, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Post-Surgical Treatments', NULL, 'Post-surgical treatments in aesthetic medicine are designed to speed up recovery, reduce discomfort and optimize the results of procedures such as liposuction, abdominoplasty, buttock augmentation…', '<p>Post-surgical treatments in aesthetic medicine are designed to speed up recovery, reduce discomfort and optimize the results of procedures such as liposuction, abdominoplasty and buttock augmentation, among others.</p>', '<p><strong>WITH CONTOURPRO</strong></p>
+<p>Using monopolar radiofrequency, Contour Pro activates blood circulation and reactivates the altered cellular mechanisms responsible for various aesthetic concerns such as skin laxity, fibrosis and cellulite, among others.</p>
+<p>If you need post-operative care, this device is ideal: it activates collagen and elastin in the treated area for firm, taut skin, helping to reduce swelling and pain while stimulating lymphatic drainage. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Post-surgical patients</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Drink a glass of water before the session </li></ul>
+<ul><li>Have clean skin on the day of the session</li></ul>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes, depending on the treatment area </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not handle the area or put it in contact with cold sources, ice packs or compresses after the day of the procedure.</li><li>If you experience pain, heat, persistent redness, scabs or linear marks in the area, consult and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Small scabs or blisters </li></ul>
+<p><strong>WITH PRESSOTHERAPY </strong></p>
+<p>Pressotherapy performs mechanical lymphatic drainage that improves blood and lymphatic circulation. As a result, fluid retention is reduced and fats and toxins are eliminated, which is necessary after liposuction.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Post-surgical patients </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>1/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Any type of cancer.</li><li>Systemic infections.</li><li>Kidney failure.</li><li>Severe or moderate kidney disorders</li><li>Heart, coronary and arterial disorders</li><li>Anticoagulant medication</li><li>Cardiogenic pulmonary edema</li><li>Liver cirrhosis</li><li>Recent major surgery</li><li>Intragastric balloons, gastric bypass</li><li>Unhealed fractures, inflammatory arthritis</li><li>Pregnancy</li><li>Deep vein thrombosis, thrombophlebitis and severe circulatory problems.</li><li>Heart failure, use of a pacemaker or kidney failure.</li></ul>
+<ul><li>Skin infections or lesions.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Stay well hydrated to help your body eliminate toxins and support proper fluid circulation.</li><li>Do gentle physical activity, avoiding intense or high-impact exercise. The goal is always to promote circulation and avoid pressure on the treated areas.</li><li>Avoid exposure to the sun or heat sources and friction from clothing by wearing comfortable, loose-fitting clothes.</li><li>Choose a healthy diet and avoid alcohol and tobacco.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Sensation of excessive pressure during the session </li><li>Discomfort in the limbs</li></ul>', NULL, NULL),
+(45, 5, 'tratamientos-para-incontinencia-urinaria', 'Tratamientos para Incontinencia Urinaria', NULL, 'La silla cushion de nuestro equipo musculptech produce contrataciones para entrenar a los músculos del piso pélvico logrando tonificar el piso pélvico, mejorando síntomas como incontinencia urinaria de esfuerzo, por…', '2025/01/TRATAMIENTOS-PARA-INCONTINENCIA-URINARIA-RIONEGRO-1024x684.jpg', '<p>La silla cushion de nuestro equipo musculptech produce contrataciones para entrenar a los músculos del piso pélvico logrando tonificar el piso pélvico, mejorando síntomas como incontinencia urinaria de esfuerzo, por estrés, o mixta, flacidez vaginal, Dolores vaginales. Este es un tratamiento ambulatorio, no invasivo, no doloroso y sin efectos secundarios.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con incontinencia urinaria</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Asistir con ropa cómoda </li><li>Retirarse joyas antes de indicar la sesión </li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>1/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Embarazo o lactancia.</li></ul>
+<ul><li>Pacientes con implantes metálicos o electrónicos (anillo anticonceptivo metálico, marcapasos cardíaco, desfibrilador cardíaco, estimulador nervioso, bomba de fármacos, clips metálicos).</li><li>Pacientes con tromboflebitis, enfermedades cerebrovasculares (pacientes con ictus), lesiones cerebrales o con cirugía cerebral.</li><li>Biopolímeros o implantes en los glúteos si es el grupo muscular que se quiere tratar. Material de osteosíntesis en la zona a tratar.</li><li>Hernia y malla abdominal.</li><li>Lipectomía abdominal (se podrá hacer el tratamiento pasados 6 meses de la cirugía).</li><li>Pacientes con enfermedades cardíacas, hipertensión, tiroides, tumor maligno, insuficiencia renal, epilepsia, pueden utilizar el tratamiento, pero con una mayor precaución y con prescripción de su médico tratante.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>no saltarse las sesiones, se deben hacer mínimo dia por medio y 3 sesiones semanales.</li></ul>
+<ul><li>Tomar abundante liquido preferiblemente agua </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li><li>Avisar oportunamente de cualquier cambio que no haya sido explicado.</li><li>Si asiste al gimnasio, se recomienda no trabajar el mismo grupo muscular tratado, las siguientes 24 hrs.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Fatiga y dolor muscular </li></ul>
+<ul><li>Enrojecimiento leve </li></ul>
+<p><strong>CON CONTOUR PRO </strong></p>
+<p>Nuestro equipo monopolar y bipolar contour pro es una radiofrecuencia que nos ayuda a realizar un rejuvenecimiento y tensado vaginal sin cirugía, mejora la resequedad vaginal, mejora el dolor al momento de la relación sexual, mejor la incontinencia urinaria, disminuye el dolor pélvico crónico, minimiza la resequedad o atrofia por la menopausia </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con incontinencia urinaria </li><li>Paciente que desean mejorar la apariencia de su zona genital </li><li>Pacientes con dolores pélvicos crónicos </li><li>Pacientes que resequedad vaginal </li><li>Pacientes con molestias en las relaciones sexuales </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li><li>Sensación de calor</li></ul>', 1, 1, 1, 0, 1, 450, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Urinary Incontinence Treatments', NULL, 'The Cushion chair of our Musculptech device produces contractions that train the pelvic floor muscles, toning the pelvic floor and improving symptoms such as stress or mixed urinary incontinence…', '<p>The Cushion chair of our Musculptech device produces contractions that train the pelvic floor muscles, toning the pelvic floor and improving symptoms such as stress or mixed urinary incontinence, vaginal laxity and vaginal pain. This is an outpatient, non-invasive, painless treatment with no side effects.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with urinary incontinence</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Wear comfortable clothing </li><li>Remove jewelry before starting the session </li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>1/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Pregnancy or breastfeeding.</li></ul>
+<ul><li>Patients with metal or electronic implants (metal contraceptive ring, cardiac pacemaker, cardiac defibrillator, nerve stimulator, drug pump, metal clips).</li><li>Patients with thrombophlebitis, cerebrovascular disease (stroke patients), brain injuries or previous brain surgery.</li><li>Biopolymers or implants in the buttocks if that is the muscle group to be treated. Osteosynthesis hardware in the treatment area.</li><li>Hernia and abdominal mesh.</li><li>Abdominal lipectomy (treatment may be performed 6 months after surgery).</li><li>Patients with heart disease, hypertension, thyroid disease, malignant tumors, kidney failure or epilepsy may undergo the treatment, but with greater caution and with a prescription from their treating physician.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Do not skip sessions; they should be done at least every other day, with 3 sessions per week.</li></ul>
+<ul><li>Drink plenty of fluids, preferably water </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>If you experience pain, heat, persistent redness, scabs or linear marks in the area, consult and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li><li>Promptly report any change that has not been explained to you.</li><li>If you go to the gym, it is recommended not to work the same treated muscle group for the following 24 hours.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Muscle fatigue and soreness </li></ul>
+<ul><li>Mild redness </li></ul>
+<p><strong>WITH CONTOUR PRO </strong></p>
+<p>Our Contour Pro monopolar and bipolar device is a radiofrequency treatment that allows us to perform non-surgical vaginal rejuvenation and tightening. It improves vaginal dryness, reduces pain during intercourse, improves urinary incontinence, decreases chronic pelvic pain and minimizes menopause-related dryness or atrophy </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with urinary incontinence </li><li>Patients who want to improve the appearance of their genital area </li><li>Patients with chronic pelvic pain </li><li>Patients with vaginal dryness </li><li>Patients with discomfort during intercourse </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not handle the area or put it in contact with cold sources, ice packs or compresses after the day of the procedure.</li><li>If you experience pain, heat, persistent redness, scabs or linear marks in the area, consult and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li><li>Sensation of warmth</li></ul>', NULL, NULL),
+(46, 5, 'tratamiento-de-rejuvenecimiento-vaginal-y-vulvar', 'Rejuvenecimiento Vaginal y Vulvar', NULL, 'El tratamiento de rejuvenecimiento vaginal y vulvar en medicina estética busca mejorar la apariencia, funcionalidad y salud de la zona íntima femenina mediante técnicas no invasivas como láser, radiofrecuencia o…', '2025/01/TRATAMIENTOS-REJUVENECIMIENTO-VAGINAL-Y-VULVAR-RIONEGRO-1024x647.jpg', '<p>El tratamiento de rejuvenecimiento vaginal y vulvar en medicina estética busca mejorar la apariencia, funcionalidad y salud de la zona íntima femenina mediante técnicas no invasivas como láser, radiofrecuencia o infiltraciones, ofreciendo beneficios tanto estéticos como médicos.</p>', '<p><strong>CON CONTOUR PRO </strong></p>
+<p>Nuestro equipo monopolar y bipolar contour pro es una radiofrecuencia que nos ayuda a realizar un rejuvenecimiento y tensado vaginal sin cirugía, mejora la resequedad vaginal, mejora el dolor al momento de la relación sexual, mejor la incontinencia urinaria, disminuye el dolor pélvico crónico, minimiza la resequedad o atrofia por la menopausia </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con incontinencia urinaria </li><li>Paciente que desean mejorar la apariencia de su zona genital </li><li>Pacientes con dolores pélvicos crónicos </li><li>Pacientes que resequedad vaginal </li><li>Pacientes con molestias en las relaciones sexuales </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Asistir con ropa cómoda </li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>2/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos, desfibriladores o cardioversores.</li><li>Pacientes con cardiapatias graves</li><li>Antecedentes de cáncer </li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia</li><li>Pacientes con alteración de la coagulación </li><li>Pacientes con prótesis metálicas </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>realizar ejercicio </li></ul>
+<ul><li>llevar una dieta balanceada </li></ul>
+<ul><li>seguir instrucciones de la doctora </li></ul>
+<ul><li>Tomar abundante liquido </li></ul>
+<ul><li>Evite la exposición solar y uso de cámaras de bronceo </li></ul>
+<ul><li>No manipule el área ni la ponga en contacto con fuentes de frio, paquetes de hielo o compresas posterior al día del procedimiento.</li><li>Si presenta dolor, calor, enrojecimiento persistente, costras o lesiones lineales en el área, consulte e informe al médico.</li><li>No realizar ningún tipo de depilación en la zona tratada posterior al procedimiento.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento leve</li></ul>
+<ul><li>Leve picazón</li></ul>
+<ul><li>Sensación de calor </li></ul>
+<p><strong>CON LASER DE CO2 </strong></p>
+<p>En la zona a tratar se aplica luz láser, que se transforma en calor para mejorar la absorción de agua, el colágeno y el suelo pélvico, sin dañar los tejidos circundantes. Es un procedimiento muy efectivo, seguro y cómodo, sin riesgos, ni complicaciones, que está enfocado en mejorar la calidad de vida en pacientes. </p>
+<p>El tratamiento con láser ayuda además a rediseñar y rejuvenecer el aspecto de los genitales externos, consiguiendo mayor uniformidad y simetría</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con problemas como el síndrome genitourinario de la menopausia</li><li>atrofia vaginal</li><li>sequedad vaginal</li><li>vaginitis recurrente</li><li>alteraciones de pigmentación</li><li> hiperlaxitud o relajación vaginal</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tomar antiinflamatorios ni relajantes musculares 1 semana antes de la sesión </li><li>no tener sangrado por menstruación </li></ul>
+<p><strong>DURACION: </strong>30 minutos</p>
+<p><strong>DOLOR: </strong>4/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Enfermedades en período activo (SIDA, tuberculosis, hepatitis).</li><li>Enfermedades de la sangre, trastornos hemorrágicos y diversas tendencias de sangrado (hemorragia cerebral, hemorragia estomacal, hemorragia uterina).</li><li>Enfermedad cardiaca grave (insuficiencia cardiaca, infarto de miocardio, enfermedad cardiaca congénita, periodo de recuperación de la miocarditis aguda, síndrome de WPW, fibrilación auricular, fibrilación ventricular).</li><li>Pacientes neurológicos con enfermedades mentales graves (histeria, esquizofrenia etc..).</li><li>Cirrosis avanzada, necrosis hepática, insuficiencia renal, insuficiencia pulmonar o bronquiectasia.</li><li>Debilidad física extrema.</li><li>Periodo menstrual, si el sangrado es muy abundante.</li><li>Pacientes con hipotensión, hipertensión, hipoglucemia, anemia o enfermedad de trombocitopenia.</li><li>Trastornos sensoriales de la piel.</li><li>Alergias graves.</li><li>Procesos infecciosos.</li><li>Embarazo y lactancia.</li><li>Cáncer.</li><li>Alteraciones de la coagulación.</li><li>Epilepsia</li><li>Cuadro febril.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No tomar antiinflamatorios ni relajantes musculares 1 semana después de la sesión </li><li>Se recomienda guardar como mínimo de 7 a 10 días de reposo antes de volver a mantener relaciones sexuales. Este aspecto dependerá del estado de recuperación de cada paciente y de las recomendaciones médicas dadas por el especialista.</li><li>No tocar ni rozar las zonas tratadas durante el proceso de curación.</li><li>Evitar el contacto con el agua durante las primeras 24 horas. Pasadas estas 24 horas, la paciente se puede duchar el cuerpo y el pelo, y lavar la zona pero debe evitar el agua caliente y debe secarse a toque no brucamente </li><li>No piscina, playa, spa, bañera, etc.</li><li>No ingerir comidas picantes o excitantes durante las dos semanas posteriores al tratamiento.</li><li>Hidratarse bien, comer alimentos saludables </li><li>evitar beber alcohol.</li><li>Evitar el calor excesivo en la zona durante el proceso de curación.</li><li>Evitar ejercicios fuertes durante una semana.</li><li>Evitar irritantes ambientales durante el proceso de curación, como por ejemplo polvo, suciedad, aerosoles o productos de limpieza.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>hinchazón </li><li>presencia de un color rosado en la zona que ha sido expuesta al laser</li><li>sensación de quemazón </li><li>pequeñas costras</li></ul>', 1, 0, 1, 0, 1, 460, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Vaginal and Vulvar Rejuvenation', NULL, 'Vaginal and vulvar rejuvenation in aesthetic medicine aims to improve the appearance, function and health of the female intimate area using non-invasive techniques such as laser, radiofrequency or…', '<p>Vaginal and vulvar rejuvenation in aesthetic medicine aims to improve the appearance, function and health of the female intimate area using non-invasive techniques such as laser, radiofrequency or injections, offering both aesthetic and medical benefits.</p>', '<p><strong>WITH CONTOUR PRO </strong></p>
+<p>Our Contour Pro monopolar and bipolar device is a radiofrequency treatment that allows us to perform non-surgical vaginal rejuvenation and tightening. It improves vaginal dryness, reduces pain during intercourse, improves urinary incontinence, decreases chronic pelvic pain and minimizes menopause-related dryness or atrophy </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with urinary incontinence </li><li>Patients who want to improve the appearance of their genital area </li><li>Patients with chronic pelvic pain </li><li>Patients with vaginal dryness </li><li>Patients with discomfort during intercourse </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Wear comfortable clothing </li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>2/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers, defibrillators or cardioverters.</li><li>Patients with severe heart disease</li><li>History of cancer </li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding</li><li>Patients with blood clotting disorders </li><li>Patients with metal prostheses </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Exercise regularly </li></ul>
+<ul><li>Follow a balanced diet </li></ul>
+<ul><li>Follow the doctor''s instructions </li></ul>
+<ul><li>Drink plenty of fluids </li></ul>
+<ul><li>Avoid sun exposure and tanning beds </li></ul>
+<ul><li>Do not handle the area or put it in contact with cold sources, ice packs or compresses after the day of the procedure.</li><li>If you experience pain, heat, persistent redness, scabs or linear marks in the area, consult and inform your doctor.</li><li>Do not perform any type of hair removal on the treated area after the procedure.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild redness</li></ul>
+<ul><li>Mild itching</li></ul>
+<ul><li>Sensation of warmth </li></ul>
+<p><strong>WITH CO2 LASER </strong></p>
+<p>Laser light is applied to the treatment area and converted into heat to improve water absorption, collagen and the pelvic floor, without damaging the surrounding tissue. It is a very effective, safe and comfortable procedure, without risks or complications, focused on improving patients'' quality of life. </p>
+<p>Laser treatment also helps reshape and rejuvenate the appearance of the external genitalia, achieving greater uniformity and symmetry</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with conditions such as genitourinary syndrome of menopause</li><li>Vaginal atrophy</li><li>Vaginal dryness</li><li>Recurrent vaginitis</li><li>Pigmentation changes</li><li>Vaginal hyperlaxity or relaxation</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not take anti-inflammatories or muscle relaxants for 1 week before the session </li><li>Do not be menstruating at the time of the session </li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>4/10 with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Active diseases (AIDS, tuberculosis, hepatitis).</li><li>Blood diseases, bleeding disorders and various bleeding tendencies (cerebral hemorrhage, gastric bleeding, uterine bleeding).</li><li>Severe heart disease (heart failure, myocardial infarction, congenital heart disease, recovery period after acute myocarditis, WPW syndrome, atrial fibrillation, ventricular fibrillation).</li><li>Neurological patients with severe mental illness (hysteria, schizophrenia, etc.).</li><li>Advanced cirrhosis, liver necrosis, kidney failure, respiratory failure or bronchiectasis.</li><li>Extreme physical weakness.</li><li>Menstrual period, if bleeding is very heavy.</li><li>Patients with hypotension, hypertension, hypoglycemia, anemia or thrombocytopenia.</li><li>Skin sensory disorders.</li><li>Severe allergies.</li><li>Infections.</li><li>Pregnancy and breastfeeding.</li><li>Cancer.</li><li>Blood clotting disorders.</li><li>Epilepsy</li><li>Fever.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not take anti-inflammatories or muscle relaxants for 1 week after the session </li><li>It is recommended to wait at least 7 to 10 days before resuming sexual intercourse. This will depend on each patient''s recovery and on the medical recommendations given by the specialist.</li><li>Do not touch or rub the treated areas during the healing process.</li><li>Avoid contact with water during the first 24 hours. After 24 hours, the patient may shower and wash her hair and clean the area, but should avoid hot water and pat the area dry gently rather than rubbing </li><li>No pools, beaches, spas, bathtubs, etc.</li><li>Do not eat spicy or stimulating foods for two weeks after the treatment.</li><li>Stay well hydrated and eat healthy foods </li><li>Avoid drinking alcohol.</li><li>Avoid excessive heat in the area during the healing process.</li><li>Avoid strenuous exercise for one week.</li><li>Avoid environmental irritants during the healing process, such as dust, dirt, aerosols or cleaning products.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Swelling </li><li>A pinkish color in the area exposed to the laser</li><li>Burning sensation </li><li>Small scabs</li></ul>', NULL, NULL),
+(47, 5, 'despigmentacion-de-zona-intima-rionegro', 'Despigmentación de Zona Íntima', NULL, 'La despigmentación de la zona íntima en medicina estética es un tratamiento no invasivo que busca aclarar el tono de la piel en áreas como la vulva, ingles, perianal o pubis, mejorando su apariencia y uniformidad de…', '2025/01/DESPIGMENTACION-DE-ZONA-INTIMA-RIONEGRO-1-1024x683.jpg', '<p>La despigmentación de la zona íntima en medicina estética es un tratamiento no invasivo que busca aclarar el tono de la piel en áreas como la vulva, ingles, perianal o pubis, mejorando su apariencia y uniformidad de color.</p>', '<p><strong>CON LASER DE CO2 </strong></p>
+<p>En la zona a tratar se aplica luz láser, que se transforma en calor para mejorar la absorción de agua, el colágeno y el suelo pélvico, sin dañar los tejidos circundantes. Es un procedimiento muy efectivo, seguro y cómodo, sin riesgos, ni complicaciones, que está enfocado en mejorar la calidad de vida en pacientes. </p>
+<p>El tratamiento con láser ayuda además a rediseñar y rejuvenecer el aspecto de los genitales externos, consiguiendo mayor uniformidad y simetría</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con pigmentación en zonas intima</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tomar antiinflamatorios ni relajantes musculares 1 semana antes de la sesión </li><li>no tener sangrado por menstruación </li></ul>
+<p><strong>DURACION: </strong>30 minutos</p>
+<p><strong>DOLOR: </strong>4/10 anestesia tópica</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Enfermedades en período activo (SIDA, tuberculosis, hepatitis).</li><li>Enfermedades de la sangre, trastornos hemorrágicos y diversas tendencias de sangrado (hemorragia cerebral, hemorragia estomacal, hemorragia uterina).</li><li>Enfermedad cardiaca grave (insuficiencia cardiaca, infarto de miocardio, enfermedad cardiaca congénita, periodo de recuperación de la miocarditis aguda, síndrome de WPW, fibrilación auricular, fibrilación ventricular).</li><li>Pacientes neurológicos con enfermedades mentales graves (histeria, esquizofrenia etc..).</li><li>Cirrosis avanzada, necrosis hepática, insuficiencia renal, insuficiencia pulmonar o bronquiectasia.</li><li>Debilidad física extrema.</li><li>Periodo menstrual, si el sangrado es muy abundante.</li><li>Pacientes con hipotensión, hipertensión, hipoglucemia, anemia o enfermedad de trombocitopenia.</li><li>Trastornos sensoriales de la piel.</li><li>Alergias graves.</li><li>Procesos infecciosos.</li><li>Embarazo y lactancia.</li><li>Cáncer.</li><li>Alteraciones de la coagulación.</li><li>Epilepsia</li><li>Cuadro febril.</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No tomar antiinflamatorios ni relajantes musculares 1 semana después de la sesión </li><li>Se recomienda guardar como mínimo de 7 a 10 días de reposo antes de volver a mantener relaciones sexuales. Este aspecto dependerá del estado de recuperación de cada paciente y de las recomendaciones médicas dadas por el especialista.</li><li>No tocar ni rozar las zonas tratadas durante el proceso de curación.</li><li>Evitar el contacto con el agua durante las primeras 24 horas. Pasadas estas 24 horas, la paciente se puede duchar el cuerpo y el pelo, y lavar la zona pero debe evitar el agua caliente y debe secarse a toque no brucamente </li><li>No piscina, playa, spa, bañera, etc.</li><li>No ingerir comidas picantes o excitantes durante las dos semanas posteriores al tratamiento.</li><li>Hidratarse bien, comer alimentos saludables </li><li>evitar beber alcohol.</li><li>Evitar el calor excesivo en la zona durante el proceso de curación.</li><li>Evitar ejercicios fuertes durante una semana.</li><li>Evitar irritantes ambientales durante el proceso de curación, como por ejemplo polvo, suciedad, aerosoles o productos de limpieza.</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento </li><li>hinchazón </li><li>presencia de un color rosado en la zona que ha sido expuesta al laser</li><li>sensación de quemazón </li><li>pequeñas costras </li></ul>
+<p><strong>CON PEELING</strong></p>
+<p>El peeling químico es un tratamiento seguro que ayuda eliminando la primara capa de manera controlada disminuyendo las manchas o pigmentos en la piel. </p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con zona intima oscura o pigmentada</li><li>Pacientes con manchas en rodillas, codos, axilar o entrepierna</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No tener aplicado ningún tipo de crema en la zona a tratar el día de la sesión</li><li>Avisar de cualquier medicamento que este tomando para verificar su fotosensibilidad</li><li>No broncearse por lo menos 4 semanas antes del tratamiento </li></ul>
+<p><strong>DURACION: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Antecedentes de cáncer </li><li>hipersensibilidad</li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar y urticaria </li><li>Embarazo o lactancia</li><li>Tratamientos con isotetrinoina (hasta 6 meses después de la ultima toma) </li><li>Medicamento que generen fotosensibilidad </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de protector solar cada 2 horas salga o no de casa </li><li>No exponer la zona tratada al sol durante 10 días</li><li>No piscinas, turcos, sauna o jacuzzi </li><li>Suspender cremas por 5 días </li><li>No usar ningún tipo de cremas que no sean recomendadas por la doctora </li><li>En caso de descamación lavar y secar a toques no bruscamente</li><li>No rascarse la zona tratada </li><li>No rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones mientras esta esté irritada </li><li>No broncearse</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Piel tirante </li><li>Enrojecimiento </li><li>Picazón</li><li>Descamación </li><li>Irritación </li><li>Reacciones alérgicas</li></ul>', 1, 0, 1, 0, 1, 470, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Intimate Area Depigmentation', NULL, 'Intimate area depigmentation in aesthetic medicine is a non-invasive treatment that aims to lighten the skin tone in areas such as the vulva, groin, perianal area or pubis, improving its appearance and evenness…', '<p>Intimate area depigmentation in aesthetic medicine is a non-invasive treatment that aims to lighten the skin tone in areas such as the vulva, groin, perianal area or pubis, improving its appearance and color uniformity.</p>', '<p><strong>WITH CO2 LASER </strong></p>
+<p>Laser light is applied to the treatment area and converted into heat to improve water absorption, collagen and the pelvic floor, without damaging the surrounding tissue. It is a very effective, safe and comfortable procedure, without risks or complications, focused on improving patients'' quality of life. </p>
+<p>Laser treatment also helps reshape and rejuvenate the appearance of the external genitalia, achieving greater uniformity and symmetry</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with pigmentation in intimate areas</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not take anti-inflammatories or muscle relaxants for 1 week before the session </li><li>Do not be menstruating at the time of the session </li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>4/10 with topical anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Active diseases (AIDS, tuberculosis, hepatitis).</li><li>Blood diseases, bleeding disorders and various bleeding tendencies (cerebral hemorrhage, gastric bleeding, uterine bleeding).</li><li>Severe heart disease (heart failure, myocardial infarction, congenital heart disease, recovery period after acute myocarditis, WPW syndrome, atrial fibrillation, ventricular fibrillation).</li><li>Neurological patients with severe mental illness (hysteria, schizophrenia, etc.).</li><li>Advanced cirrhosis, liver necrosis, kidney failure, respiratory failure or bronchiectasis.</li><li>Extreme physical weakness.</li><li>Menstrual period, if bleeding is very heavy.</li><li>Patients with hypotension, hypertension, hypoglycemia, anemia or thrombocytopenia.</li><li>Skin sensory disorders.</li><li>Severe allergies.</li><li>Infections.</li><li>Pregnancy and breastfeeding.</li><li>Cancer.</li><li>Blood clotting disorders.</li><li>Epilepsy</li><li>Fever.</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not take anti-inflammatories or muscle relaxants for 1 week after the session </li><li>It is recommended to wait at least 7 to 10 days before resuming sexual intercourse. This will depend on each patient''s recovery and on the medical recommendations given by the specialist.</li><li>Do not touch or rub the treated areas during the healing process.</li><li>Avoid contact with water during the first 24 hours. After 24 hours, the patient may shower and wash her hair and clean the area, but should avoid hot water and pat the area dry gently rather than rubbing </li><li>No pools, beaches, spas, bathtubs, etc.</li><li>Do not eat spicy or stimulating foods for two weeks after the treatment.</li><li>Stay well hydrated and eat healthy foods </li><li>Avoid drinking alcohol.</li><li>Avoid excessive heat in the area during the healing process.</li><li>Avoid strenuous exercise for one week.</li><li>Avoid environmental irritants during the healing process, such as dust, dirt, aerosols or cleaning products.</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness </li><li>Swelling </li><li>A pinkish color in the area exposed to the laser</li><li>Burning sensation </li><li>Small scabs </li></ul>
+<p><strong>WITH CHEMICAL PEEL</strong></p>
+<p>A chemical peel is a safe treatment that removes the outermost layer of the skin in a controlled way, reducing spots or pigmentation on the skin. </p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with a dark or pigmented intimate area</li><li>Patients with dark spots on the knees, elbows, underarms or inner thighs</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not apply any type of cream to the treatment area on the day of the session</li><li>Let us know about any medication you are taking so we can check whether it causes photosensitivity</li><li>Do not tan for at least 4 weeks before the treatment </li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>History of cancer </li><li>Hypersensitivity</li><li>Patients with skin infections or skin conditions in the treatment area, and hives </li><li>Pregnancy or breastfeeding</li><li>Isotretinoin treatment (until 6 months after the last dose) </li><li>Medications that cause photosensitivity </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Apply sunscreen every 2 hours, whether or not you leave the house </li><li>Do not expose the treated area to the sun for 10 days</li><li>No pools, steam rooms, saunas or hot tubs </li><li>Stop using creams for 5 days </li><li>Do not use any creams that have not been recommended by the doctor </li><li>If peeling occurs, wash and pat dry gently without rubbing</li><li>Do not scratch the treated area </li><li>Do not shave or wax the area while it is irritated, to avoid pigmentation or scarring </li><li>Do not tan</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Tight skin </li><li>Redness </li><li>Itching</li><li>Peeling </li><li>Irritation </li><li>Allergic reactions</li></ul>', NULL, NULL),
+(48, 6, 'laser-lipolisis-rionegro', 'Láser Lipólisis y Endolifting', NULL, 'La lipolisis Láser, también conocida como lipólisis asistida por láser o lipo láser, es un procedimiento cosmético mínimamente invasivo diseñado para eliminar depósitos de grasa localizados y mejorar el contorno…', '2025/01/POSQUIRURGICOS-RIONEGRO-683x1024.jpg', '<p>La lipolisis Láser, también conocida como lipólisis asistida por láser o lipo láser, es un procedimiento cosmético mínimamente invasivo diseñado para eliminar depósitos de grasa localizados y mejorar el contorno corporal. Utiliza energía láser para derretir la grasa antes de su eliminación, reafirmando y tensando la piel.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Está indicado para pacientes con áreas con depósitos de grasa localizada y expectativas realistas.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Consulta médica </li></ul>
+<ul><li>No tomar medicamentos como antinflamatorios y anticogulantes</li></ul>
+<ul><li>Asistir con la zona limpia </li></ul>
+<ul><li>Evitar el consumo de sustancias nocivas y el alcohol </li></ul>
+<p><strong>DURACIÓN:</strong> 2 horas </p>
+<p><strong>DOLOR: </strong>5/10- Anestesia</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Problemas de coagulación de la sangre </li><li>Enfermedades crónicas graves</li><li>Infecciones activas</li><li>Embarazo y lactancia </li><li>Obesidad </li><li>Condiciones Psiquiátricas</li><li>Alergias los productos utilizados </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Uso de prendas de compresión</li><li>Reposo </li><li>Hidratación y cuidados de la piel </li><li>Control médico</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Edema</li><li>Enrojecimiento</li><li>Equimosis</li><li>Morados </li><li>Inflamación</li><li>Cambios en la sensibilidad</li></ul>', 1, 1, 1, 0, 1, 480, NULL, 'Explora los beneficios de la Láser Lipolisis en Rionegro y transforma tu cuerpo con esta técnica innovadora.', '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Laser Lipolysis and Endolifting', NULL, 'Laser lipolysis, also known as laser-assisted lipolysis or laser lipo, is a minimally invasive cosmetic procedure designed to remove localized fat deposits and improve body contour…', '<p>Laser lipolysis, also known as laser-assisted lipolysis or laser lipo, is a minimally invasive cosmetic procedure designed to remove localized fat deposits and improve body contour. It uses laser energy to melt fat before it is removed, firming and tightening the skin.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Indicated for patients with areas of localized fat deposits and realistic expectations.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Medical consultation </li></ul>
+<ul><li>Do not take medications such as anti-inflammatories and anticoagulants</li></ul>
+<ul><li>Arrive with the area clean </li></ul>
+<ul><li>Avoid harmful substances and alcohol </li></ul>
+<p><strong>DURATION:</strong> 2 hours </p>
+<p><strong>PAIN: </strong>5/10 - Anesthesia</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Blood clotting problems </li><li>Severe chronic diseases</li><li>Active infections</li><li>Pregnancy and breastfeeding </li><li>Obesity </li><li>Psychiatric conditions</li><li>Allergies to the products used </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Wear compression garments</li><li>Rest </li><li>Hydration and skin care </li><li>Medical follow-up</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Edema</li><li>Redness</li><li>Ecchymosis</li><li>Bruising </li><li>Swelling</li><li>Changes in sensation</li></ul>', NULL, 'Discover the benefits of Laser Lipolysis in Rionegro and transform your body with this innovative technique.'),
+(49, 6, 'laser-diodo-depilacion-alta-potencia', 'Láser Diodo: Depilación de Alta Potencia', NULL, 'Es un dispositivo de depilación láser de diodo diseñado para todas las clínicas que quiera ofrecer una solución eficaz, segura y rápida para el vello no deseado La alta potencia, la alta fluencia y el pulso…', '2025/01/LASER-DE-DIODO-DE-ALTA-POTENCIA-PARA-DEPILACION-RIONEGRO-1024x684.jpg', '<p>Es un dispositivo de depilación láser de diodo diseñado para todas las clínicas que quiera ofrecer una solución eficaz, segura y rápida para el vello no deseado</p>
+<p>La alta potencia, la alta fluencia y el pulso ultracorto (USP) permiten realizar tratamientos adecuados para cada paciente durante todo el año. Elysion has sido diseñado para funcionar en todos los fototipos de piel y de pelo con la misma eficacia desde la primera hasta la última sesión.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes que desean disminuir los vellos en cualquier zona </li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No exponer la zona a tratar como mínimo 8 días antes de la sesión </li><li>Acudir a la sesión con ropa cómoda, ancha y que no exponga la zona a tratar, ropa interior blanca.</li></ul>
+<ul><li>No acudir con accesorios metálicos </li></ul>
+<ul><li>Evitar el uso de autobronceador o activadores de melanina o decoloración del bello 15 días antes de la sesión.</li></ul>
+<ul><li>No omitir o alterar datos al exponer la historia clínica o antecedentes quirúrgicos, especialmente referidos a alergias o alguna enfermedad o riesgos personales.</li></ul>
+<ul><li>Informar todo tipo de medicamentos que allá consumido 15 días de la sesión y los que tome con frecuencia </li></ul>
+<ul><li>Informar cualquier tratamiento o principio activo al que se este sometiendo, en especial aquellos citados como reactivos de fotosensibilidad </li></ul>
+<ul><li>No realizar cualquier tipo de exfoliación o peeling una semana antes de recibir el tratamiento </li><li>El día de la sesión acudir con la piel limpia, sin usos de cremas ni desodorante </li><li>Realizar un rasurado el mismo día de la sesión, pero no en seco </li><li>No utilizar maquillaje el dia de la sesión </li><li>No utilizar agua a temperaturas superiores a 34° o 36° durante antes y despues de la sesión dependiendo del enrojecimiento de la zona </li><li>No realizar ejercicio físico 48 horas antes de la sesión </li><li>No bañarse en piscinas 48 horas antes de la sesión </li></ul>
+<p><strong>DURACION: </strong>20 minutos depende de la zona a tratar </p>
+<p><strong>DOLOR: </strong>3/10</p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Pacientes que esten en tratamientos con laser de co2 </li></ul>
+<ul><li>Pacientes en tratamientos de acne </li></ul>
+<ul><li>Pacientes en tratamientos con peeling </li></ul>
+<ul><li>Pacientes en tratamientos con dermoabrasión </li></ul>
+<ul><li>Pacientes con enfermedades hormonales </li></ul>
+<ul><li>Pacientes con implantes metálicos en la zona a tratar </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona a tratada como mínimo 8 días después de la sesión </li><li>Evitar completamente la exposición de las zonas tratadas al sol o a las radiaciones uva, durante un periodo de 4 semana (cámara de bronceo) </li></ul>
+<ul><li>Informar todo tipo de medicamentos que consuma en el tiempo del tratamiento con el equipo</li><li>No realizar cualquier tipo de exfoliación o peeling una semana despues de recibir el tratamiento </li><li>No hacer uso de técnicas de arranque durante el tiempo de tratamiento, como cera, electrolisis, pinzas, etc</li></ul>
+<ul><li>No rasurar entre sesiones durante el tiempo del tratamiento, espeto el dia de la sesión </li><li>No utilizar agua a temperaturas superiores a 34° o 36° durante antes y despues de la sesión dependiendo del enrojecimiento de la zona </li><li>No realizar ejercicio físico 48 horas después de la sesión </li><li>No bañarse en piscinas 48 horas despues de la sesión</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento de la zona tratada </li></ul>
+<ul><li>Leve brote </li></ul>
+<ul><li>Hipopigmentación e hiperpigmentación</li></ul>', 1, 0, 1, 1, 1, 490, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Diode Laser: High-Power Hair Removal', NULL, 'A diode laser hair removal device designed for clinics that want to offer an effective, safe and fast solution for unwanted hair. Its high power, high fluence and ultra-short pulse…', '<p>This is a diode laser hair removal device designed for clinics that want to offer an effective, safe and fast solution for unwanted hair</p>
+<p>Its high power, high fluence and ultra-short pulse (USP) make it possible to deliver treatments suited to each patient all year round. Elysion has been designed to work on all skin and hair phototypes with the same efficacy from the first session to the last.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to reduce hair in any area </li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not expose the treatment area to the sun for at least 8 days before the session </li><li>Come to the session in comfortable, loose clothing that does not expose the treatment area, and wear white underwear.</li></ul>
+<ul><li>Do not wear metal accessories </li></ul>
+<ul><li>Avoid self-tanners, melanin activators or hair bleaching for 15 days before the session.</li></ul>
+<ul><li>Do not omit or alter any information when providing your medical or surgical history, especially regarding allergies, illnesses or personal risks.</li></ul>
+<ul><li>Report all medications you have taken in the 15 days before the session and any you take regularly </li></ul>
+<ul><li>Report any treatment or active ingredient you are using, especially those listed as photosensitizing </li></ul>
+<ul><li>Do not have any type of exfoliation or peel during the week before the treatment </li><li>On the day of the session, arrive with clean skin, without creams or deodorant </li><li>Shave on the day of the session, but do not dry-shave </li><li>Do not wear makeup on the day of the session </li><li>Do not use water warmer than 34–36 °C before and after the session, depending on the redness of the area </li><li>Do not exercise for 48 hours before the session </li><li>Do not swim in pools for 48 hours before the session </li></ul>
+<p><strong>DURATION: </strong>20 minutes, depending on the treatment area </p>
+<p><strong>PAIN: </strong>3/10</p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Patients undergoing CO2 laser treatments </li></ul>
+<ul><li>Patients undergoing acne treatments </li></ul>
+<ul><li>Patients undergoing peel treatments </li></ul>
+<ul><li>Patients undergoing dermabrasion treatments </li></ul>
+<ul><li>Patients with hormonal disorders </li></ul>
+<ul><li>Patients with metal implants in the treatment area </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for at least 8 days after the session </li><li>Completely avoid exposing the treated areas to the sun or to UVA radiation (tanning beds) for 4 weeks </li></ul>
+<ul><li>Report any medications you take during the course of treatment</li><li>Do not have any type of exfoliation or peel during the week after the treatment </li><li>Do not use hair-pulling methods such as waxing, electrolysis or tweezing during the course of treatment</li></ul>
+<ul><li>Do not shave between sessions during the course of treatment, except on the day of the session </li><li>Do not use water warmer than 34–36 °C before and after the session, depending on the redness of the area </li><li>Do not exercise for 48 hours after the session </li><li>Do not swim in pools for 48 hours after the session</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness of the treated area </li></ul>
+<ul><li>Mild breakout </li></ul>
+<ul><li>Hypopigmentation and hyperpigmentation</li></ul>', NULL, NULL),
+(50, 6, 'tratamientos-con-laser-co2', 'Tratamientos con Láser CO2', NULL, 'El láser Co2 es un tipo de láser utilizado en tratamientos en estética que emite una longitud de onda especifica de luz. Nos permite realizar una variedad de tratamientos incluidos rejuvenecimiento facial, reducción…', '2025/01/TRATAMIENTOS-CON-LASER-DE-CO2-RIONEGRO-1024x683.jpg', '<p>El láser Co2 es un tipo de láser utilizado en tratamientos en estética que emite una longitud de onda especifica de luz. Nos permite realizar una variedad de tratamientos incluidos rejuvenecimiento facial, reducción de cicatrices y mejorar la textura de la piel.</p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>pacientes con arrugas</li><li>líneas finas</li><li>cicatrices </li><li>hiperpigmentación</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No utilizar productos irritantes</li><li>Evitar el consumo de medicamentos antiinflamatorios </li><li>No aplicar productos despigmentantes </li></ul>
+<p><strong>DURACIÓN: </strong>30 minutos </p>
+<p><strong>DOLOR: </strong>5/10- Anestesia </p>
+<p><strong>CONTRAINDICACIONES</strong></p>
+<ul><li>Enfermedades de la piel activas</li><li>Embarazo o lactancia </li><li>trastornos de coagulación </li><li>Piel muy oscura</li><li>Alergia al acero quirúrgico </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponerse al sol directo </li></ul>
+<ul><li>No fuentes de calor </li></ul>
+<ul><li>Aplicar el cicatrizante recomendado</li></ul>
+<ul><li>No frotar la zona </li></ul>
+<ul><li>No realizar ejercicio las primeras72 horas </li></ul>
+<ul><li>Seguir recomendaciones medicas</li></ul>
+<ul><li>Mantener la piel limpia <strong></p>
+<p></strong></li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación</li><li>Enrojecimiento </li><li>Ardor</li><li>Descamación</li></ul>
+<p><strong>LÁSER ERBIUM</strong><strong></p>
+<p></strong></p>
+<p>Este láser vaporiza las capas superficiales de la piel, estimulando la producción de colágeno y promoviendo una piel más joven y suave.</p>
+<p><strong>INDICACIONES:</strong></p>
+<ul><li>pacientes que desean rejuvenecer la piel</li></ul>
+<ul><li>tratar cicatrices</li></ul>
+<ul><li>eliminar pigmentaciones solares y retiro de lesiones benignas.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>No utilizar productos irritantes</li><li>Evitar el consumo de medicamentos antiinflamatorios </li><li>No aplicar productos despigmentantes </li></ul>
+<p><strong>DURACIÓN: </strong>20 minutos</p>
+<p><strong>DOLOR:</strong>3-10- Anestesia </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li><ul><li>Enfermedades cutáneas activas</li><li>Tendencia a cicatrizar queloide </li><li>Trastornos de coagulación</li><li>Embarazo y lactancia </li><li>Piel muy oscura</li></ul>
+<ul><li>Historial de reacción adversa al láser </li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantener la piel limpia e hidratada </li><li>Evitar la exposición al sol </li><li>No frotar la zona </li><li>Aplicar cicatrizante</li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Inflamación </li><li>Enrojecimiento </li><li>Costras</li><li>Descamación </li><li>Sequedad </li><li>Sensibilidad</li><li>Dolor </li><li>Hiperpigmentación o hipopigmentación </li><li>Cambios en la textura de la piel</li></ul>', 1, 0, 1, 0, 1, 500, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'CO2 Laser Treatments', NULL, 'The CO2 laser is a type of laser used in aesthetic treatments that emits a specific wavelength of light. It allows us to perform a variety of treatments, including facial rejuvenation, scar reduction…', '<p>The CO2 laser is a type of laser used in aesthetic treatments that emits a specific wavelength of light. It allows us to perform a variety of treatments, including facial rejuvenation, scar reduction and skin texture improvement.</p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with wrinkles</li><li>Fine lines</li><li>Scars </li><li>Hyperpigmentation</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not use irritating products</li><li>Avoid anti-inflammatory medications </li><li>Do not apply depigmenting products </li></ul>
+<p><strong>DURATION: </strong>30 minutes </p>
+<p><strong>PAIN: </strong>5/10 - Anesthesia </p>
+<p><strong>CONTRAINDICATIONS</strong></p>
+<ul><li>Active skin diseases</li><li>Pregnancy or breastfeeding </li><li>Clotting disorders </li><li>Very dark skin</li><li>Allergy to surgical steel </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Avoid direct sun exposure </li></ul>
+<ul><li>Avoid heat sources </li></ul>
+<ul><li>Apply the recommended healing ointment</li></ul>
+<ul><li>Do not rub the area </li></ul>
+<ul><li>Do not exercise for the first 72 hours </li></ul>
+<ul><li>Follow medical recommendations</li></ul>
+<ul><li>Keep the skin clean <strong></p>
+<p></strong></li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling</li><li>Redness </li><li>Burning</li><li>Peeling</li></ul>
+<p><strong>ERBIUM LASER</strong><strong></p>
+<p></strong></p>
+<p>This laser vaporizes the superficial layers of the skin, stimulating collagen production and promoting younger-looking, smoother skin.</p>
+<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients who want to rejuvenate their skin</li></ul>
+<ul><li>Scar treatment</li></ul>
+<ul><li>Removal of sun-induced pigmentation and benign lesions.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Do not use irritating products</li><li>Avoid anti-inflammatory medications </li><li>Do not apply depigmenting products </li></ul>
+<p><strong>DURATION: </strong>20 minutes</p>
+<p><strong>PAIN:</strong> 3/10 - Anesthesia </p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li><ul><li>Active skin conditions</li><li>Tendency to form keloid scars </li><li>Clotting disorders</li><li>Pregnancy and breastfeeding </li><li>Very dark skin</li></ul>
+<ul><li>History of adverse reaction to laser </li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Keep the skin clean and hydrated </li><li>Avoid sun exposure </li><li>Do not rub the area </li><li>Apply healing ointment</li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Swelling </li><li>Redness </li><li>Scabs</li><li>Peeling </li><li>Dryness </li><li>Sensitivity</li><li>Pain </li><li>Hyperpigmentation or hypopigmentation </li><li>Changes in skin texture</li></ul>', NULL, NULL),
+(51, 6, 'armonizacion-facial-2', 'Láser ND YAG Q-Switched', 'Láser ND YAG', 'Se trata de un láser de neodimio con una longitud de onda de 1.064 nm y que impacta selectivamente en los vasos sanguíneos profundos de la dermis, calentándola para que estimule la formación de colágeno nuevo. La…', '2025/01/TRATAMIENTOS-CON-LASER-ND-YAG-Q-SWITCHED-RIONEGRO-683x1024.jpg', '<p>Se trata de un láser de neodimio con una longitud de onda de 1.064 nm y que impacta selectivamente en los vasos sanguíneos profundos de la dermis, calentándola para que estimule la formación de colágeno nuevo. La característica esencial de este dispositivo es que la duración del pulso de láser es de 0.3 ms (más corto que la mayoría de láseres vasculares de neodimio), por lo que es extraordinariamente seguro y cómodo de utilizar para el paciente. </p>', '<p><strong>INDICACIONES:</strong></p>
+<ul><li>Pacientes con lesiones vascular</li><li>Eliminación de lesiones pigmentarias</li><li>Rejuvenecimiento cutáneo</li><li>Eliminación de tatuajes.</li></ul>
+<p><strong>CUIDADOS PREVIOS:</strong></p>
+<ul><li>Evitar maquillaje y productos irritantes </li><li>Afeitar la zona a tratar</li><li>No tener heridas abiertas </p>
+<p></li></ul>
+<p><strong>DURACIÓN: </strong>30 minutos</p>
+<p><strong>DOLOR: </strong>5/10 – Anestesia </p>
+<p><strong>CONTRAINDICACIONES:</strong></p>
+<ul><li>Embarazo y lactancia </li><li>Infecciones activas </li><li>Enfermedades de la piel</li><li>Queloides</li><li>Enfermedades autoinmunes </li><li>Implantes metálicos</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>Mantener la piel limpia e hidratada </li><li>Evitar exposición al sol</li><li>No rascar ni frotar </li><li>Aplicar cicatrizante </li><li>No uso de piscinas, turcos, saunas o jacuzzi </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Enrojecimiento</li><li>Inflamación</li><li>Dolor </li><li>Cambios en la pigmentación </li><li>Formación de costras y o ampollas </li><li>Equimosis</li></ul>
+<p><strong>LÁSER Q- SWITCHED</strong><br><strong><br></strong>Es un tipo de láser que emite pulsos de luz de alta energía en muy cortos períodos de tiempo. Esta técnica permite que el láser tenga suficiente energía para romper partículas pequeñas como pigmentos en la piel.</p>
+<p><strong>INDICACIONES</strong></p>
+<ul><li>eliminación de tatuajes</li><li>tratamiento de lesiones pigmentadas </li><li>rejuvenecimiento Cutáneo</li><li>tratamiento de cicatrices de acné </li><li>remoción de lesiones vasculares</li></ul>
+<p><strong>CONTRAINDICACIONES: </strong></p>
+<ul><li>Pacientes con marcapasos</li><li>Pacientes con infecciones cutáneas o enfermedades de la piel en el área a tratar.</li><li>Embarazo o lactancia </li><li>Piel bronceada</li></ul>
+<p><strong>CUIDADOS POSTERIORES:</strong></p>
+<ul><li>No exponer la zona tratada al sol durante 10 dias </li><li>No piscinas, turcos, sauna o jacuzzi </li><li>Aplicar cicatrizante en la zona trata </li><li>No retirar la costra bruscamente dejar que caiga sola</li><li>Aplicar protector solar </li><li>No rascarse la zona tratada </li><li>No rasurar la zona di depilarse con será para evitar pigmentaciones o cicatrizaciones </li><li>No uso de maquillaje por 10 dias </li></ul>
+<p><strong>EFECTOS SECUNDARIOS:</strong></p>
+<ul><li>Leve eritema (rojez)</li><li>Leve edema (Inflamación)</li><li>Ardor o picor en la zona </li><li>Aparición de costras </li><li>Hiperpigmentación por mal cuidado posteríos</li></ul>', 0, 0, 1, 0, 1, 510, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'ND YAG Q-Switched Laser', 'ND YAG Laser', 'This is a neodymium laser with a wavelength of 1,064 nm that selectively targets the deep blood vessels of the dermis, heating it to stimulate new collagen formation. The…', '<p>This is a neodymium laser with a wavelength of 1,064 nm that selectively targets the deep blood vessels of the dermis, heating it to stimulate new collagen formation. The key feature of this device is its 0.3 ms laser pulse duration (shorter than most neodymium vascular lasers), which makes it exceptionally safe and comfortable for the patient. </p>', '<p><strong>INDICATIONS:</strong></p>
+<ul><li>Patients with vascular lesions</li><li>Removal of pigmented lesions</li><li>Skin rejuvenation</li><li>Tattoo removal.</li></ul>
+<p><strong>BEFORE YOUR TREATMENT:</strong></p>
+<ul><li>Avoid makeup and irritating products </li><li>Shave the treatment area</li><li>Do not have any open wounds </p>
+<p></li></ul>
+<p><strong>DURATION: </strong>30 minutes</p>
+<p><strong>PAIN: </strong>5/10 – Anesthesia </p>
+<p><strong>CONTRAINDICATIONS:</strong></p>
+<ul><li>Pregnancy and breastfeeding </li><li>Active infections </li><li>Skin diseases</li><li>Keloids</li><li>Autoimmune diseases </li><li>Metal implants</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Keep the skin clean and hydrated </li><li>Avoid sun exposure</li><li>Do not scratch or rub </li><li>Apply healing ointment </li><li>No pools, steam rooms, saunas or hot tubs </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Redness</li><li>Swelling</li><li>Pain </li><li>Pigmentation changes </li><li>Scabs and/or blisters </li><li>Bruising</li></ul>
+<p><strong>Q-SWITCHED LASER</strong><br><strong><br></strong>This is a type of laser that emits high-energy pulses of light in very short periods of time. This technique gives the laser enough energy to break up small particles such as pigments in the skin.</p>
+<p><strong>INDICATIONS</strong></p>
+<ul><li>Tattoo removal</li><li>Treatment of pigmented lesions </li><li>Skin rejuvenation</li><li>Acne scar treatment </li><li>Removal of vascular lesions</li></ul>
+<p><strong>CONTRAINDICATIONS: </strong></p>
+<ul><li>Patients with pacemakers</li><li>Patients with skin infections or skin conditions in the treatment area.</li><li>Pregnancy or breastfeeding </li><li>Tanned skin</li></ul>
+<p><strong>AFTERCARE:</strong></p>
+<ul><li>Do not expose the treated area to the sun for 10 days </li><li>No pools, steam rooms, saunas or hot tubs </li><li>Apply healing ointment to the treated area </li><li>Do not pick off the scab; let it fall off on its own</li><li>Apply sunscreen </li><li>Do not scratch the treated area </li><li>Do not shave or wax the area, to avoid pigmentation or scarring </li><li>Do not wear makeup for 10 days </li></ul>
+<p><strong>SIDE EFFECTS:</strong></p>
+<ul><li>Mild erythema (redness)</li><li>Mild edema (swelling)</li><li>Burning or itching in the area </li><li>Scabbing </li><li>Hyperpigmentation due to improper aftercare</li></ul>', NULL, NULL),
+(52, 6, 'luz-pulsada-intensa-ipl', 'Tratamientos con Luz Pulsada Intensa (IPL)', NULL, 'Escríbenos por WhatsApp y te contamos todo sobre este tratamiento.', '2025/01/TRATAMIENTOS-CON-LUZ-PULSADA-INTENSA-IPL-RIONEGRO-683x1024.jpg', NULL, NULL, 1, 1, 0, 0, 1, 520, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Intense Pulsed Light (IPL) Treatments', NULL, 'Message us on WhatsApp and we''ll tell you all about this treatment.', NULL, NULL, NULL, NULL),
+(53, 6, 'retiro-de-tatuajes', 'Retiro de Tatuajes', NULL, 'Escríbenos por WhatsApp y te contamos todo sobre este tratamiento.', '2025/10/RETIRO-DE-TATUAJES-1-1024x683.jpg', NULL, NULL, 1, 1, 0, 0, 1, 530, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Tattoo Removal', NULL, 'Message us on WhatsApp and we''ll tell you all about this treatment.', NULL, NULL, NULL, NULL),
+(54, 7, 'sueroterapia', 'Sueroterapia', NULL, 'Escríbenos por WhatsApp y te contamos todo sobre este tratamiento.', '2025/10/SUERO-TERAPIA--1024x683.jpg', NULL, NULL, 1, 1, 0, 0, 1, 540, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'IV Therapy', NULL, 'Message us on WhatsApp and we''ll tell you all about this treatment.', NULL, NULL, NULL, NULL),
+(55, 7, 'tratamiento-metabolico', 'Tratamiento Metabólico', NULL, 'Escríbenos por WhatsApp y te contamos todo sobre este tratamiento.', '2025/10/TRATAMIENTOS-METABOLICOS-RIONEGRO-683x1024.jpg', NULL, NULL, 1, 1, 0, 0, 1, 550, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Metabolic Treatment', NULL, 'Message us on WhatsApp and we''ll tell you all about this treatment.', NULL, NULL, NULL, NULL),
+(56, 7, 'terapia-neural', 'Terapia Neural', NULL, 'Escríbenos por WhatsApp y te contamos todo sobre este tratamiento.', NULL, NULL, NULL, 1, 1, 0, 0, 1, 560, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Neural Therapy', NULL, 'Message us on WhatsApp and we''ll tell you all about this treatment.', NULL, NULL, NULL, NULL);
+
+INSERT INTO pages (slug, title, content_html, meta_description, is_active, updated_at, title_en, content_html_en, meta_description_en) VALUES
+('politica-de-privacidad', 'Política de tratamiento de datos personales', '<p><em>Texto de referencia. Revísalo con tu asesor legal antes de publicarlo.</em></p>
+<h3>1. Responsable del tratamiento</h3>
+<p>Dra. Natalia Elejalde – Medicina Estética Rionegro, con domicilio en Calle 42 #56-39, CC Savanna Plaza, oficina 801, Rionegro (Antioquia), correo dranataliaelejalde@outlook.com y teléfono 314 696 2940.</p>
+<h3>2. Marco legal</h3>
+<p>Esta política se rige por la Ley 1581 de 2012, el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015) y demás normas colombianas sobre protección de datos personales.</p>
+<h3>3. Datos que recolectamos</h3>
+<ul><li>Datos de identificación y contacto: nombre, documento, celular, correo y dirección.</li><li>Datos de compra: productos adquiridos, valores, método de pago y estado del pedido. No almacenamos datos de tarjetas: los pagos en línea se procesan directamente en la pasarela de pagos.</li><li>Mensajes enviados a través de los formularios del sitio.</li></ul>
+<p>Los datos de salud que se obtengan durante la consulta médica se tratan como datos sensibles y se gestionan conforme a la normatividad de historia clínica; no se recolectan a través de este sitio web.</p>
+<h3>4. Finalidades</h3>
+<ul><li>Responder consultas y agendar citas.</li><li>Procesar, enviar y facturar los pedidos de la tienda en línea.</li><li>Enviar información sobre el estado de los pedidos y de los servicios contratados.</li><li>Enviar información comercial, promociones y novedades, únicamente si el titular lo autoriza.</li><li>Cumplir obligaciones legales, contables y tributarias.</li></ul>
+<h3>5. Derechos del titular</h3>
+<p>Como titular puedes conocer, actualizar, rectificar y suprimir tus datos, solicitar prueba de la autorización otorgada, ser informado sobre el uso de tus datos, revocar la autorización y presentar quejas ante la Superintendencia de Industria y Comercio.</p>
+<h3>6. Cómo ejercer tus derechos</h3>
+<p>Escríbenos a dranataliaelejalde@outlook.com indicando tu nombre, documento y la solicitud. Atenderemos consultas en un máximo de 10 días hábiles y reclamos en un máximo de 15 días hábiles, conforme a la ley.</p>
+<h3>7. Seguridad</h3>
+<p>Aplicamos medidas técnicas y administrativas razonables para proteger tu información contra acceso no autorizado, pérdida o alteración.</p>
+<h3>8. Vigencia</h3>
+<p>Esta política rige a partir de su publicación y los datos se conservarán durante el tiempo necesario para cumplir las finalidades descritas y las obligaciones legales.</p>', 'Política de tratamiento de datos personales de Medicina Estética Rionegro – Dra. Natalia Elejalde.', 1, '2026-10-11 09:00:00', 'Personal Data Protection Policy', '<p><em>Reference text. Please have it reviewed by your legal advisor before publishing.</em></p>
+<h3>1. Data controller</h3>
+<p>Dr. Natalia Elejalde – Aesthetic Medicine Rionegro, located at Calle 42 #56-39, Savanna Plaza Mall, office 801, Rionegro (Antioquia, Colombia), email dranataliaelejalde@outlook.com, phone +57 314 696 2940.</p>
+<h3>2. Legal framework</h3>
+<p>This policy is governed by Colombian Law 1581 of 2012, Decree 1377 of 2013 (compiled in Decree 1074 of 2015) and other Colombian regulations on personal data protection.</p>
+<h3>3. Data we collect</h3>
+<ul><li>Identification and contact data: name, ID number, mobile phone, email and address.</li><li>Purchase data: products purchased, amounts, payment method and order status. We do not store card details: online payments are processed directly by the payment gateway.</li><li>Messages sent through the website forms.</li></ul>
+<p>Health data obtained during medical consultations is treated as sensitive data and managed in accordance with medical records regulations; it is not collected through this website.</p>
+<h3>4. Purposes</h3>
+<ul><li>Answering inquiries and scheduling appointments.</li><li>Processing, shipping and invoicing online shop orders.</li><li>Sending information about the status of orders and purchased services.</li><li>Sending marketing information, promotions and news, only if the data subject authorizes it.</li><li>Complying with legal, accounting and tax obligations.</li></ul>
+<h3>5. Your rights</h3>
+<p>As the data subject you may access, update, correct and delete your data, request proof of the authorization granted, be informed about how your data is used, revoke your authorization and file complaints with the Superintendence of Industry and Commerce (SIC).</p>
+<h3>6. How to exercise your rights</h3>
+<p>Write to dranataliaelejalde@outlook.com stating your name, ID number and request. Inquiries will be answered within 10 business days and claims within 15 business days, as required by law.</p>
+<h3>7. Security</h3>
+<p>We apply reasonable technical and administrative measures to protect your information against unauthorized access, loss or alteration.</p>
+<h3>8. Validity</h3>
+<p>This policy is effective from its publication, and data will be kept for as long as necessary to fulfill the purposes described and our legal obligations.</p>', 'Personal data protection policy of Aesthetic Medicine Rionegro – Dr. Natalia Elejalde.'),
+('terminos-y-condiciones', 'Términos y condiciones de compra', '<p><em>Texto de referencia. Revísalo con tu asesor legal antes de publicarlo.</em></p>
+<h3>1. Generalidades</h3>
+<p>Estos términos regulan las compras realizadas en la tienda en línea de Medicina Estética Rionegro – Dra. Natalia Elejalde. Al realizar un pedido aceptas estas condiciones y nuestra Política de tratamiento de datos.</p>
+<h3>2. Precios y pagos</h3>
+<p>Los precios se expresan en pesos colombianos (COP) e incluyen los impuestos aplicables. Los pagos en línea se procesan a través de la pasarela Wompi (Bancolombia); también puedes pagar por transferencia bancaria u otros medios habilitados al finalizar la compra. Un pedido se considera confirmado cuando el pago es aprobado.</p>
+<h3>3. Paquetes de tratamientos</h3>
+<ul><li>Todo paquete de tratamiento médico requiere una valoración médica previa que determinará si eres candidata(o) al procedimiento.</li><li>Si en la valoración se determina que el tratamiento no es adecuado para ti, podrás cambiarlo por otro tratamiento o solicitar la devolución del dinero.</li><li>Las sesiones deben agendarse previamente por WhatsApp o teléfono y tienen la vigencia indicada en la descripción del paquete.</li></ul>
+<h3>4. Envíos</h3>
+<p>Realizamos envíos a toda Colombia a través de empresas transportadoras. El tiempo estimado de entrega es de 2 a 6 días hábiles según el destino. También puedes recoger tu pedido sin costo en el consultorio (CC Savanna Plaza, oficina 801, Rionegro).</p>
+<h3>5. Derecho de retracto</h3>
+<p>De acuerdo con el artículo 47 de la Ley 1480 de 2011, en las compras a distancia tienes derecho a retractarte dentro de los cinco (5) días hábiles siguientes a la entrega del producto, siempre que este se devuelva sin uso, en su empaque original y en las mismas condiciones en que lo recibiste. Por razones de higiene y seguridad, no aplica a productos cosméticos abiertos o usados. En los servicios, el retracto aplica mientras no se haya iniciado su prestación.</p>
+<h3>6. Garantías y reversión del pago</h3>
+<p>Si recibes un producto defectuoso o diferente al solicitado, contáctanos dentro de los 5 días hábiles siguientes a la entrega para gestionar el cambio o la devolución. La reversión del pago se gestiona conforme al artículo 51 de la Ley 1480 de 2011.</p>
+<h3>7. Contacto</h3>
+<p>Para cualquier inquietud escríbenos a dranataliaelejalde@outlook.com o al WhatsApp 314 696 2940.</p>', 'Términos y condiciones de la tienda en línea de Medicina Estética Rionegro: pagos, envíos, retracto y garantías.', 1, '2026-10-11 09:00:00', 'Terms and Conditions of Sale', '<p><em>Reference text. Please have it reviewed by your legal advisor before publishing.</em></p>
+<h3>1. General</h3>
+<p>These terms govern purchases made in the online shop of Aesthetic Medicine Rionegro – Dr. Natalia Elejalde. By placing an order you accept these conditions and our Privacy Policy.</p>
+<h3>2. Prices and payments</h3>
+<p>Prices are shown in Colombian pesos (COP) and include applicable taxes. Online payments are processed through the Wompi payment gateway (Bancolombia); you can also pay by bank transfer or other methods enabled at checkout. An order is confirmed once the payment is approved.</p>
+<h3>3. Treatment packages</h3>
+<ul><li>Every medical treatment package requires a prior medical assessment to determine whether you are a suitable candidate for the procedure.</li><li>If the assessment determines that the treatment is not suitable for you, you may exchange it for another treatment or request a refund.</li><li>Sessions must be booked in advance via WhatsApp or phone and are valid for the period stated in the package description.</li></ul>
+<h3>4. Shipping</h3>
+<p>We ship anywhere in Colombia through courier companies. Estimated delivery time is 2 to 6 business days depending on the destination. You can also pick up your order free of charge at the clinic (Savanna Plaza Mall, office 801, Rionegro).</p>
+<h3>5. Right of withdrawal</h3>
+<p>In accordance with Article 47 of Colombian Law 1480 of 2011, for distance purchases you have the right to withdraw within five (5) business days after receiving the product, provided it is returned unused, in its original packaging and in the same condition in which you received it. For hygiene and safety reasons, this does not apply to opened or used cosmetic products. For services, withdrawal applies as long as the service has not started.</p>
+<h3>6. Warranties and payment reversal</h3>
+<p>If you receive a defective product or one different from what you ordered, contact us within 5 business days of delivery to arrange an exchange or return. Payment reversals are handled in accordance with Article 51 of Law 1480 of 2011.</p>
+<h3>7. Contact</h3>
+<p>For any questions write to dranataliaelejalde@outlook.com or WhatsApp +57 314 696 2940.</p>', 'Terms and conditions of the Aesthetic Medicine Rionegro online shop: payments, shipping, withdrawal and warranties.');
+
+INSERT INTO team_members (name, role, photo, bio, sort_order, is_active, role_en, bio_en) VALUES
+('Natalia Elejalde', 'Doctora', '2019/04/doctora-natalia-elejalde-1140x1166.jpg', 'Fundadora y directora médica.', 1, 1, 'Physician', 'Founder and medical director.'),
+('Carolina Arbeláez', 'Aux. de Enfermería', '2019/04/image-19-1-1140x1166.jpg', NULL, 2, 1, 'Nursing Assistant', NULL);
+
+INSERT INTO testimonials (name, role, content, photo, sort_order, is_active, role_en, content_en) VALUES
+('Mary G.', 'Paciente', 'Pensaba que iba a tener que soportar esta cicatriz toda mi vida, pero descubrí que siempre puedo tener una mejor versión de mi piel y mi cuerpo en las manos adecuadas.', '2019/04/image-27-220x220.jpg', 1, 1, 'Patient', 'I thought I would have to live with this scar for the rest of my life, but I discovered that I can always have a better version of my skin and my body in the right hands.');
+
+INSERT INTO product_categories (id, name, slug, description, image, sort_order, is_active, name_en, description_en) VALUES
+(1, 'Paquetes de tratamientos', 'paquetes', 'Compra tus sesiones en línea y recibe 10% de descuento en tu primera compra. Incluye valoración médica.', '2025/01/TRATAMIENTOS-ANTIEDAD-RIONEGRO-683x1024.jpg', 1, 1, 'Treatment packages', 'Buy your sessions online and get 10% off your first purchase. A medical assessment is included.'),
+(2, 'Cuidado facial', 'cuidado-facial', 'Dermocosméticos recomendados por la Dra. Natalia Elejalde para el cuidado diario de tu piel.', NULL, 2, 1, 'Facial care', 'Dermocosmetics recommended by Dr. Natalia Elejalde for your daily skin care routine.'),
+(3, 'Cuidado corporal', 'cuidado-corporal', 'Productos para complementar tus tratamientos corporales en casa.', NULL, 3, 1, 'Body care', 'Products to complement your body treatments at home.'),
+(4, 'Cuidado capilar', 'cuidado-capilar', 'Fortalece tu cabello y previene la caída con productos especializados.', NULL, 4, 1, 'Hair care', 'Strengthen your hair and prevent hair loss with specialized products.');
+
+INSERT INTO products (id, category_id, treatment_id, product_type, name, slug, sku, brand, short_description, description_html, price, compare_price, manage_stock, stock, image, is_featured, is_active, sort_order, seo_title, meta_description, created_at, updated_at, name_en, short_description_en, description_html_en, seo_title_en, meta_description_en) VALUES
+(1, 1, 24, 'servicio', 'Paquete Clean Skin Pro · 3 sesiones', 'paquete-clean-skin-pro-3-sesiones', 'DEMO-PKG-001', NULL, 'Limpieza facial profunda con alta tecnología. Tres sesiones para una piel limpia, uniforme y luminosa.', '<p>Protocolo de limpieza facial profunda con tecnología de última generación que remueve impurezas, controla la grasa y mejora la textura de la piel.</p><p><strong>Incluye valoración médica.</strong> Antes de iniciar, la Dra. Natalia Elejalde evaluará tu caso para confirmar que el tratamiento es adecuado para ti. Agenda tus sesiones por WhatsApp después de la compra.</p>', 420000, 480000, 0, 0, '2025/10/CLEAR-SKIN-PRO-683x1024.jpg', 1, 1, 1, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Clean Skin Pro Package · 3 sessions', 'Deep facial cleansing with advanced technology. Three sessions for clean, even and radiant skin.', '<p>A deep facial cleansing protocol using state-of-the-art technology that removes impurities, controls oiliness and improves skin texture.</p><p><strong>Includes a medical assessment.</strong> Before starting, Dr. Natalia Elejalde will evaluate your case to confirm the treatment is right for you. Book your sessions on WhatsApp after your purchase.</p>', NULL, NULL),
+(2, 1, 29, 'servicio', 'Paquete Skin Luminous · 3 sesiones', 'paquete-skin-luminous-3-sesiones', 'DEMO-PKG-002', NULL, 'Protocolo de luminosidad e hidratación profunda para una piel radiante.', '<p>Tratamiento diseñado para devolverle a tu piel su brillo natural, hidratación y uniformidad.</p><p><strong>Incluye valoración médica.</strong> Antes de iniciar, la Dra. Natalia Elejalde evaluará tu caso para confirmar que el tratamiento es adecuado para ti. Agenda tus sesiones por WhatsApp después de la compra.</p>', 540000, 600000, 0, 0, '2025/01/SKIN-LUMIONOUS-RIONEGRO-683x1024.jpg', 1, 1, 2, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Skin Luminous Package · 3 sessions', 'A radiance and deep-hydration protocol for glowing skin.', '<p>A treatment designed to restore your skin’s natural glow, hydration and evenness.</p><p><strong>Includes a medical assessment.</strong> Before starting, Dr. Natalia Elejalde will evaluate your case to confirm the treatment is right for you. Book your sessions on WhatsApp after your purchase.</p>', NULL, NULL),
+(3, 1, 49, 'servicio', 'Paquete Depilación Láser Axilas · 6 sesiones', 'paquete-depilacion-laser-axilas-6-sesiones', 'DEMO-PKG-003', NULL, 'Depilación con láser diodo de alta potencia: resultados duraderos y sesiones rápidas.', '<p>Seis sesiones de depilación con láser diodo de alta potencia en axilas. Tecnología con certificación europea y FDA.</p><p><strong>Incluye valoración médica.</strong> Antes de iniciar, la Dra. Natalia Elejalde evaluará tu caso para confirmar que el tratamiento es adecuado para ti. Agenda tus sesiones por WhatsApp después de la compra.</p>', 390000, NULL, 0, 0, '2025/01/LASER-DE-DIODO-DE-ALTA-POTENCIA-PARA-DEPILACION-RIONEGRO-1024x684.jpg', 1, 1, 3, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Underarm Laser Hair Removal Package · 6 sessions', 'High-power diode laser hair removal: long-lasting results and quick sessions.', '<p>Six sessions of high-power diode laser hair removal for the underarms. Technology certified in Europe and by the FDA.</p><p><strong>Includes a medical assessment.</strong> Before starting, Dr. Natalia Elejalde will evaluate your case to confirm the treatment is right for you. Book your sessions on WhatsApp after your purchase.</p>', NULL, NULL),
+(4, 1, 35, 'servicio', 'Paquete Tratamiento Preventivo Capilar · 4 sesiones', 'paquete-tratamiento-preventivo-capilar-4-sesiones', 'DEMO-PKG-004', NULL, 'Fortalece la fibra capilar y previene la caída del cabello.', '<p>Protocolo de cuatro sesiones para fortalecer el cuero cabelludo, estimular el crecimiento y prevenir la caída.</p><p><strong>Incluye valoración médica.</strong> Antes de iniciar, la Dra. Natalia Elejalde evaluará tu caso para confirmar que el tratamiento es adecuado para ti. Agenda tus sesiones por WhatsApp después de la compra.</p>', 480000, NULL, 0, 0, '2025/01/TRATAMIENTOS-CAPILARES-RIONEGRO-1024x683.jpg', 0, 1, 4, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Preventive Hair Treatment Package · 4 sessions', 'Strengthens the hair fiber and prevents hair loss.', '<p>A four-session protocol to strengthen the scalp, stimulate growth and prevent hair loss.</p><p><strong>Includes a medical assessment.</strong> Before starting, Dr. Natalia Elejalde will evaluate your case to confirm the treatment is right for you. Book your sessions on WhatsApp after your purchase.</p>', NULL, NULL),
+(5, 2, 20, 'fisico', 'Sérum hidratante con ácido hialurónico 30 ml', 'serum-hidratante-con-acido-hialuronico-30-ml', 'DEMO-FAC-001', NULL, 'Hidratación intensa para todo tipo de piel. Uso diario, mañana y noche.', '<p>Sérum ligero de rápida absorción con ácido hialurónico de diferentes pesos moleculares. Aplica 3 a 4 gotas sobre la piel limpia antes de tu crema hidratante.</p>', 135000, NULL, 1, 12, NULL, 0, 1, 5, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Hyaluronic Acid Hydrating Serum 30 ml', 'Intense hydration for all skin types. For daily use, morning and night.', '<p>A lightweight, fast-absorbing serum with multi-weight hyaluronic acid. Apply 3 to 4 drops to clean skin before your moisturizer.</p>', NULL, NULL),
+(6, 2, 33, 'fisico', 'Protector solar facial FPS 50+ con color', 'protector-solar-facial-fps-50-con-color', 'DEMO-FAC-002', NULL, 'Protección de amplio espectro con acabado natural. Ideal para pieles con manchas.', '<p>Protector solar de uso diario con filtros UVA/UVB y color universal. Reaplica cada 3 horas.</p>', 98000, 110000, 1, 20, NULL, 1, 1, 6, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Tinted Facial Sunscreen SPF 50+', 'Broad-spectrum protection with a natural finish. Ideal for skin with dark spots.', '<p>Daily sunscreen with UVA/UVB filters and a universal tint. Reapply every 3 hours.</p>', NULL, NULL),
+(7, 3, 38, 'fisico', 'Crema reafirmante corporal 200 ml', 'crema-reafirmante-corporal-200-ml', 'DEMO-COR-001', NULL, 'Complemento ideal para tus tratamientos de flacidez y moldeamiento.', '<p>Crema de textura ligera que ayuda a mejorar la firmeza y elasticidad de la piel. Aplica con masajes ascendentes dos veces al día.</p>', 120000, NULL, 1, 8, NULL, 0, 1, 7, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Firming Body Cream 200 ml', 'The perfect complement to your skin-laxity and body-contouring treatments.', '<p>A lightweight cream that helps improve skin firmness and elasticity. Apply with upward massage twice a day.</p>', NULL, NULL),
+(8, 4, 36, 'fisico', 'Shampoo fortalecedor anticaída 250 ml', 'shampoo-fortalecedor-anticaida-250-ml', 'DEMO-CAP-001', NULL, 'Limpieza suave que fortalece el cabello desde la raíz.', '<p>Shampoo con activos que fortalecen la fibra capilar y ayudan a disminuir la caída. Complemento de los tratamientos capilares.</p>', 85000, NULL, 1, 15, NULL, 0, 1, 8, NULL, NULL, '2026-10-11 09:00:00', '2026-10-11 09:00:00', 'Anti-Hair-Loss Strengthening Shampoo 250 ml', 'Gentle cleansing that strengthens hair from the root.', '<p>A shampoo with active ingredients that strengthen the hair fiber and help reduce hair loss. A complement to our hair treatments.</p>', NULL, NULL);
+
+INSERT INTO coupons (code, description, discount_type, discount_value, min_subtotal, max_uses, used_count, first_order_only, starts_at, expires_at, is_active, created_at) VALUES
+('PRIMERAVEZ', 'Oferta de primera vez: 10% de descuento', 'percent', 10, 0, NULL, 0, 1, NULL, NULL, 1, '2026-10-11 09:00:00');

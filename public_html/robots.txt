@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /carrito/
+Disallow: /finalizar-compra/
+Disallow: /mi-cuenta/
+Disallow: /pedido/
+Disallow: /pago/
+Disallow: /buscar/
+
+Sitemap: https://medicinaesteticarionegro.com/sitemap.xml

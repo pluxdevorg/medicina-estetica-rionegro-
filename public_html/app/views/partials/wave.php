@@ -1,0 +1,1 @@
+<svg class="wave <?= e($class ?? '') ?>" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,42 C180,78 360,6 600,26 C840,46 1020,72 1200,44 C1320,26 1390,30 1440,36 L1440,70 L0,70 Z"/></svg>
