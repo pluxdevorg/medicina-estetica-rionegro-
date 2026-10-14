@@ -5,7 +5,7 @@
     <a href="<?= e(url('/servicios-para-ella-medicina-estetica-rionegro/')) ?>" aria-label="<?= e(__('Servicios para ella')) ?>"></a>
   </div>
   <div class="split-banner is-el" style="background-image:url('<?= e(media('2025/10/EL.png')) ?>')">
-    <div class="label"><?= __('Para<br>ÉL') ?><small><?= e(__('Ver servicios →')) ?></small></div>
+    <div class="label"><?= __('Para<br>Él') ?><small><?= e(__('Ver servicios →')) ?></small></div>
     <a href="<?= e(url('/servicios-para-el-medicina-estetica-rionegro/')) ?>" aria-label="<?= e(__('Servicios para él')) ?>"></a>
   </div>
 </section>

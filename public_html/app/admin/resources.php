@@ -155,6 +155,47 @@ return [
         ],
     ],
 
+    'blog' => [
+        'table' => 'blog_posts',
+        'title' => 'Blog',
+        'singular' => 'artículo',
+        'icon' => 'edit',
+        'group' => 'Sitio web',
+        'order' => 'published_at DESC, id DESC',
+        'search' => ['title', 'tag', 'slug'],
+        'timestamps' => true,
+        'view_url' => fn ($row) => '/blog/' . $row['slug'] . '/',
+        'filters' => [
+            'is_active' => ['label' => 'Estado', 'options' => ['1' => 'Publicados', '0' => 'Borradores']],
+        ],
+        'fields' => [
+            'title' => ['label' => 'Título', 'type' => 'text', 'required' => true, 'list' => true],
+            'slug' => ['label' => 'URL amigable', 'type' => 'slug', 'source' => 'title', 'help' => 'Se genera sola a partir del título. Cuidado: cambiarla después afecta el posicionamiento en Google.'],
+            'published_at' => ['label' => 'Fecha de publicación', 'type' => 'datetime', 'default' => date('Y-m-d H:i'), 'width' => 'half', 'list' => true, 'help' => 'Si pones una fecha futura, el artículo aparece solo desde ese día.'],
+            'tag' => ['label' => 'Etiqueta', 'type' => 'text', 'max' => 80, 'width' => 'half', 'help' => 'Opcional. Texto corto sobre la foto. Ej: Nueva tecnología'],
+            'image' => ['label' => 'Imagen principal', 'type' => 'image', 'list' => true],
+            'excerpt' => ['label' => 'Resumen', 'type' => 'textarea', 'help' => 'Dos o tres líneas. Se muestra en el listado del blog y en Google.'],
+            'content_html' => ['label' => 'Contenido del artículo', 'type' => 'html', 'help' => 'Usa "T1" para los títulos de cada sección.'],
+            'treatment_id' => ['label' => 'Tratamiento relacionado', 'type' => 'select', 'options' => $treatmentsList, 'nullable' => true, 'help' => 'Opcional: el artículo muestra un botón hacia ese tratamiento y el tratamiento enlaza al artículo.'],
+            'author' => ['label' => 'Autor', 'type' => 'text', 'max' => 150, 'default' => 'Dra. Natalia Elejalde', 'width' => 'third'],
+            'is_featured' => ['label' => 'Destacado', 'type' => 'checkbox', 'width' => 'third', 'list' => true, 'help' => 'Aparece primero y en grande en el blog.'],
+            'is_active' => ['label' => 'Publicado', 'type' => 'checkbox', 'default' => 1, 'width' => 'third', 'list' => true, 'help' => 'Desmárcalo para guardarlo como borrador.'],
+            'seo_title' => ['label' => 'Título SEO (Google)', 'type' => 'text', 'group' => 'SEO'],
+            'meta_description' => ['label' => 'Descripción para Google', 'type' => 'textarea', 'max' => 300, 'group' => 'SEO'],
+            'title_en' => ['label' => 'Título en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],
+            'tag_en' => ['label' => 'Etiqueta en inglés', 'type' => 'text', 'max' => 80, 'group' => 'Versión en inglés'],
+            'excerpt_en' => ['label' => 'Resumen en inglés', 'type' => 'textarea', 'group' => 'Versión en inglés'],
+            'content_html_en' => ['label' => 'Contenido en inglés', 'type' => 'html', 'group' => 'Versión en inglés'],
+            'seo_title_en' => ['label' => 'Título SEO en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],
+            'meta_description_en' => ['label' => 'Descripción para Google en inglés', 'type' => 'textarea', 'max' => 300, 'group' => 'Versión en inglés'],
+        ],
+        'before_save' => function (array $data, ?array $old) {
+            // Sin fecha: se conserva la anterior o se publica ahora
+            $data['published_at'] ??= $old['published_at'] ?? now();
+            return $data;
+        },
+    ],
+
     'categorias-tratamientos' => [
         'table' => 'treatment_categories',
         'title' => 'Categorías de tratamientos',

@@ -319,9 +319,7 @@ $router->get('/admin/ajustes/', function () use ($settingsFields) {
     return view('admin/settings', ['groups' => $settingsFields, 'meta' => ['title' => 'Ajustes']], 'admin/layout');
 });
 
-$router->post('/admin/ajustes/', function () use ($settingsFields) {
-    Auth::requireAdmin();
-    Auth::verifyCsrf();
+$saveSettings = function () use ($settingsFields): void {
     foreach ($settingsFields as $group) {
         foreach ($group['fields'] as $key => $field) {
             $type = $field['type'] ?? 'text';
@@ -349,8 +347,39 @@ $router->post('/admin/ajustes/', function () use ($settingsFields) {
             save_setting($key, $value);
         }
     }
+    setting('__reset');
+};
+
+$router->post('/admin/ajustes/', function () use ($saveSettings) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $saveSettings();
     flash('success', 'Ajustes guardados.');
     redirect('/admin/ajustes/' . (input('_tab') ? '#' . preg_replace('/[^a-z0-9-]/', '', (string) input('_tab')) : ''));
+});
+
+// Botón "Guardar y probar conexión" de la pestaña Reseñas de Google
+$router->post('/admin/ajustes/probar-resenas/', function () use ($saveSettings) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $saveSettings();
+    try {
+        $data = GoogleReviews::load('es');
+        $message = sprintf(
+            'Ajustes guardados. Conexión correcta con Google: %s · %s estrellas · %d reseñas en total (%d con comentario para mostrar).',
+            $data['name'] ?: 'sin nombre',
+            number_format($data['rating'], 1, ',', ''),
+            $data['total'],
+            count($data['reviews'])
+        );
+        if (!GoogleReviews::enabled()) {
+            $message .= ' Activa "Mostrar las reseñas de Google en la web" para que aparezcan.';
+        }
+        flash('success', $message);
+    } catch (RuntimeException $e) {
+        flash('error', 'Ajustes guardados, pero no se pudo conectar con Google: ' . $e->getMessage());
+    }
+    redirect('/admin/ajustes/#resenas');
 });
 
 // ------------------------------------------------------------------ Secciones genéricas (productos, tratamientos, etc.)

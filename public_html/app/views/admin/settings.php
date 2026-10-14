@@ -19,6 +19,26 @@
           <?php if (Wompi::enabled()): ?><br><span class="badge badge-success">Wompi activo · <?= Wompi::isSandbox() ? 'modo PRUEBAS' : 'modo PRODUCCIÓN' ?></span><?php endif; ?>
         </div></div>
       <?php endif; ?>
+      <?php if ($key === 'resenas'): ?>
+        <div class="notice"><?= icon('star') ?><div>
+          <strong>Cómo conectar las reseñas de Google:</strong>
+          en <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a> crea un proyecto, activa la
+          <em>Places API (New)</em> y crea una llave de API (restríngela a esa API). Google pide una tarjeta, pero las primeras
+          1.000 consultas de cada mes son gratis. Luego busca el consultorio en el
+          <a href="https://developers.google.com/maps/documentation/places/web-service/place-id" target="_blank" rel="noopener">Place ID Finder</a>
+          y copia su ID.
+          <br>Google entrega como máximo 5 reseñas (las más relevantes), además de la calificación promedio y el total.
+          No permite guardarlas, así que se consultan cuando un visitante llega a la sección.
+          <br>
+          <?php if (GoogleReviews::enabled()): ?><span class="badge badge-success">Activas</span>
+          <?php elseif (GoogleReviews::configured()): ?><span class="badge badge-warning">Configuradas pero ocultas</span>
+          <?php else: ?><span class="badge badge-muted">Sin configurar · se muestran los testimonios del panel</span><?php endif; ?>
+          <span class="badge badge-info">Consultas este mes: <?= GoogleReviews::usage() ?> de <?= GoogleReviews::monthlyLimit() ?></span>
+          <div style="margin-top:12px">
+            <button class="btn btn-sm" type="submit" formaction="<?= e(url('/admin/ajustes/probar-resenas/')) ?>">Guardar y probar conexión</button>
+          </div>
+        </div></div>
+      <?php endif; ?>
       <div class="fields">
         <?php foreach ($g['fields'] as $name => $f): $type = $f['type'] ?? 'text'; $value = (string) setting($name, ''); ?>
           <div class="field <?= in_array($type, ['textarea'], true) ? 'w-full' : 'w-half' ?>">

@@ -127,7 +127,7 @@ $titles = array_map('__', $titles);
 <section class="section">
   <div class="container container-sm">
     <div class="section-head reveal">
-      <h2><?= e(__('Mi Historia En La Medicina Estética')) ?></h2>
+      <h2><?= e(__('Mi historia en la medicina estética')) ?></h2>
       <pNone><?= e(__('Médica apasionada por la estética, la longevidad y la transformación integral del ser humano.')) ?></p>
     </div>
     <p class="reveal"><?= e(__('Desde que obtuvo su título como médico en 2016, la Dra. Natalia Elejalde emprendió un camino de formación continua con un propósito claro: entender el envejecimiento desde su raíz y ofrecer soluciones basadas en ciencia, belleza y bienestar integral.')) ?></p>

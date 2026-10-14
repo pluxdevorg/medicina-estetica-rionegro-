@@ -125,6 +125,39 @@ CREATE TABLE pages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
+-- Blog: artículos sobre tecnologías y tratamientos
+-- (published_at en el futuro = artículo programado, aún no visible)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS blog_posts;
+CREATE TABLE blog_posts (
+  id                INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  treatment_id      INT UNSIGNED NULL,
+  slug              VARCHAR(190) NOT NULL,
+  title             VARCHAR(190) NOT NULL,
+  title_en          VARCHAR(190) NULL,
+  tag               VARCHAR(80)  NULL,
+  tag_en            VARCHAR(80)  NULL,
+  excerpt           TEXT NULL,
+  excerpt_en        TEXT NULL,
+  image             VARCHAR(255) NULL,
+  content_html      MEDIUMTEXT NULL,
+  content_html_en   MEDIUMTEXT NULL,
+  author            VARCHAR(150) NULL,
+  is_featured       TINYINT(1) NOT NULL DEFAULT 0,
+  is_active         TINYINT(1) NOT NULL DEFAULT 1,
+  published_at      DATETIME NOT NULL,
+  seo_title         VARCHAR(190) NULL,
+  seo_title_en      VARCHAR(190) NULL,
+  meta_description  VARCHAR(300) NULL,
+  meta_description_en VARCHAR(300) NULL,
+  created_at        DATETIME NOT NULL,
+  updated_at        DATETIME NULL,
+  UNIQUE KEY uq_blog_posts_slug (slug),
+  KEY idx_blog_posts_published (is_active, published_at),
+  KEY idx_blog_posts_treatment (treatment_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
 -- Equipo y testimonios
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS team_members;

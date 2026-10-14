@@ -31,6 +31,7 @@ require APP_PATH . '/lib/HtmlSanitizer.php';
 require APP_PATH . '/lib/Wompi.php';
 require APP_PATH . '/lib/Orders.php';
 require APP_PATH . '/lib/Content.php';
+require APP_PATH . '/lib/GoogleReviews.php';
 
 date_default_timezone_set((string) config('timezone', 'America/Bogota'));
 mb_internal_encoding('UTF-8');

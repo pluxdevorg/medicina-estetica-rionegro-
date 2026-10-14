@@ -99,7 +99,7 @@ $jsText = [
   <?= $headExtra ?? '' ?>
 </head>
 <body class="<?= $transparent ? 'has-transparent-header' : 'has-solid-header' ?><?= (is_active_path('/carrito/') || is_active_path('/finalizar-compra/')) ? ' is-checkout' : '' ?>">
-<a class="sr-only" href="#contenido"><?= e(__('Saltar al contenido')) ?></a>
+<a class="sr-only skip-link" href="#contenido"><?= e(__('Saltar al contenido')) ?></a>
 
 <div class="site-top">
   <div class="topbar">
@@ -143,6 +143,7 @@ $jsText = [
               <?php endforeach; ?>
             </ul>
           </li>
+          <li><a class="nav-link <?= is_active_path('/blog/') ? 'is-active' : '' ?>" href="<?= e(url('/blog/')) ?>"><?= e(__('Blog')) ?></a></li>
           <?php if ($shopEnabled): ?>
             <li><a class="nav-link <?= (is_active_path('/tienda/') || is_active_path('/producto/')) ? 'is-active' : '' ?>" href="<?= e(url('/tienda/')) ?>"><?= e(__('Tienda')) ?></a></li>
           <?php endif; ?>
@@ -166,7 +167,7 @@ $jsText = [
           </a>
         <?php endif; ?>
         <a class="btn btn-contact" href="<?= e(whatsapp_link()) ?>" target="_blank" rel="noopener"><?= e(__('Contáctanos')) ?></a>
-        <button class="icon-btn menu-toggle" type="button" data-nav-open aria-label="<?= e(__('Abrir menú')) ?>" aria-controls="menu-principal"><?= icon('menu') ?></button>
+        <button class="icon-btn menu-toggle" type="button" data-nav-open aria-label="<?= e(__('Abrir menú')) ?>" aria-controls="menu-principal" aria-expanded="false"><?= icon('menu') ?></button>
       </div>
     </div>
   </header>
@@ -240,6 +241,7 @@ $jsText = [
     <div class="footer-bottom">
       <span>© <?= date('Y') ?> <?= e(__('Medicina Estética Rionegro · Dra. Natalia Elejalde. Todos los derechos reservados.')) ?></span>
       <nav aria-label="Legal">
+        <a href="<?= e(url('/blog/')) ?>"><?= e(__('Blog')) ?></a>
         <a href="<?= e(url('/politica-de-privacidad/')) ?>"><?= e(__('Política de datos')) ?></a>
         <a href="<?= e(url('/terminos-y-condiciones/')) ?>"><?= e(__('Términos y condiciones')) ?></a>
       </nav>
@@ -254,7 +256,7 @@ $jsText = [
   <button class="icon-btn search-close" type="button" data-search-close aria-label="<?= e(__('Cerrar búsqueda')) ?>"><?= icon('close') ?></button>
   <form action="<?= e(url('/buscar/')) ?>" method="get" role="search">
     <label class="sr-only" for="buscar-global"><?= e(__('Buscar')) ?></label>
-    <input id="buscar-global" type="search" name="q" placeholder="<?= e(__('¿Qué tratamiento o producto buscas?')) ?>" autocomplete="off">
+    <input id="buscar-global" type="search" name="q" placeholder="<?= e(__('¿Qué tratamiento, producto o tema buscas?')) ?>" autocomplete="off">
     <button class="icon-btn search-submit" type="submit" aria-label="<?= e(__('Buscar')) ?>"><?= icon('search') ?></button>
     <p class="search-hint"><?= e(__('Ej: botox, depilación láser, acné, protector solar…')) ?></p>
   </form>

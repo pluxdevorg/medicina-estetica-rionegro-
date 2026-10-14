@@ -4,6 +4,7 @@
  * @var array $treatment
  * @var array $related
  * @var array $relatedProducts
+ * @var array $posts  artículos del blog sobre este tratamiento
  * @var ?array $prev
  * @var ?array $next
  */
@@ -66,6 +67,20 @@ $waText = __('¡Hola! Quiero más información sobre {tratamiento}.', ['tratamie
     </div>
     <div class="product-grid cols-4">
       <?php foreach ($relatedProducts as $p): ?><?php partial('product-card', ['p' => $p]); ?><?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($posts)): ?>
+<section class="section section-sm">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><?= e(__('Blog')) ?></span>
+      <h2><?= e(__('Lee más sobre este tratamiento')) ?></h2>
+    </div>
+    <div class="post-grid">
+      <?php foreach ($posts as $b): ?><?php partial('post-card', ['b' => $b]); ?><?php endforeach; ?>
     </div>
   </div>
 </section>

@@ -11,11 +11,15 @@ administrativo.
 
 **Sitio institucional (igual al actual)**
 - Inicio, Nosotros, Servicios, Servicios para Ella / para Él, Contacto con mapa.
-- 51 páginas de tratamientos con todo su contenido + 5 servicios que abren WhatsApp.
+- 54 páginas de tratamientos con todo su contenido + 5 servicios que abren WhatsApp.
 - Mismas URLs que el sitio de WordPress (no se pierde el posicionamiento en Google) y
   redirecciones 301 de las URLs antiguas (`/portfolio/...`, `/en/...`, `/shop/`, enlaces rotos).
 - Formulario "Realiza tu consulta" (se guarda en el panel y llega por correo), botón flotante de
   WhatsApp, horario, testimonios, equipo, galería, marcas aliadas.
+- Sección "Lo que dicen nuestros pacientes" conectable a las **reseñas de Google** (ver sección 5).
+- **Blog** (`/blog/`) para explicar las tecnologías del consultorio. Trae 3 artículos iniciales
+  (Lipo AI, Liftera 2.0 e INPURE); cada artículo enlaza a su tratamiento y el tratamiento al artículo.
+  Se pueden programar artículos con fecha futura o dejarlos como borrador.
 
 **Tienda en línea (nuevo)**
 - Catálogo con categorías, búsqueda, orden por precio, productos físicos y **paquetes de tratamientos**.
@@ -29,7 +33,7 @@ administrativo.
 **Versión en inglés** (`/en/`)
 - Todo el sitio y la tienda en inglés con las mismas rutas bajo `/en/`
   (ej. `/en/toxina-botulinica-botox/`), igual que el sitio anterior con TranslatePress.
-- Los 51 tratamientos, categorías, productos, páginas legales, equipo y testimonio traducidos.
+- Los 54 tratamientos, artículos del blog, categorías, productos, páginas legales, equipo y testimonio traducidos.
 - Selector ES / EN en la barra superior y en el menú móvil; etiquetas `hreflang` y sitemap
   bilingüe para Google.
 - Los pedidos guardan el idioma: el cliente recibe sus correos en su idioma y el consultorio
@@ -38,7 +42,7 @@ administrativo.
 **Panel administrativo** (`/admin/`)
 - Escritorio con ventas, pedidos por gestionar, más vendidos e inventario bajo.
 - Pedidos: filtros, cambio de estado, aprobar pagos, notificar al cliente, exportar a Excel (CSV).
-- Productos (con galería de fotos), categorías, cupones, tratamientos (editor de texto), equipo,
+- Productos (con galería de fotos), categorías, cupones, tratamientos y blog (editor de texto), equipo,
   testimonios, páginas legales, mensajes de contacto, clientes/administradores y Ajustes generales.
 
 ---
@@ -62,7 +66,10 @@ Natalia Elejalde/
 └── database/
     ├── schema.sql        ← estructura de la base de datos (tablas)
     ├── seed.sql          ← contenido inicial en español e inglés (tratamientos, textos, tienda de ejemplo)
-    └── actualizacion-ingles.sql ← SOLO si ya habías importado una versión anterior sin inglés
+    ├── actualizacion-ingles.sql ← SOLO si ya habías importado una versión anterior sin inglés
+    ├── correcciones-ortografia.sql ← SOLO si ya habías importado seed.sql antes de las correcciones de ortografía
+    ├── nuevos-servicios.sql ← SOLO si ya habías importado seed.sql antes de agregar INPURE, Liftera 2.0 y Lipo AI
+    └── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
 ```
 
 ---
@@ -152,7 +159,39 @@ se libera.
 
 ---
 
-## 5. Cómo modificar el sitio
+## 5. Conectar las reseñas de Google
+
+La sección **"Lo que dicen nuestros pacientes"** (Inicio y Nosotros) muestra los testimonios del
+panel. Si conectas Google, muestra en su lugar la calificación promedio, el total de reseñas y
+hasta 5 reseñas de Google Maps, con botones para ver todas y para escribir una.
+
+1. Entra a https://console.cloud.google.com con la cuenta de Google del consultorio y crea un
+   proyecto (ej. "Sitio web").
+2. Activa la facturación del proyecto (Google pide una tarjeta aunque no cobre) y luego activa la
+   API **"Places API (New)"** (*APIs y servicios → Biblioteca*).
+3. En *APIs y servicios → Credenciales* crea una **llave de API**. Edítala y en *Restricciones de
+   API* deja solo "Places API (New)".
+4. Recomendado: en *APIs y servicios → Places API (New) → Cuotas* limita las solicitudes por día
+   (ej. 40). Es un seguro adicional contra cobros.
+5. Busca el consultorio en el **Place ID Finder**
+   (https://developers.google.com/maps/documentation/places/web-service/place-id) y copia su ID
+   (empieza por `ChIJ…`).
+6. En `/admin/ajustes/` → *Reseñas de Google*: pega la llave y el Place ID, marca "Mostrar las
+   reseñas de Google en la web" y pulsa **Guardar y probar conexión**.
+
+Qué hay que saber:
+- **Solo 5 reseñas:** Google entrega como máximo 5 (las que considera más relevantes); no es
+  posible traer todas por esta vía. El botón "Ver todas las reseñas" lleva a Google Maps.
+- **Sin guardar:** las condiciones de Google no permiten guardar las reseñas, así que se consultan
+  cuando un visitante llega a la sección (no al abrir la página).
+- **Costo:** las primeras 1.000 consultas de cada mes son gratis; después cuestan unos US$25 por
+  cada 1.000. El panel tiene un **tope mensual** (900 por defecto): al alcanzarlo se muestran los
+  testimonios del panel hasta el mes siguiente, así no hay cobro. El panel muestra cuántas van.
+- Si Google no responde o se desactiva la opción, la sección vuelve sola a los testimonios.
+
+---
+
+## 6. Cómo modificar el sitio
 
 | Quiero cambiar…                         | Dónde                                                    |
 |-----------------------------------------|----------------------------------------------------------|
@@ -160,11 +199,26 @@ se libera.
 | Textos del Inicio / Nosotros / Servicios| `app/views/pages/home.php`, `nosotros.php`, `servicios.php` |
 | Menú, encabezado y pie de página        | `app/views/layouts/main.php`                             |
 | Contenido de un tratamiento             | Panel → Tratamientos (o tabla `treatments`)              |
+| Artículos del blog                      | Panel → Blog (o tabla `blog_posts`)                      |
 | Productos, precios, cupones             | Panel → Productos / Cupones                              |
 | Campos de los formularios del panel     | `app/admin/resources.php`                                |
 | Opciones de Ajustes                     | `app/admin/settings.php`                                 |
 | Plantillas de correo                    | `app/views/emails/`                                      |
+| Reseñas de Google / testimonios         | Panel → Ajustes → Reseñas de Google · Panel → Testimonios |
 | Rutas / nuevas páginas                  | `app/routes/web.php` + una vista en `app/views/pages/`   |
+
+### Publicar un artículo en el blog
+
+Panel → **Blog** → **Nuevo artículo**:
+1. Escribe el título (la URL se genera sola), un resumen de dos o tres líneas y sube la imagen.
+2. En **Contenido** usa el botón **T1** para los títulos de cada sección y **• Lista** para las viñetas.
+3. Elige el **Tratamiento relacionado** para que el artículo y el tratamiento se enlacen entre sí.
+4. **Etiqueta** (opcional) es el texto corto que va sobre la foto (ej. "Nueva tecnología").
+5. **Destacado** pone el artículo primero y en grande. Desmarca **Publicado** para guardarlo como
+   borrador, o pon una **fecha futura** para que aparezca solo desde ese día.
+6. Completa la **Versión en inglés**; si la dejas vacía, la versión en inglés muestra el texto en español.
+
+Todos los artículos muestran al final una nota de que son informativos y no reemplazan la valoración médica.
 
 ### Textos en inglés
 
@@ -187,7 +241,7 @@ $router->get('/promociones/', fn () => view('pages/promociones', ['meta' => ['ti
 
 ---
 
-## 6. Desarrollo local (opcional)
+## 7. Desarrollo local (opcional)
 
 Con [XAMPP](https://www.apachefriends.org) o [Laragon](https://laragon.org): copia `public_html`
 a la carpeta `htdocs`/`www`, crea una base MySQL local, importa los dos `.sql`, crea
@@ -196,7 +250,7 @@ guardan en `storage/logs/` en lugar de enviarse) y abre `http://localhost/`.
 
 ---
 
-## 7. Seguridad incluida
+## 8. Seguridad incluida
 
 - Consultas con sentencias preparadas (sin inyección SQL) y escape de toda salida HTML.
 - Tokens CSRF en todos los formularios, cookies de sesión `HttpOnly`/`SameSite`.

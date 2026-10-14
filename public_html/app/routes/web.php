@@ -163,6 +163,59 @@ $router->post('/contacto/enviar/', function () {
     redirect($source . '#consulta');
 });
 
+// ------------------------------------------------------------------ Blog
+$router->get('/blog/', function () {
+    $perPage = 9;
+    $total = Content::countPosts();
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = min($pages, max(1, (int) input('pagina', 1)));
+    return view('pages/blog', [
+        'posts' => Content::posts($perPage, ($page - 1) * $perPage),
+        'page' => $page,
+        'pages' => $pages,
+        'meta' => [
+            'title' => $page > 1 ? __('Blog · página {n}', ['n' => $page]) : __('Blog'),
+            'description' => __('Artículos de la Dra. Natalia Elejalde sobre las tecnologías y los tratamientos de Medicina Estética Rionegro: cómo funcionan, para quién son y qué esperar.'),
+            'robots' => $page > 1 ? 'noindex, follow' : null,
+        ],
+        'transparentHeader' => true,
+    ]);
+});
+
+$router->get('/blog/{slug}/', function ($p) {
+    $post = Content::postBySlug($p['slug']);
+    if (!$post) {
+        abort(404);
+    }
+    $title = tr($post, 'title');
+    $description = tr($post, 'meta_description') ?: excerpt(tr($post, 'excerpt') ?: tr($post, 'content_html'), 158);
+    $image = $post['image'] ? absolute_url(media($post['image'])) : null;
+    $published = date('c', strtotime($post['published_at']));
+    $modified = date('c', max(strtotime($post['published_at']), strtotime((string) $post['updated_at']) ?: 0));
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BlogPosting',
+        'headline' => $title,
+        'description' => $description,
+        'image' => $image,
+        'datePublished' => $published,
+        'dateModified' => $modified,
+        'inLanguage' => is_en() ? 'en' : 'es-CO',
+        'mainEntityOfPage' => absolute_url(request_path()),
+        'author' => ['@type' => 'Person', 'name' => __($post['author'] ?: 'Dra. Natalia Elejalde'), 'url' => absolute_url('/nosotros-medicina-estetica-rionegro/')],
+        'publisher' => ['@type' => 'Organization', 'name' => __('Medicina Estética Rionegro'), 'logo' => ['@type' => 'ImageObject', 'url' => absolute_url(media('2025/10/LOGO-DOC-CONTORNO.png'))]],
+    ];
+    return view('pages/blog-post', [
+        'post' => $post,
+        'more' => Content::posts(3, 0, (int) $post['id']),
+        'meta' => ['title' => tr($post, 'seo_title') ?: $title, 'description' => $description, 'image' => $image, 'type' => 'article'],
+        'headExtra' => '<meta property="article:published_time" content="' . e($published) . '">' . "\n  "
+            . '<meta property="article:modified_time" content="' . e($modified) . '">' . "\n  "
+            . '<script type="application/ld+json">' . json_encode(array_filter($schema), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>',
+        'transparentHeader' => true,
+    ]);
+});
+
 // ------------------------------------------------------------------ Búsqueda global
 $router->get('/buscar/', function () {
     $q = mb_substr(trim((string) input('q')), 0, 80);
@@ -170,8 +223,25 @@ $router->get('/buscar/', function () {
         'q' => $q,
         'treatments' => $q !== '' ? Content::treatments(null, $q) : [],
         'products' => $q !== '' ? Content::products(['q' => $q], 12) : [],
+        'posts' => $q !== '' ? Content::searchPosts($q) : [],
         'meta' => ['title' => $q !== '' ? __('Resultados para “{q}”', ['q' => $q]) : __('Buscar'), 'robots' => 'noindex, follow'],
     ]);
+});
+
+// ------------------------------------------------------------------ Reseñas de Google
+// La sección "Opiniones de nuestros pacientes" las pide cuando el visitante llega a ella.
+// Se devuelve el HTML ya armado; nunca se guarda en caché (condiciones de Google).
+$router->get('/resenas-google/', function () {
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex');
+    if (!hash_equals(Auth::csrfToken(), (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) {
+        json_response(['ok' => false], 403);
+    }
+    $data = GoogleReviews::forWebsite(I18n::get());
+    if (!$data) {
+        json_response(['ok' => false]);
+    }
+    json_response(['ok' => true, 'html' => render_partial('partials/google-reviews', ['place' => $data])]);
 });
 
 // ------------------------------------------------------------------ Sitemap (español + inglés con hreflang)
@@ -187,6 +257,10 @@ $router->get('/sitemap.xml', function () {
     ];
     foreach (db()->fetchAll('SELECT slug FROM treatments WHERE is_active = 1 AND has_page = 1 ORDER BY sort_order') as $t) {
         $urls[] = ['/' . $t['slug'] . '/', '0.7'];
+    }
+    $urls[] = ['/blog/', '0.8'];
+    foreach (db()->fetchAll('SELECT slug FROM blog_posts WHERE is_active = 1 AND published_at <= ? ORDER BY published_at DESC', [now()]) as $b) {
+        $urls[] = ['/blog/' . $b['slug'] . '/', '0.7'];
     }
     if (setting('shop_enabled', '1') === '1') {
         $urls[] = ['/tienda/', '0.9'];
@@ -226,13 +300,12 @@ $legacy = [
     'my-account'                         => '/mi-cuenta/',
     'cart'                               => '/carrito/',
     'checkout'                           => '/finalizar-compra/',
-    'blog'                               => '/',
     'team-page'                          => '/nosotros-medicina-estetica-rionegro/',
     'projects'                           => '/servicios-medicina-estetica-rionegro/',
     'projects-page'                      => '/servicios-medicina-estetica-rionegro/',
-    'masonry-blog'                       => '/',
-    'fullwidth-blog'                     => '/',
-    'blog-with-left-sidebar'             => '/',
+    'masonry-blog'                       => '/blog/',
+    'fullwidth-blog'                     => '/blog/',
+    'blog-with-left-sidebar'             => '/blog/',
     'typography'                         => '/',
     'sample-page'                        => '/',
 ];
@@ -269,6 +342,7 @@ $router->get('/{slug}/', function ($p) use ($legacy) {
             'treatment' => $treatment,
             'related' => Content::relatedTreatments($treatment),
             'relatedProducts' => db()->fetchAll('SELECT * FROM products WHERE is_active = 1 AND treatment_id = ? ORDER BY sort_order LIMIT 4', [(int) $treatment['id']]),
+            'posts' => Content::postsForTreatment((int) $treatment['id']),
             'prev' => $prev,
             'next' => $next,
             'meta' => [

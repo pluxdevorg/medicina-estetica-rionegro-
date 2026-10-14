@@ -1,12 +1,12 @@
 <?php
 // Galería de tratamientos destacados (tarjetas con imagen)
 $items = [
-    [__('tratamientos antiarrugas'), __('Antiedad'), '2024/02/que-ofrecemos4.jpg', '/tratamiento-antiedad/'],
+    [__('Tratamientos antiarrugas'), __('Antiedad'), '2024/02/que-ofrecemos4.jpg', '/tratamiento-antiedad/'],
     [__('Tratamientos para cuidar tu piel'), __('Piel sana'), '2025/01/TRATAMIENTOS-CON-LUZ-PULSADA-INTENSA-IPL-RIONEGRO-scaled.jpg', '/clean-skin-pro/'],
     [__('Tratamientos para glúteos'), __('Moldea tu figura'), '2025/01/TRATAMIENTO-PARA-GLUTEOS-RIONEGRO-scaled.jpg', '/tratamientos-para-gluteos/'],
-    [__('Hilos de Colágeno'), __('Tensar la piel'), '2024/02/que-ofrecemos5.jpg', '/rejuvenecimiento-facial-con-hilos/'],
+    [__('Hilos de colágeno'), __('Tensar la piel'), '2024/02/que-ofrecemos5.jpg', '/rejuvenecimiento-facial-con-hilos/'],
     [__('Tratamiento de la fibra capilar'), __('Cuidados capilares'), '2024/02/Fortalecimiento-prevencion-y-tratamiento-de-la-fibra-capilar.jpg', '/tratamiento-preventivo-capilar/'],
-    [__('tratamientos de reducción'), __('Moldea tu cuerpo'), '2024/02/Moldea-tu-cuerpo-y-obten-tu-peso-saludable.jpg', '/tratamientos-de-reduccion-y-moldeamiento-corporal/'],
+    [__('Tratamientos de reducción'), __('Moldea tu cuerpo'), '2024/02/Moldea-tu-cuerpo-y-obten-tu-peso-saludable.jpg', '/tratamientos-de-reduccion-y-moldeamiento-corporal/'],
 ];
 ?>
 <?php if (empty($noBand)): ?>

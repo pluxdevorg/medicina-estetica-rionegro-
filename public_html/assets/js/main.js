@@ -86,9 +86,19 @@
   var backdrop = $('.nav-backdrop');
   function toggleNav(open) {
     if (!nav) { return; }
+    var wasOpen = nav.classList.contains('is-open');
     nav.classList.toggle('is-open', open);
     if (backdrop) { backdrop.classList.toggle('is-open', open); }
     document.body.style.overflow = open ? 'hidden' : '';
+    $$('[data-nav-open]').forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+    // Foco al botón de cerrar al abrir, y de vuelta al botón del menú al cerrar
+    if (open) {
+      var closeBtn = $('.nav-close', nav);
+      if (closeBtn) { setTimeout(function () { closeBtn.focus(); }, 50); }
+    } else if (wasOpen) {
+      var toggle = $('[data-nav-open]');
+      if (toggle) { toggle.focus(); }
+    }
   }
   $$('[data-nav-open]').forEach(function (b) { b.addEventListener('click', function () { toggleNav(true); }); });
   $$('[data-nav-close]').forEach(function (b) { b.addEventListener('click', function () { toggleNav(false); }); });
@@ -119,7 +129,9 @@
       entries.forEach(function (entry) {
         if (entry.isIntersecting) { cb(entry.target); io.unobserve(entry.target); }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    // Se activa cuando el borde superior entra al 88 % de la pantalla. Con un umbral en porcentaje
+    // los bloques muy altos (textos largos en celular) nunca llegaban a mostrarse.
+    }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
     items.forEach(function (el) { io.observe(el); });
   };
 
@@ -172,6 +184,29 @@
       d.addEventListener('click', function () { clearInterval(timer); go(parseInt(d.getAttribute('data-dot'), 10)); play(); });
     });
     play();
+  });
+
+  /* ------------------------------------------------------------ Reseñas de Google */
+  // Se piden solo cuando el visitante se acerca a la sección: cada consulta cuenta
+  // en el cupo mensual de Google. Si no llegan, se quedan los testimonios del panel.
+  $$('[data-google-reviews]').forEach(function (section) {
+    var load = function () {
+      if (!window.fetch) { return; }
+      fetch(section.getAttribute('data-google-reviews'), {
+        headers: { 'Accept': 'application/json', 'X-CSRF-Token': (window.APP && window.APP.csrf) || '' },
+        credentials: 'same-origin'
+      }).then(function (res) { return res.json(); }).then(function (res) {
+        if (!res || !res.ok || !res.html) { return; }
+        $('[data-reviews-body]', section).innerHTML = res.html;
+        section.classList.remove('is-pending');
+        section.classList.add('has-google');
+      }).catch(function () {});
+    };
+    if (!('IntersectionObserver' in window)) { load(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { io.disconnect(); load(); }
+    }, { rootMargin: '400px 0px' });
+    io.observe(section);
   });
 
   /* ------------------------------------------------------------ Buscador en vivo de servicios */

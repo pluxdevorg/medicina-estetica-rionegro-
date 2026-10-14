@@ -86,6 +86,69 @@ final class Content
         return db()->fetch('SELECT * FROM pages WHERE slug = ? AND is_active = 1', [$slug]);
     }
 
+    // ------------------------------------------------------------- Blog
+
+    /** Artículos publicados (activos y con fecha ya cumplida); los destacados primero. */
+    public static function posts(int $limit = 9, int $offset = 0, ?int $exclude = null): array
+    {
+        $params = ['now' => now()];
+        $where = 'b.is_active = 1 AND b.published_at <= :now';
+        if ($exclude) {
+            $where .= ' AND b.id <> :ex';
+            $params['ex'] = $exclude;
+        }
+        return db()->fetchAll(
+            'SELECT b.*, t.slug AS treatment_slug, t.title AS treatment_title, t.title_en AS treatment_title_en
+             FROM blog_posts b LEFT JOIN treatments t ON t.id = b.treatment_id AND t.is_active = 1 AND t.has_page = 1
+             WHERE ' . $where . ' ORDER BY b.is_featured DESC, b.published_at DESC, b.id DESC
+             LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
+            $params
+        );
+    }
+
+    public static function countPosts(): int
+    {
+        return (int) db()->fetchColumn('SELECT COUNT(*) FROM blog_posts WHERE is_active = 1 AND published_at <= ?', [now()]);
+    }
+
+    public static function postBySlug(string $slug): ?array
+    {
+        return db()->fetch(
+            'SELECT b.*, t.slug AS treatment_slug, t.title AS treatment_title, t.title_en AS treatment_title_en
+             FROM blog_posts b LEFT JOIN treatments t ON t.id = b.treatment_id AND t.is_active = 1 AND t.has_page = 1
+             WHERE b.slug = ? AND b.is_active = 1 AND b.published_at <= ?',
+            [$slug, now()]
+        );
+    }
+
+    /** Artículos que hablan de un tratamiento (para enlazarlos desde su página). */
+    public static function postsForTreatment(int $treatmentId, int $limit = 3): array
+    {
+        return db()->fetchAll(
+            'SELECT * FROM blog_posts WHERE treatment_id = ? AND is_active = 1 AND published_at <= ? ORDER BY published_at DESC LIMIT ' . (int) $limit,
+            [$treatmentId, now()]
+        );
+    }
+
+    public static function searchPosts(string $search, int $limit = 12): array
+    {
+        $like = '%' . $search . '%';
+        return db()->fetchAll(
+            'SELECT * FROM blog_posts WHERE is_active = 1 AND published_at <= :now
+             AND (title LIKE :q1 OR excerpt LIKE :q2 OR tag LIKE :q3 OR title_en LIKE :q4 OR excerpt_en LIKE :q5 OR tag_en LIKE :q6)
+             ORDER BY published_at DESC LIMIT ' . (int) $limit,
+            ['now' => now(), 'q1' => $like, 'q2' => $like, 'q3' => $like, 'q4' => $like, 'q5' => $like, 'q6' => $like]
+        );
+    }
+
+    /** Minutos aproximados de lectura (200 palabras por minuto). */
+    public static function readingMinutes(?string $html): int
+    {
+        $text = html_entity_decode(strip_tags(str_replace('<', ' <', (string) $html)), ENT_QUOTES, 'UTF-8');
+        $words = count(preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY));
+        return max(1, (int) round($words / 200));
+    }
+
     // ------------------------------------------------------------- Tienda
 
     public static function productCategories(bool $withCounts = false): array
@@ -140,8 +203,13 @@ final class Content
             $where[] = 'p.is_featured = 1';
         }
         if (!empty($filters['exclude'])) {
-            $where[] = 'p.id <> :ex';
-            $params['ex'] = (int) $filters['exclude'];
+            // Un id o una lista de ids
+            $names = [];
+            foreach (array_values(array_unique(array_map('intval', (array) $filters['exclude']))) as $i => $id) {
+                $names[] = ':ex' . $i;
+                $params['ex' . $i] = $id;
+            }
+            $where[] = 'p.id NOT IN (' . implode(', ', $names) . ')';
         }
         return [implode(' AND ', $where), $params];
     }

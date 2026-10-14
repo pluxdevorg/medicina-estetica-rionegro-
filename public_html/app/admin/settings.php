@@ -15,7 +15,7 @@ return [
             'address'          => ['label' => 'Dirección completa', 'default' => 'Calle 42 #56-39 CC Savanna Plaza, oficina 801'],
             'address_short'    => ['label' => 'Dirección corta (barra superior)', 'default' => 'Rionegro Centro comercial Savanna plaza, oficina 801'],
             'city'             => ['label' => 'Ciudad', 'default' => 'Rionegro, Antioquia'],
-            'maps_query'       => ['label' => 'Búsqueda en Google Maps', 'default' => 'Calle 42 #56-39 CC Savana Plaza OF 801, Rionegro, Antioquia', 'help' => 'Texto o coordenadas que se muestran en el mapa de contacto.'],
+            'maps_query'       => ['label' => 'Búsqueda en Google Maps', 'default' => 'Calle 42 #56-39 CC Savanna Plaza OF 801, Rionegro, Antioquia', 'help' => 'Texto o coordenadas que se muestran en el mapa de contacto.'],
             'instagram'        => ['label' => 'Instagram (URL)', 'default' => 'https://www.instagram.com/medicinaesteticarionegro/'],
             'facebook'         => ['label' => 'Facebook (URL)'],
             'tiktok'           => ['label' => 'TikTok (URL)'],
@@ -63,6 +63,15 @@ return [
             'offer_title'  => ['label' => 'Título', 'default' => '¡Oferta de primera vez!'],
             'offer_text'   => ['label' => 'Texto', 'type' => 'textarea', 'default' => 'Si adquieres alguno de nuestros paquetes de tratamiento médico por nuestra página web, recibe un descuento del 10% y adicional a esto tu consulta será completamente gratuita.'],
             'offer_coupon' => ['label' => 'Cupón asociado (opcional)', 'default' => 'PRIMERAVEZ', 'help' => 'Se muestra en la sección para que el cliente lo use en la tienda.'],
+        ],
+    ],
+    'resenas' => [
+        'title' => 'Reseñas de Google',
+        'fields' => [
+            'google_reviews_enabled'       => ['label' => 'Mostrar las reseñas de Google en la web', 'type' => 'checkbox', 'default' => '0'],
+            'google_places_api_key'        => ['label' => 'Llave de API de Google', 'type' => 'secret', 'help' => 'De Google Cloud, con la "Places API (New)" activada.'],
+            'google_place_id'              => ['label' => 'ID del lugar (Place ID)', 'help' => 'Suele empezar por "ChIJ". Búscalo en el Place ID Finder de Google (enlace arriba).'],
+            'google_reviews_monthly_limit' => ['label' => 'Máximo de consultas a Google por mes', 'type' => 'number', 'default' => '900', 'help' => 'Google regala 1.000 al mes. Al llegar a este número se muestran los testimonios del panel hasta el mes siguiente, así nunca hay cobro.'],
         ],
     ],
     'ingles' => [

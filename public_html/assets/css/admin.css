@@ -110,6 +110,7 @@ code { background: var(--rosa-claro); padding: 2px 6px; border-radius: 6px; font
 .badge-warning { background: #fff3db; color: #8a5d00; }
 .badge-danger { background: #fde5e3; color: #a3271b; }
 .badge-info { background: #e6f0fb; color: #22548a; }
+.badge-muted { background: #eef0f2; color: #5c6670; }
 .badge-primary { background: var(--rosa-claro); color: var(--morado); }
 .badge-muted { background: #eef0f2; color: #5c6670; }
 

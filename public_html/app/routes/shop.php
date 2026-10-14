@@ -48,6 +48,14 @@ $router->get('/producto/{slug}/', function ($p) {
     if (!$product) {
         abort(404);
     }
+    // Productos de la misma categoría; si son menos de 4, se completa con el resto de la tienda
+    $related = Content::products(['category_id' => $product['category_id'], 'exclude' => $product['id']], 4);
+    if (count($related) < 4) {
+        $related = array_merge($related, Content::products(
+            ['exclude' => array_merge([$product['id']], array_column($related, 'id'))],
+            4 - count($related)
+        ));
+    }
     $treatment = $product['treatment_id']
         ? db()->fetch('SELECT slug, title, title_en FROM treatments WHERE id = ? AND is_active = 1', [(int) $product['treatment_id']])
         : null;
@@ -55,7 +63,7 @@ $router->get('/producto/{slug}/', function ($p) {
         'product' => $product,
         'images' => Content::productImages($product),
         'treatment' => $treatment,
-        'related' => Content::products(['category_id' => $product['category_id'], 'exclude' => $product['id']], 4),
+        'related' => $related,
         'meta' => [
             'title' => tr($product, 'seo_title') ?: tr($product, 'name'),
             'description' => tr($product, 'meta_description') ?: excerpt(tr($product, 'short_description') ?: tr($product, 'description_html'), 158),

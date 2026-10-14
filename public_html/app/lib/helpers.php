@@ -222,7 +222,9 @@ function redirect_external(string $absoluteUrl): never
 function back(string $fallback = '/'): never
 {
     $ref = $_SERVER['HTTP_REFERER'] ?? '';
-    $host = parse_url($ref, PHP_URL_HOST);
+    // HTTP_HOST incluye el puerto cuando no es el estándar (p. ej. localhost:8080)
+    $port = parse_url($ref, PHP_URL_PORT);
+    $host = parse_url($ref, PHP_URL_HOST) . ($port ? ':' . $port : '');
     if ($ref && $host === ($_SERVER['HTTP_HOST'] ?? '')) {
         header('Location: ' . $ref, true, 302);
         exit;
