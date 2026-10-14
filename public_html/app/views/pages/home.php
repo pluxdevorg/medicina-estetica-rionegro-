@@ -11,6 +11,7 @@ $shopEnabled = setting('shop_enabled', '1') === '1';
 <!-- Portada -->
 <section class="hero" style="background-image:url('<?= e(media('2025/10/home-2-scaled.jpg')) ?>')">
   <div class="container">
+    <span class="hero-eyebrow"><?= e(__('Cuerpo, rostro y cabello en su mejor versión')) ?></span>
     <h1><?= e(__('Medicina Estética Rionegro')) ?></h1>
     <p class="hero-sub"><?= e(__('Bienvenidos a')) ?> <strong><?= e(__('Dra. Natalia Elejalde')) ?></strong></p>
     <a class="btn btn-outline-light" href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Conoce más sobre nosotros')) ?></a>
@@ -115,6 +116,9 @@ $shopEnabled = setting('shop_enabled', '1') === '1';
 
 <!-- Testimonios -->
 <?php partial('testimonials', ['testimonials' => $testimonials]); ?>
+
+<!-- Instagram -->
+<?php partial('instagram-cta'); ?>
 
 <!-- Marcas -->
 <?php partial('brands'); ?>

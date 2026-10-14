@@ -34,7 +34,7 @@ $titles = array_map('__', $titles);
     <div class="reveal">
       <span class="eyebrow"><?= e(__('Desde 2018 en Rionegro')) ?></span>
       <h2><?= e(__('Nuestra Historia')) ?></h2>
-      <pNone><?= e(__('Mi sueño nace hace 8 años en la ciudad de Rionegro, donde quisimos crear un espacio médico con tecnología médica avanzada, reconocida a nivel mundial y único en el oriente antioqueño, pues creemos en el potencial de nuestra región y quisimos traerle a nuestra gente los mejores tratamientos, productos y equipos; contamos con un amplio espacio creado para el bienestar y confort de nuestros pacientes, equipado siempre con la más alta calidad.')) ?></p>
+      <p><?= e(__('Mi sueño nace hace 8 años en la ciudad de Rionegro, donde quisimos crear un espacio médico con tecnología médica avanzada, reconocida a nivel mundial y único en el oriente antioqueño, pues creemos en el potencial de nuestra región y quisimos traerle a nuestra gente los mejores tratamientos, productos y equipos; contamos con un amplio espacio creado para el bienestar y confort de nuestros pacientes, equipado siempre con la más alta calidad.')) ?></p>
       <div class="signature">
         <h4>Natalia Elejalde</h4>
         <p><?= e(__('Fundadora y directora médica')) ?></p>
@@ -74,13 +74,13 @@ $titles = array_map('__', $titles);
   <div class="container">
     <div class="section-head reveal">
       <h2><?= e(__('¿Qué Ofrecemos?')) ?></h2>
-      <pNone><?= e(__('En nuestra clínica, combinamos ciencia, arte y tecnología para ayudarte a resaltar tu belleza natural.')) ?></p>
+      <p><?= e(__('En nuestra clínica, combinamos ciencia, arte y tecnología para ayudarte a resaltar tu belleza natural.')) ?></p>
     </div>
     <div class="two-col">
       <img class="reveal" src="<?= e(media('2024/02/nuestro-recomendado-para-ti-1024x832.jpg')) ?>" alt="<?= e(__('Lo más recomendado para ti')) ?>" loading="lazy" style="border-radius:var(--radio)">
       <div class="reveal">
         <h3><?= e(__('Lo Más Recomendado')) ?></h3>
-        <pNone><?= e(__('Nuestra elección selectiva sobre lo más recomendado para tu bienestar.')) ?></p>
+        <p><?= e(__('Nuestra elección selectiva sobre lo más recomendado para tu bienestar.')) ?></p>
         <ul class="check-list">
           <?php foreach (['Tratamiento de acné', 'Endyeyes', 'Tratamiento despigmentante', 'Cristal ice lipo', 'Endyscar', 'Hidrolipólisis'] as $item): ?>
             <li><?= icon('check') ?><?= e(__($item)) ?></li>
@@ -118,7 +118,12 @@ $titles = array_map('__', $titles);
       <span class="eyebrow"><?= e(__('Nuestra fundadora y directora médica')) ?></span>
       <h2><?= e(__('Dra. Natalia Elejalde')) ?></h2>
       <div class="divider-line"></div>
-      <pNone><?= e(__('Es una mujer amigable, familiar, creativa, empoderada y emprendedora, que desde pequeña tuvo vocación de servicio: jugaba a ser Doctora, la apasionaba lo complejo del cuerpo humano y la inquietaba aprender sobre su funcionamiento; siempre le ha encantado leer, colorear y pintar; ama la adrenalina por lo que ha practicado deportes extremos como torrentismo, trekking, buceo y paracaidismo. Siempre se ha inclinado por el cuidado de la piel, los tratamientos naturales y la armonía energética del cuerpo, lo que la llevó a inclinarse por sus diferentes especialidades.')) ?></p>
+      <p><?= e(__('Es una mujer amigable, familiar, creativa, empoderada y emprendedora, que desde pequeña tuvo vocación de servicio: jugaba a ser Doctora, la apasionaba lo complejo del cuerpo humano y la inquietaba aprender sobre su funcionamiento; siempre le ha encantado leer, colorear y pintar; ama la adrenalina por lo que ha practicado deportes extremos como torrentismo, trekking, buceo y paracaidismo. Siempre se ha inclinado por el cuidado de la piel, los tratamientos naturales y la armonía energética del cuerpo, lo que la llevó a inclinarse por sus diferentes especialidades.')) ?></p>
+      <ul class="founder-values">
+        <?php foreach ([['heart', 'Escuchar antes de tratar'], ['sparkle', 'Resultados que respetan tus rasgos'], ['check-circle', 'Decisiones basadas en evidencia científica']] as [$ico, $value]): ?>
+          <li><?= icon($ico) ?><?= e(__($value)) ?></li>
+        <?php endforeach; ?>
+      </ul>
     </div>
   </div>
 </section>
@@ -128,7 +133,7 @@ $titles = array_map('__', $titles);
   <div class="container container-sm">
     <div class="section-head reveal">
       <h2><?= e(__('Mi historia en la medicina estética')) ?></h2>
-      <pNone><?= e(__('Médica apasionada por la estética, la longevidad y la transformación integral del ser humano.')) ?></p>
+      <p><?= e(__('Médica apasionada por la estética, la longevidad y la transformación integral del ser humano.')) ?></p>
     </div>
     <p class="reveal"><?= e(__('Desde que obtuvo su título como médico en 2016, la Dra. Natalia Elejalde emprendió un camino de formación continua con un propósito claro: entender el envejecimiento desde su raíz y ofrecer soluciones basadas en ciencia, belleza y bienestar integral.')) ?></p>
     <div class="timeline">

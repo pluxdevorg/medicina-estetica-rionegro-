@@ -46,6 +46,9 @@ $waText = __('¡Hola! Leí el artículo “{articulo}” y quiero más informaci
         <a class="btn btn-morado" href="<?= e(url('/' . $post['treatment_slug'] . '/')) ?>"><?= icon('sparkle') ?> <?= e(__('Ver el tratamiento')) ?></a>
         <p class="small muted mt-2 mb-0"><?= e(__('Toda la información de {tratamiento}: indicaciones, sesiones y cuidados.', ['tratamiento' => $treatmentTitle])) ?></p>
       <?php endif; ?>
+      <?php if ($igUrl = setting('instagram')): ?>
+        <p class="aside-ig"><a href="<?= e($igUrl) ?>" target="_blank" rel="noopener"><?= icon('instagram') ?> <?= e(__('Más consejos de la doctora en Instagram')) ?></a></p>
+      <?php endif; ?>
     </aside>
   </div>
 </section>

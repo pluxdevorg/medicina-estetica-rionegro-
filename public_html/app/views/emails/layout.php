@@ -14,7 +14,7 @@
         </td></tr>
         <tr><td style="background:#fdeef3;padding:22px 30px;font-size:12.5px;line-height:1.6;color:#715675;text-align:center">
           <strong style="color:#541f5c"><?= e(__('Medicina Estética Rionegro · Dra. Natalia Elejalde')) ?></strong><br>
-          <?= e(setting('address')) ?>, <?= e(setting('city')) ?><br>
+          <?= e(setting_l('address')) ?>, <?= e(setting('city')) ?><br>
           <?= e(__('WhatsApp')) ?> <a href="<?= e(whatsapp_link()) ?>" style="color:#e782a0"><?= e(setting('phone')) ?></a> ·
           <a href="<?= e(absolute_url('/')) ?>" style="color:#e782a0"><?= e(__('medicinaesteticarionegro.com')) ?></a>
         </td></tr>

@@ -41,5 +41,8 @@ if (empty($testimonials) && !$google) {
         </div>
       <?php endif; ?>
     </div>
+    <?php if (!$google && ($mapsLink = setting('google_maps_url'))): ?>
+      <p class="testimonials-more"><a class="link-arrow" href="<?= e($mapsLink) ?>" target="_blank" rel="noopener"><?= e(__('Lee más opiniones en Google')) ?> <?= icon('arrow-right') ?></a></p>
+    <?php endif; ?>
   </div>
 </section>

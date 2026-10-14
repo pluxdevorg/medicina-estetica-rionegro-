@@ -92,7 +92,7 @@ $waMessage = implode("\n", $waLines);
               <?php if ($o['delivery_method'] === 'envio'): ?>
                 <?= e($o['address']) ?><br><?= e($o['city']) ?>, <?= e($o['department']) ?>
               <?php elseif ($o['delivery_method'] === 'recoger'): ?>
-                <?= e(__('Recoger en el consultorio:')) ?> <?= e(setting('address')) ?>
+                <?= e(__('Recoger en el consultorio:')) ?> <?= e(setting_l('address')) ?>
               <?php else: ?>
                 <?= e(__('Se redime en el consultorio')) ?>
               <?php endif; ?>

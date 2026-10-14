@@ -68,7 +68,7 @@ $selectedMethod = old('pago', array_key_first($methods) ?? '');
               <?php if ($pickupEnabled): ?>
                 <label class="option-card">
                   <input type="radio" name="entrega" value="recoger" <?= $delivery === 'recoger' ? 'checked' : '' ?> data-delivery>
-                  <div><strong><?= e(__('Recoger en el consultorio')) ?></strong><span><?= e(setting('address')) ?>, <?= e(setting('city')) ?>.</span></div>
+                  <div><strong><?= e(__('Recoger en el consultorio')) ?></strong><span><?= e(setting_l('address')) ?>, <?= e(setting('city')) ?>.</span></div>
                   <span class="price-tag"><?= e(__('Gratis')) ?></span>
                 </label>
               <?php endif; ?>

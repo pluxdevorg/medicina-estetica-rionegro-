@@ -84,7 +84,7 @@ $router->get('/contacto-medicina-estetica-rionegro/', function () {
     return view('pages/contacto', [
         'meta' => [
             'title' => __('Contacto'),
-            'description' => __('Agenda tu cita en Medicina Estética Rionegro: Calle 42 #56-39, CC Savanna Plaza, oficina 801, Rionegro, Antioquia.') . ' WhatsApp ' . setting('phone') . '.',
+            'description' => __('Agenda tu cita en Medicina Estética Rionegro: Calle 42 #56-39, Centro Empresarial Savanna Plaza, consultorio 801-802, frente a San Nicolás, Rionegro, Antioquia.') . ' WhatsApp ' . setting('phone') . '.',
         ],
         'transparentHeader' => true,
     ]);

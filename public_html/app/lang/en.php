@@ -294,13 +294,28 @@ return [
     'Toda la información de {tratamiento}: indicaciones, sesiones y cuidados.' => 'Everything about {tratamiento}: indications, sessions and aftercare.',
     'Sigue leyendo' => 'Keep reading',
     'Ver todos los artículos' => 'See all articles',
+    'Más consejos de la doctora en Instagram' => 'More tips from the doctor on Instagram',
+
+    // ---------------------------------------------------------------- Marca, Instagram y datos legales
+    'Cuerpo, rostro y cabello en su mejor versión' => 'Body, face and hair at their best',
+    'Escuchar antes de tratar' => 'Listening before treating',
+    'Resultados que respetan tus rasgos' => 'Results that respect your features',
+    'Decisiones basadas en evidencia científica' => 'Decisions based on scientific evidence',
+    'Más de {n} personas siguen a la Dra. Natalia Elejalde en Instagram' => 'More than {n} people follow Dr. Natalia Elejalde on Instagram',
+    'Sigue a la Dra. Natalia Elejalde en Instagram' => 'Follow Dr. Natalia Elejalde on Instagram',
+    'Consejos de cuidado, explicaciones de cada tratamiento y el día a día del consultorio.' => 'Skincare tips, explanations of each treatment and everyday life at the clinic.',
+    'Seguir en Instagram' => 'Follow on Instagram',
+    'Cómo llegar' => 'Get directions',
+    'Lee más opiniones en Google' => 'Read more reviews on Google',
+    'Registro profesional {n}' => 'Professional license {n}',
+    'Código REPS {n}' => 'REPS code {n}',
 
     // ---------------------------------------------------------------- Contacto
     'Visítanos' => 'Visit us',
     'Horario' => 'Opening hours',
     'Nuestro Consultorio' => 'Our Clinic',
     'Ubicación del consultorio en Google Maps' => 'Clinic location on Google Maps',
-    'Agenda tu cita en Medicina Estética Rionegro: Calle 42 #56-39, CC Savanna Plaza, oficina 801, Rionegro, Antioquia.' => 'Book your appointment at Aesthetic Medicine Rionegro: Calle 42 #56-39, Savanna Plaza Mall, office 801, Rionegro, Antioquia, Colombia.',
+    'Agenda tu cita en Medicina Estética Rionegro: Calle 42 #56-39, Centro Empresarial Savanna Plaza, consultorio 801-802, frente a San Nicolás, Rionegro, Antioquia.' => 'Book your appointment at Aesthetic Medicine Rionegro: Calle 42 #56-39, Savanna Plaza Business Center, office 801-802, across from San Nicolás, Rionegro, Antioquia, Colombia.',
 
     // ---------------------------------------------------------------- Búsqueda / errores / páginas
     'Resultados para “{q}”' => 'Results for “{q}”',

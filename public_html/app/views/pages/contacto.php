@@ -9,7 +9,10 @@ $mapUrl = 'https://maps.google.com/maps?q=' . rawurlencode((string) setting('map
       <div class="contact-card reveal">
         <div class="icon-circle"><?= icon('map-pin') ?></div>
         <h3><?= e(__('Visítanos')) ?></h3>
-        <p><?= e(setting('address')) ?><br><?= e(setting('city')) ?></p>
+        <p><?= e(setting_l('address')) ?><br><?= e(setting('city')) ?></p>
+        <?php if ($mapsLink = setting('google_maps_url')): ?>
+          <p><a class="link-arrow" href="<?= e($mapsLink) ?>" target="_blank" rel="noopener"><?= e(__('Cómo llegar')) ?> <?= icon('arrow-right') ?></a></p>
+        <?php endif; ?>
       </div>
       <div class="contact-card reveal">
         <div class="icon-circle"><?= icon('whatsapp') ?></div>

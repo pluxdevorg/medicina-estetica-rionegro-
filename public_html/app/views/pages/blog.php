@@ -53,4 +53,6 @@ $lead = $page === 1 && $posts ? array_shift($posts) : null;
   </div>
 </section>
 
+<?php partial('instagram-cta'); ?>
+
 <?php partial('contact-form', ['source' => '/blog/']); ?>

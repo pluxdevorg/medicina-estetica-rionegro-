@@ -65,10 +65,12 @@ $jsText = [
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Yeseva+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
-  <script type="application/ld+json"><?= json_encode([
+  <script type="application/ld+json"><?= json_encode(array_filter([
       '@context' => 'https://schema.org',
       '@type' => 'MedicalClinic',
       'name' => __('Medicina Estética Rionegro · Dra. Natalia Elejalde'),
+      'legalName' => setting('legal_name') ?: null,
+      'hasMap' => setting('google_maps_url') ?: null,
       'url' => absolute_url('/'),
       'logo' => absolute_url(media('2025/10/LOGO-DOC-CONTORNO.png')),
       'image' => absolute_url(media('2025/10/home-2-scaled.jpg')),
@@ -88,7 +90,7 @@ $jsText = [
           ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => 'Saturday', 'opens' => '08:00', 'closes' => '12:00'],
       ],
       'sameAs' => array_values(array_filter([setting('instagram'), setting('facebook'), setting('tiktok')])),
-  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+  ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
   <?php if ($gaId): ?>
   <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($gaId) ?>"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<?= e($gaId) ?>');</script>
@@ -205,7 +207,7 @@ $jsText = [
       <div>
         <h4><?= e(__('Contacto')) ?></h4>
         <ul class="footer-contact">
-          <li><?= icon('map-pin') ?><a href="<?= e(url('/contacto-medicina-estetica-rionegro/')) ?>"><?= e(setting('address')) ?>.<br><?= e(setting('city')) ?></a></li>
+          <li><?= icon('map-pin') ?><a href="<?= e(url('/contacto-medicina-estetica-rionegro/')) ?>"><?= e(setting_l('address')) ?>.<br><?= e(setting('city')) ?></a></li>
           <?php if ($email = setting('email')): ?><li><?= icon('mail') ?><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif; ?>
           <li><?= icon('phone') ?><a href="<?= e(phone_link()) ?>"><?= e(setting('phone')) ?></a></li>
           <li><?= icon('clock') ?><span><?= e(__('L-V')) ?> <?= e(setting('hours_weekdays')) ?><br><?= e(__('Sáb')) ?> <?= e(setting('hours_saturday')) ?></span></li>
@@ -239,7 +241,18 @@ $jsText = [
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <?= date('Y') ?> <?= e(__('Medicina Estética Rionegro · Dra. Natalia Elejalde. Todos los derechos reservados.')) ?></span>
+      <?php
+      // Datos legales y profesionales (Ajustes → Datos del negocio): dan confianza en un sitio de salud
+      $legal = array_filter([
+          (string) setting('legal_name'),
+          ($r = (string) setting('medical_registry')) !== '' ? __('Registro profesional {n}', ['n' => $r]) : '',
+          ($r = (string) setting('reps_code')) !== '' ? __('Código REPS {n}', ['n' => $r]) : '',
+      ]);
+      ?>
+      <div class="footer-copy">
+        <span>© <?= date('Y') ?> <?= e(__('Medicina Estética Rionegro · Dra. Natalia Elejalde. Todos los derechos reservados.')) ?></span>
+        <?php if ($legal): ?><span class="footer-legal"><?= e(implode(' · ', $legal)) ?></span><?php endif; ?>
+      </div>
       <nav aria-label="Legal">
         <a href="<?= e(url('/blog/')) ?>"><?= e(__('Blog')) ?></a>
         <a href="<?= e(url('/politica-de-privacidad/')) ?>"><?= e(__('Política de datos')) ?></a>

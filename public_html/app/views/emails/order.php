@@ -40,7 +40,7 @@ $h = 'style="color:#541f5c;font-family:Georgia,serif;font-weight:normal;margin:0
 
 <p style="font-size:14px"><strong style="color:#541f5c"><?= e(__('Entrega:')) ?></strong>
   <?php if ($o['delivery_method'] === 'envio'): ?><?= e($o['address']) ?>, <?= e($o['city']) ?>, <?= e($o['department']) ?>
-  <?php elseif ($o['delivery_method'] === 'recoger'): ?><?= e(__('Recoger en el consultorio (')) ?><?= e(setting('address')) ?>)
+  <?php elseif ($o['delivery_method'] === 'recoger'): ?><?= e(__('Recoger en el consultorio (')) ?><?= e(setting_l('address')) ?>)
   <?php else: ?><?= e(__('Paquete de tratamiento: agenda tus sesiones por WhatsApp.')) ?><?php endif; ?>
 </p>
 <?php if ($o['notes']): ?><p style="font-size:14px"><strong style="color:#541f5c"><?= e(__('Notas:')) ?></strong> <?= nl2br(e($o['notes'])) ?></p><?php endif; ?>

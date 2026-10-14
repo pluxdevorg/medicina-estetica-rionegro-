@@ -119,7 +119,9 @@ administrador (después puedes dejar `setup_key` vacía).
 
 ### 3.6 Ajustes del negocio (en el panel)
 `/admin/ajustes/`:
-- **Datos del negocio**: teléfono, WhatsApp, dirección, horario, redes sociales.
+- **Datos del negocio**: teléfono, WhatsApp, dirección, horario, redes sociales, enlace a la ficha de
+  Google Maps, seguidores de Instagram (para la invitación a seguirla), razón social, registro
+  profesional y código REPS (estos tres aparecen en el pie de página; vacíos no se muestran).
 - **Notificaciones**: correo donde llegan consultas y pedidos.
 - **Tienda y envíos**: costo de envío, envío gratis desde, recoger en consultorio.
 - **Métodos de pago**: datos bancarios para transferencias y Wompi (ver sección 4).
