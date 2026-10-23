@@ -14,55 +14,86 @@ $treatmentCategories = fn () => array_column(db()->fetchAll('SELECT id, name FRO
 $productCategories = fn () => array_column(db()->fetchAll('SELECT id, name FROM product_categories ORDER BY sort_order, name'), 'name', 'id');
 $treatmentsList = fn () => array_column(db()->fetchAll('SELECT id, title FROM treatments WHERE is_active = 1 ORDER BY title'), 'title', 'id');
 
+// Productos físicos y servicios (paquetes) comparten la tabla `products`; cada sección se filtra con 'scope'.
+$productBase = [
+    'order' => 'sort_order, name',
+    'search' => ['name', 'sku', 'brand'],
+    'timestamps' => true,
+    'view_url' => fn ($row) => '/producto/' . $row['slug'] . '/',
+    'filters' => [
+        'category_id' => ['label' => 'Categoría', 'options' => $productCategories],
+        'is_active' => ['label' => 'Estado', 'options' => ['1' => 'Visibles', '0' => 'Ocultos']],
+    ],
+    'can_delete' => function ($row) {
+        $used = (int) db()->fetchColumn('SELECT COUNT(*) FROM order_items WHERE product_id = ?', [$row['id']]);
+        return $used ? 'Este registro ya tiene pedidos. Mejor desactívalo (desmarca "Visible en la tienda") para conservar el historial.' : null;
+    },
+];
+
+$productFieldList = [
+    'name' => ['label' => 'Nombre del producto', 'type' => 'text', 'required' => true, 'list' => true],
+    'slug' => ['label' => 'URL amigable', 'type' => 'slug', 'source' => 'name', 'help' => 'Se genera sola a partir del nombre. Ej: crema-hidratante'],
+    'category_id' => ['label' => 'Categoría', 'type' => 'select', 'options' => $productCategories, 'nullable' => true, 'width' => 'half', 'list' => true],
+    'image' => ['label' => 'Imagen principal', 'type' => 'image', 'list' => true],
+    'gallery' => ['label' => 'Galería de imágenes adicionales', 'type' => 'gallery', 'table' => 'product_images', 'fk' => 'product_id'],
+    'price' => ['label' => 'Precio de venta (COP)', 'type' => 'money', 'required' => true, 'width' => 'third', 'list' => true],
+    'compare_price' => ['label' => 'Precio antes (tachado)', 'type' => 'money', 'nullable' => true, 'width' => 'third', 'help' => 'Opcional: para mostrar un descuento.'],
+    'sku' => ['label' => 'Referencia (SKU)', 'type' => 'text', 'max' => 80, 'width' => 'third'],
+    'manage_stock' => ['label' => 'Controlar inventario', 'type' => 'checkbox', 'default' => 1, 'width' => 'third'],
+    'stock' => ['label' => 'Unidades disponibles', 'type' => 'number', 'min' => 0, 'default' => 0, 'width' => 'third', 'list' => true],
+    'brand' => ['label' => 'Marca', 'type' => 'text', 'max' => 120, 'width' => 'third'],
+    'short_description' => ['label' => 'Descripción corta', 'type' => 'textarea', 'help' => 'Aparece junto al precio.'],
+    'description_html' => ['label' => 'Descripción completa', 'type' => 'html'],
+    'treatment_id' => ['label' => 'Tratamiento relacionado', 'type' => 'select', 'options' => $treatmentsList, 'nullable' => true, 'help' => 'Opcional: se mostrará también en la página de ese tratamiento.'],
+    'is_featured' => ['label' => 'Destacado en el inicio', 'type' => 'checkbox', 'width' => 'third', 'list' => true],
+    'is_active' => ['label' => 'Visible en la tienda', 'type' => 'checkbox', 'default' => 1, 'width' => 'third', 'list' => true],
+    'sort_order' => ['label' => 'Orden', 'type' => 'number', 'default' => 0, 'width' => 'third'],
+    'seo_title' => ['label' => 'Título SEO (Google)', 'type' => 'text', 'group' => 'SEO'],
+    'meta_description' => ['label' => 'Descripción para Google', 'type' => 'textarea', 'max' => 300, 'group' => 'SEO'],
+    'name_en' => ['label' => 'Nombre en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],
+    'short_description_en' => ['label' => 'Descripción corta en inglés', 'type' => 'textarea', 'group' => 'Versión en inglés'],
+    'description_html_en' => ['label' => 'Descripción completa en inglés', 'type' => 'html', 'group' => 'Versión en inglés'],
+    'seo_title_en' => ['label' => 'Título SEO en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],
+    'meta_description_en' => ['label' => 'Descripción para Google en inglés', 'type' => 'textarea', 'max' => 300, 'group' => 'Versión en inglés'],
+];
+
+$productFields = ['fisico' => $productFieldList, 'servicio' => $productFieldList];
+
+$productFields['fisico']['stock']['help'] = 'Se descuenta automáticamente con cada compra.';
+
+$serviceFields = &$productFields['servicio'];
+$serviceFields['name']['label'] = 'Nombre del servicio';
+$serviceFields['name']['help'] = 'Ej: Paquete Skin Luminous · 3 sesiones';
+$serviceFields['sku']['label'] = 'Referencia (opcional)';
+$serviceFields['manage_stock']['label'] = 'Limitar cupos (controlar inventario)';
+$serviceFields['manage_stock']['default'] = 0;
+$serviceFields['manage_stock']['help'] = 'Un servicio se compra en línea y se redime en el consultorio, no se envía. Normalmente no necesita inventario.';
+$serviceFields['stock']['label'] = 'Cupos disponibles';
+unset($serviceFields['brand']);
+unset($serviceFields);
+
 return [
 
     // ------------------------------------------------------------ Tienda
+    'servicios' => [
+        'table' => 'products',
+        'title' => 'Servicios',
+        'singular' => 'servicio',
+        'icon' => 'gift',
+        'group' => 'Tienda',
+        'scope' => ['product_type' => 'servicio'],
+        'fields' => $productFields['servicio'],
+    ] + $productBase,
+
     'productos' => [
         'table' => 'products',
         'title' => 'Productos',
         'singular' => 'producto',
         'icon' => 'bag',
         'group' => 'Tienda',
-        'order' => 'sort_order, name',
-        'search' => ['name', 'sku', 'brand'],
-        'timestamps' => true,
-        'view_url' => fn ($row) => '/producto/' . $row['slug'] . '/',
-        'filters' => [
-            'category_id' => ['label' => 'Categoría', 'options' => $productCategories],
-            'is_active' => ['label' => 'Estado', 'options' => ['1' => 'Visibles', '0' => 'Ocultos']],
-        ],
-        'fields' => [
-            'name' => ['label' => 'Nombre del producto', 'type' => 'text', 'required' => true, 'list' => true],
-            'slug' => ['label' => 'URL amigable', 'type' => 'slug', 'source' => 'name', 'help' => 'Se genera sola a partir del nombre. Ej: crema-hidratante'],
-            'product_type' => ['label' => 'Tipo', 'type' => 'select', 'options' => ['fisico' => 'Producto físico (se envía)', 'servicio' => 'Paquete / servicio (se redime en el consultorio)'], 'default' => 'fisico', 'width' => 'half'],
-            'category_id' => ['label' => 'Categoría', 'type' => 'select', 'options' => $productCategories, 'nullable' => true, 'width' => 'half', 'list' => true],
-            'image' => ['label' => 'Imagen principal', 'type' => 'image', 'list' => true],
-            'gallery' => ['label' => 'Galería de imágenes adicionales', 'type' => 'gallery', 'table' => 'product_images', 'fk' => 'product_id'],
-            'price' => ['label' => 'Precio de venta (COP)', 'type' => 'money', 'required' => true, 'width' => 'third', 'list' => true],
-            'compare_price' => ['label' => 'Precio antes (tachado)', 'type' => 'money', 'nullable' => true, 'width' => 'third', 'help' => 'Opcional: para mostrar un descuento.'],
-            'sku' => ['label' => 'Referencia (SKU)', 'type' => 'text', 'max' => 80, 'width' => 'third'],
-            'manage_stock' => ['label' => 'Controlar inventario', 'type' => 'checkbox', 'default' => 1, 'width' => 'third'],
-            'stock' => ['label' => 'Unidades disponibles', 'type' => 'number', 'default' => 0, 'width' => 'third', 'list' => true],
-            'brand' => ['label' => 'Marca', 'type' => 'text', 'max' => 120, 'width' => 'third'],
-            'short_description' => ['label' => 'Descripción corta', 'type' => 'textarea', 'help' => 'Aparece junto al precio.'],
-            'description_html' => ['label' => 'Descripción completa', 'type' => 'html'],
-            'treatment_id' => ['label' => 'Tratamiento relacionado', 'type' => 'select', 'options' => $treatmentsList, 'nullable' => true, 'help' => 'Opcional: el producto se mostrará también en la página de ese tratamiento.'],
-            'is_featured' => ['label' => 'Destacado en el inicio', 'type' => 'checkbox', 'width' => 'third', 'list' => true],
-            'is_active' => ['label' => 'Visible en la tienda', 'type' => 'checkbox', 'default' => 1, 'width' => 'third', 'list' => true],
-            'sort_order' => ['label' => 'Orden', 'type' => 'number', 'default' => 0, 'width' => 'third'],
-            'seo_title' => ['label' => 'Título SEO (Google)', 'type' => 'text', 'group' => 'SEO'],
-            'meta_description' => ['label' => 'Descripción para Google', 'type' => 'textarea', 'max' => 300, 'group' => 'SEO'],
-            'name_en' => ['label' => 'Nombre en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],
-            'short_description_en' => ['label' => 'Descripción corta en inglés', 'type' => 'textarea', 'group' => 'Versión en inglés'],
-            'description_html_en' => ['label' => 'Descripción completa en inglés', 'type' => 'html', 'group' => 'Versión en inglés'],
-            'seo_title_en' => ['label' => 'Título SEO en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],
-            'meta_description_en' => ['label' => 'Descripción para Google en inglés', 'type' => 'textarea', 'max' => 300, 'group' => 'Versión en inglés'],
-        ],
-        'can_delete' => function ($row) {
-            $used = (int) db()->fetchColumn('SELECT COUNT(*) FROM order_items WHERE product_id = ?', [$row['id']]);
-            return $used ? 'Este producto ya tiene pedidos. Mejor desactívalo (desmarca "Visible en la tienda") para conservar el historial.' : null;
-        },
-    ],
+        'scope' => ['product_type' => 'fisico'],
+        'fields' => $productFields['fisico'],
+    ] + $productBase,
 
     'categorias' => [
         'table' => 'product_categories',
@@ -98,14 +129,24 @@ return [
         'order' => 'created_at DESC',
         'search' => ['code', 'description'],
         'timestamps' => 'created',
+        'before_save' => function (array $data, ?array $old) {
+            $value = (float) ($data['discount_value'] ?? 0);
+            if ($value <= 0) {
+                throw new RuntimeException('El valor del descuento debe ser mayor que 0.');
+            }
+            if (($data['discount_type'] ?? 'percent') === 'percent' && $value > 100) {
+                throw new RuntimeException('Un descuento en porcentaje no puede superar 100.');
+            }
+            return $data;
+        },
         'fields' => [
             'code' => ['label' => 'Código', 'type' => 'text', 'max' => 50, 'required' => true, 'unique' => true, 'uppercase' => true, 'list' => true, 'width' => 'half', 'help' => 'Lo que escribe el cliente. Ej: PRIMERAVEZ'],
             'description' => ['label' => 'Descripción interna', 'type' => 'text', 'max' => 255, 'width' => 'half', 'list' => true],
             'discount_type' => ['label' => 'Tipo de descuento', 'type' => 'select', 'options' => ['percent' => 'Porcentaje (%)', 'fixed' => 'Valor fijo ($)'], 'default' => 'percent', 'width' => 'third'],
             'discount_value' => ['label' => 'Valor del descuento', 'type' => 'money', 'required' => true, 'width' => 'third', 'list' => true, 'help' => 'Ej: 10 para 10% o 20000 para $20.000'],
             'min_subtotal' => ['label' => 'Compra mínima', 'type' => 'money', 'default' => 0, 'width' => 'third'],
-            'max_uses' => ['label' => 'Usos máximos', 'type' => 'number', 'nullable' => true, 'width' => 'third', 'help' => 'Vacío = ilimitado'],
-            'used_count' => ['label' => 'Veces usado', 'type' => 'number', 'default' => 0, 'width' => 'third', 'list' => true],
+            'max_uses' => ['label' => 'Usos máximos', 'type' => 'number', 'min' => 0, 'nullable' => true, 'width' => 'third', 'help' => 'Vacío = ilimitado'],
+            'used_count' => ['label' => 'Veces usado', 'type' => 'number', 'min' => 0, 'default' => 0, 'width' => 'third', 'list' => true],
             'first_order_only' => ['label' => 'Solo primera compra', 'type' => 'checkbox', 'width' => 'third'],
             'starts_at' => ['label' => 'Válido desde', 'type' => 'datetime', 'nullable' => true, 'width' => 'half'],
             'expires_at' => ['label' => 'Válido hasta', 'type' => 'datetime', 'nullable' => true, 'width' => 'half', 'list' => true],
@@ -143,6 +184,7 @@ return [
             'has_page' => ['label' => 'Tiene página propia', 'type' => 'checkbox', 'default' => 1, 'width' => 'third', 'help' => 'Si se desmarca, la tarjeta abre WhatsApp.'],
             'is_featured' => ['label' => 'Destacado', 'type' => 'checkbox', 'width' => 'half'],
             'is_active' => ['label' => 'Visible', 'type' => 'checkbox', 'default' => 1, 'width' => 'half', 'list' => true],
+            'body_zones' => ['label' => 'Zonas del mapa corporal', 'type' => 'checkboxes', 'options' => BodyMap::zoneOptions(), 'help' => 'El tratamiento aparecerá en estas zonas del mapa corporal interactivo (/mapa-corporal/).', 'group' => 'Mapa corporal'],
             'seo_title' => ['label' => 'Título SEO (Google)', 'type' => 'text', 'group' => 'SEO'],
             'meta_description' => ['label' => 'Descripción para Google', 'type' => 'textarea', 'max' => 300, 'group' => 'SEO'],
             'title_en' => ['label' => 'Título en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],

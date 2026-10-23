@@ -113,7 +113,7 @@ final class Cart
         $discount = 0.0;
         $couponError = null;
         if (!empty($_SESSION['coupon'])) {
-            [$coupon, $couponError] = Coupons::validate($_SESSION['coupon'], $subtotal, auth_user()['email'] ?? null);
+            [$coupon, $couponError] = Coupons::validate($_SESSION['coupon'], $subtotal, auth_user()['email'] ?? null, auth_user()['phone'] ?? null);
             if ($coupon) {
                 $discount = Coupons::discountFor($coupon, $subtotal);
             } else {
@@ -148,7 +148,7 @@ final class Cart
 final class Coupons
 {
     /** @return array{0: ?array, 1: ?string} [cupón válido, mensaje de error] */
-    public static function validate(string $code, float $subtotal, ?string $email = null): array
+    public static function validate(string $code, float $subtotal, ?string $email = null, ?string $phone = null): array
     {
         $coupon = db()->fetch('SELECT * FROM coupons WHERE code = ? AND is_active = 1', [mb_strtoupper(trim($code))]);
         if (!$coupon) {
@@ -167,16 +167,83 @@ final class Coupons
         if ($subtotal < (float) $coupon['min_subtotal']) {
             return [null, __('Este cupón aplica para compras desde {monto}.', ['monto' => money($coupon['min_subtotal'])])];
         }
-        if ((int) $coupon['first_order_only'] && $email) {
-            $previous = (int) db()->fetchColumn(
-                "SELECT COUNT(*) FROM orders WHERE customer_email = ? AND payment_status = 'aprobado'",
-                [mb_strtolower($email)]
-            );
-            if ($previous > 0) {
-                return [null, __('Este cupón es exclusivo para tu primera compra.')];
-            }
+        if ((int) $coupon['first_order_only'] && ($email || $phone) && self::hasPriorOrder((string) $email, (string) $phone)) {
+            return [null, __('Este cupón es exclusivo para tu primera compra.')];
         }
         return [$coupon, null];
+    }
+
+    /**
+     * Correo normalizado SOLO para comparar: minúsculas, sin "+etiqueta" y,
+     * en Gmail, sin puntos (a.b+x@gmail.com = ab@gmail.com).
+     */
+    public static function normalizeEmail(string $email): string
+    {
+        $email = mb_strtolower(trim($email));
+        $at = strrpos($email, '@');
+        if ($at === false) {
+            return $email;
+        }
+        $local = substr($email, 0, $at);
+        $domain = substr($email, $at + 1);
+        $local = explode('+', $local, 2)[0];
+        if ($domain === 'gmail.com' || $domain === 'googlemail.com') {
+            $local = str_replace('.', '', $local);
+            $domain = 'gmail.com';
+        }
+        return $local . '@' . $domain;
+    }
+
+    /** Celular solo con dígitos y sin el indicativo 57 (vacío si tiene menos de 7 dígitos). */
+    private static function phoneKey(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone);
+        if (strlen($digits) === 12 && str_starts_with($digits, '57')) {
+            $digits = substr($digits, 2);
+        }
+        return strlen($digits) >= 7 ? $digits : '';
+    }
+
+    /** ¿Hay un pedido "vivo" (no cancelado ni con pago rechazado) del mismo correo o celular? */
+    private static function hasPriorOrder(string $email, string $phone): bool
+    {
+        $emailKey = self::normalizeEmail($email);
+        $phoneKey = self::phoneKey($phone);
+        $where = [];
+        $params = [];
+        if ($emailKey !== '' && str_contains($emailKey, '@')) {
+            // Prefiltro en SQL por inicial y dominio; la comparación exacta se hace en PHP
+            [$local, $domain] = explode('@', $emailKey, 2);
+            $esc = fn (string $v) => addcslashes($v, '\%_');
+            $domains = $domain === 'gmail.com' ? ['gmail.com', 'googlemail.com'] : [$domain];
+            $parts = [];
+            foreach ($domains as $d) {
+                $parts[] = 'customer_email LIKE ?';
+                $params[] = $esc(mb_substr($local, 0, 1)) . '%@' . $esc($d);
+            }
+            $where[] = '(' . implode(' OR ', $parts) . ')';
+        }
+        if ($phoneKey !== '') {
+            $clean = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', '')";
+            $where[] = "$clean LIKE ?";
+            $params[] = '%' . substr($phoneKey, -7);
+        }
+        if (!$where) {
+            return false;
+        }
+        $rows = db()->fetchAll(
+            "SELECT customer_email, customer_phone FROM orders WHERE status <> 'cancelado' AND payment_status <> 'rechazado' AND (" . implode(' OR ', $where) . ')',
+            $params
+        );
+        foreach ($rows as $row) {
+            if ($emailKey !== '' && self::normalizeEmail($row['customer_email']) === $emailKey) {
+                return true;
+            }
+            if ($phoneKey !== '' && self::phoneKey((string) $row['customer_phone']) === $phoneKey) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static function discountFor(array $coupon, float $subtotal): float

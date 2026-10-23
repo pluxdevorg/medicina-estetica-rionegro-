@@ -91,6 +91,7 @@ CREATE TABLE treatments (
   body_html_en      MEDIUMTEXT NULL,
   for_women         TINYINT(1) NOT NULL DEFAULT 1,
   for_men           TINYINT(1) NOT NULL DEFAULT 0,
+  body_zones        VARCHAR(64) NOT NULL DEFAULT '', -- Mapa corporal: ids de zona (1-13) separados por comas, ej. "5,6,7"
   has_page          TINYINT(1) NOT NULL DEFAULT 1,
   is_featured       TINYINT(1) NOT NULL DEFAULT 0,
   is_active         TINYINT(1) NOT NULL DEFAULT 1,
@@ -278,6 +279,7 @@ CREATE TABLE orders (
   order_number            VARCHAR(30)  NOT NULL,
   access_token            VARCHAR(64)  NOT NULL,
   lang                    VARCHAR(5)   NOT NULL DEFAULT 'es',
+  ip                      VARCHAR(45)  NULL,
   user_id                 INT UNSIGNED NULL,
   customer_name           VARCHAR(150) NOT NULL,
   customer_email          VARCHAR(190) NOT NULL,
@@ -309,7 +311,9 @@ CREATE TABLE orders (
   KEY idx_orders_status (status),
   KEY idx_orders_payment_status (payment_status),
   KEY idx_orders_reference (payment_reference),
-  KEY idx_orders_created (created_at)
+  KEY idx_orders_created (created_at),
+  KEY idx_orders_ip (ip, created_at),
+  KEY idx_orders_email (customer_email, payment_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS order_items;

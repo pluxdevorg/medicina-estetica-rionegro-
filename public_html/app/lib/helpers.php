@@ -47,8 +47,9 @@ function setting(string $key, mixed $default = ''): mixed
         }
     }
     $value = $cache[$key] ?? null;
-    if ($value === null || $value === '') {
-        // Los valores por defecto de app/admin/settings.php tienen prioridad
+    if ($value === null) {
+        // Solo si el ajuste nunca se guardó: valor por defecto de app/admin/settings.php.
+        // Un valor guardado vacío ('') se respeta (así "déjalo vacío para no mostrarlo" funciona).
         return setting_defaults()[$key] ?? $default;
     }
     return $value;
@@ -269,7 +270,17 @@ function e(mixed $value): string
 function input(string $key, mixed $default = ''): mixed
 {
     $value = $_POST[$key] ?? $_GET[$key] ?? $default;
+    if (is_array($value) && !is_array($default)) {
+        return $default; // ?q[]=x: se espera texto, no un array
+    }
     return is_string($value) ? trim($value) : $value;
+}
+
+/** Lee un parámetro que debe llegar como array (checkboxes name="campo[]"). */
+function input_array(string $key): array
+{
+    $value = $_POST[$key] ?? $_GET[$key] ?? [];
+    return is_array($value) ? $value : [];
 }
 
 function old(string $key, mixed $default = ''): mixed
@@ -355,7 +366,7 @@ function random_token(int $bytes = 32): string
 /** Número de WhatsApp en formato internacional, solo dígitos. */
 function whatsapp_number(): string
 {
-    return preg_replace('/\D+/', '', (string) setting('whatsapp', '573146962940'));
+    return preg_replace('/\D+/', '', (string) setting('whatsapp') ?: '573146962940');
 }
 
 function whatsapp_link(string $message = ''): string
@@ -366,7 +377,7 @@ function whatsapp_link(string $message = ''): string
 
 function phone_link(): string
 {
-    $digits = preg_replace('/\D+/', '', (string) setting('phone', '3146962940'));
+    $digits = preg_replace('/\D+/', '', (string) setting('phone') ?: '3146962940');
     return 'tel:+' . (strlen($digits) === 10 ? '57' . $digits : $digits);
 }
 
@@ -437,6 +448,12 @@ function abort(int $code = 404, string $message = ''): never
         echo view('errors/error', ['code' => $code, 'message' => $message, 'meta' => ['title' => 'Error', 'robots' => 'noindex']]);
     }
     exit;
+}
+
+/** URL de edición en el panel para un producto o servicio según su tipo. */
+function admin_product_url(int|string $id, ?string $type): string
+{
+    return '/admin/' . ($type === 'servicio' ? 'servicios' : 'productos') . '/' . (int) $id . '/editar/';
 }
 
 /** Ícono SVG en línea desde assets/img/icons.svg (sprite). */

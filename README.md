@@ -69,7 +69,9 @@ Natalia Elejalde/
     ├── actualizacion-ingles.sql ← SOLO si ya habías importado una versión anterior sin inglés
     ├── correcciones-ortografia.sql ← SOLO si ya habías importado seed.sql antes de las correcciones de ortografía
     ├── nuevos-servicios.sql ← SOLO si ya habías importado seed.sql antes de agregar INPURE, Liftera 2.0 y Lipo AI
-    └── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
+    ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
+    ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
+    └── actualizacion-pagos.sql ← SOLO si ya habías importado schema.sql antes del límite de pedidos por IP (obligatorio antes de subir esta versión)
 ```
 
 ---
@@ -147,12 +149,32 @@ avisa mientras haya productos de ejemplo visibles.
 ## 4. Activar pagos con Wompi
 
 1. Crea la cuenta de comercio en https://comercios.wompi.co (Bancolombia).
-2. En *Desarrolladores* copia: **llave pública**, **secreto de integridad** y **secreto de eventos**.
-3. En *Desarrolladores → URL de eventos* registra:
-   `https://medicinaesteticarionegro.com/pago/wompi/eventos/`
-4. En `/admin/ajustes/` → *Métodos de pago*: activa Wompi y pega las llaves.
-5. Prueba primero con las llaves de **pruebas** (`pub_test_...`, sin cobro real) y una tarjeta de
-   prueba de Wompi; cuando funcione, cambia a las llaves de **producción** (`pub_prod_...`).
+2. En *Desarrolladores* copia: **llave pública** (`pub_test_...` / `pub_prod_...`), **secreto de
+   integridad** (`test_integrity_...` / `prod_integrity_...`) y **secreto de eventos**
+   (`test_events_...` / `prod_events_...`). La llave privada (`prv_...`) no se usa en este sitio.
+3. En *Desarrolladores → URL de eventos* registra la URL **por separado para cada ambiente**
+   (Pruebas y Producción). En producción: `https://medicinaesteticarionegro.com/pago/wompi/eventos/`
+   (con https, sin `www`, y sin redirecciones: Wompi exige respuesta 200 directa).
+4. En `/admin/ajustes/` → *Métodos de pago*: activa Wompi y pega las tres llaves. Si falta alguna,
+   Ajustes lo avisa y no se ofrece el pago en línea.
+5. Prueba primero con las llaves de **pruebas** (sin cobro real); cuando funcione, reemplaza las
+   **tres** llaves por las de **producción** (son distintas) y registra la URL de eventos de producción.
+
+**Datos de prueba (sandbox):**
+- Tarjeta aprobada `4242 4242 4242 4242`; rechazada `4111 1111 1111 1111` (cualquier fecha futura y CVC de 3 dígitos). Cualquier otra tarjeta termina en ERROR.
+- Nequi: `3991111111` aprueba, `3992222222` rechaza.
+- PSE: elige el banco de prueba que aprueba o el que rechaza.
+- Documentación: https://docs.wompi.co/en/docs/colombia/datos-de-prueba-en-sandbox/
+
+**Probar el webhook en local** (Wompi necesita una URL pública con https):
+1. `winget install --id Cloudflare.cloudflared`
+2. Con el sitio corriendo en `http://localhost:8000`: `cloudflared tunnel --url http://localhost:8000`
+   (muestra una URL `https://xxxx.trycloudflare.com`, sin crear cuenta).
+3. En Wompi (ambiente Pruebas) registra `https://xxxx.trycloudflare.com/pago/wompi/eventos/`.
+   La URL cambia cada vez que reinicias el túnel. El regreso del cliente (`redirect-url`) funciona
+   con `localhost` porque lo hace el navegador.
+4. PHP necesita un certificado raíz (`curl.cainfo` y `openssl.cafile` en `php.ini`, con `cacert.pem`
+   de https://curl.se/ca/cacert.pem) para consultar la API de Wompi desde local.
 
 Cómo funciona: el cliente paga en la página segura de Wompi; al volver, el sitio consulta el
 estado directamente a Wompi y además recibe la confirmación por el webhook (firmada). Los pedidos
@@ -240,6 +262,15 @@ Todos los artículos muestran al final una nota de que son informativos y no ree
 ```php
 $router->get('/promociones/', fn () => view('pages/promociones', ['meta' => ['title' => 'Promociones']]));
 ```
+
+---
+
+### Mapa corporal interactivo
+
+- **Ruta:** `/mapa-corporal/` (también en inglés, `/en/mapa-corporal/`). Está en el sitemap.
+- **Bases de datos ya existentes:** importa una sola vez `database/mapa-corporal.sql` (añade la columna `treatments.body_zones` y asigna las zonas iniciales). Las instalaciones nuevas ya lo traen en `schema.sql` y `seed.sql`.
+- **Asignar zonas:** en el panel, *Tratamientos* → editar → grupo **Mapa corporal**, marca las zonas (1–13) donde debe aparecer el tratamiento. Los productos vinculados al tratamiento se muestran junto a él si la tienda está activa.
+- **Fotogramas del visor 360°:** `public_html/assets/bodymap/frames/`.
 
 ---
 

@@ -149,6 +149,8 @@ textarea { resize: vertical; }
 .switch input:checked + span::after { transform: translateX(18px); }
 .switch input:focus-visible + span { outline: 2px solid var(--rosa); outline-offset: 2px; }
 .check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; margin: 6px 0; }
+.checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 16px; margin-top: 4px; }
+.checkbox-grid .check-inline { margin: 4px 0; cursor: pointer; }
 .image-field { display: flex; gap: 16px; align-items: flex-start; }
 .image-preview { width: 120px; height: 120px; border-radius: 12px; overflow: hidden; background: var(--fondo); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--gris); font-size: 28px; border: 1px dashed #ddd2d8; }
 .image-preview img { width: 100%; height: 100%; object-fit: cover; }

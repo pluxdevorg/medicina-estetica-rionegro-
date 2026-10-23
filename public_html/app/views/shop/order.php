@@ -9,7 +9,7 @@ $o = $order;
 $paid = $o['payment_status'] === 'aprobado';
 $failed = $o['payment_status'] === 'rechazado';
 $cancelled = $o['status'] === 'cancelado';
-$canRetry = $o['payment_method'] === 'wompi' && !$paid && !$cancelled && Wompi::enabled() && Orders::gatewayStatus($o) !== 'PENDING';
+$canRetry = $o['payment_method'] === 'wompi' && !$paid && !$cancelled && (float) $o['total'] > 0 && Wompi::enabled() && Orders::gatewayStatus($o) !== 'PENDING';
 
 if ($paid) {
     [$iconName, $iconClass, $headline] = ['check', '', __('¡Gracias por tu compra!')];

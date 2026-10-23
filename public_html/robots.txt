@@ -6,5 +6,11 @@ Disallow: /mi-cuenta/
 Disallow: /pedido/
 Disallow: /pago/
 Disallow: /buscar/
+Disallow: /en/carrito/
+Disallow: /en/finalizar-compra/
+Disallow: /en/mi-cuenta/
+Disallow: /en/pedido/
+Disallow: /en/pago/
+Disallow: /en/buscar/
 
 Sitemap: https://medicinaesteticarionegro.com/sitemap.xml

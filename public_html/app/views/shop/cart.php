@@ -2,9 +2,15 @@
 /** @var array $summary */
 $s = $summary;
 ?>
-<section class="section" style="padding-top:60px">
+<?php partial('page-hero', [
+    'title' => __('Carrito de compras'),
+    'image' => '2025/10/home-2-scaled.jpg',
+    'variant' => 'lila',
+    'crumbs' => [[__('Inicio'), '/'], [__('Tienda'), '/tienda/'], [__('Carrito de compras')]],
+]); ?>
+
+<section class="section">
   <div class="container">
-    <h1 style="font-size:clamp(2rem,4vw,3rem)"><?= e(__('Carrito de compras')) ?></h1>
 
     <?php if (!$s['lines']): ?>
       <div class="empty-state mt-4">

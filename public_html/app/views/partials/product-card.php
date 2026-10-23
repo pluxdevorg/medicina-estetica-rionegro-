@@ -8,7 +8,7 @@ $name = tr($p, 'name');
   <div class="media">
     <div class="labels">
       <?php if ($discount): ?><span class="label-sale">-<?= $discount ?>%</span><?php endif; ?>
-      <?php if ($p['product_type'] === 'servicio'): ?><span class="label-type"><?= e(__('Paquete')) ?></span><?php endif; ?>
+      <?php if ($p['product_type'] === 'servicio'): ?><span class="label-type"><?= icon('sparkle') ?><?= e(__('Paquete')) ?></span><?php else: ?><span class="label-type"><?= icon('truck') ?><?= e(__('Envío')) ?></span><?php endif; ?>
       <?php if (!$inStock): ?><span class="label-out"><?= e(__('Agotado')) ?></span><?php endif; ?>
     </div>
     <img src="<?= e(media($p['image'], 'img/producto.svg')) ?>" alt="<?= e($name) ?>" loading="lazy" width="400" height="400">

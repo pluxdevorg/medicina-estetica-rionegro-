@@ -12,7 +12,7 @@ $max = max(1, max($salesByDay));
 $total30 = array_sum($salesByDay);
 ?>
 <?php if ($demoProducts): ?>
-  <div class="notice notice-warning"><?= icon('alert') ?><div><strong>Tienes <?= $demoProducts ?> productos de ejemplo visibles.</strong> Son productos con referencia “DEMO-”. Edita sus precios y fotos o desactívalos antes de anunciar la tienda. <a href="<?= e(url('/admin/productos/?q=DEMO-')) ?>">Revisar productos de ejemplo →</a></div></div>
+  <div class="notice notice-warning"><?= icon('alert') ?><div><strong>Tienes <?= $demoProducts ?> productos de ejemplo visibles.</strong> Son productos con referencia “DEMO-”. Edita sus precios y fotos o desactívalos antes de anunciar la tienda. <a href="<?= e(url('/admin/servicios/?q=DEMO-')) ?>">Revisar servicios →</a> <a href="<?= e(url('/admin/productos/?q=DEMO-')) ?>">Revisar productos →</a></div></div>
 <?php endif; ?>
 <?php if (!$wompiReady): ?>
   <div class="notice"><?= icon('credit-card') ?><div><strong>Pagos en línea desactivados.</strong> Activa Wompi en <a href="<?= e(url('/admin/ajustes/#pagos')) ?>">Ajustes → Métodos de pago</a> para recibir tarjetas, PSE y Nequi. Mientras tanto la tienda acepta transferencia y pedidos por WhatsApp.</div></div>
@@ -22,7 +22,7 @@ $total30 = array_sum($salesByDay);
 <?php endif; ?>
 
 <div class="stats">
-  <div class="stat"><span class="stat-label">Ventas del mes</span><strong><?= money($stats['sales_month']) ?></strong><small><?= $stats['orders_month'] ?> pedidos pagados</small></div>
+  <div class="stat"><span class="stat-label">Ventas del mes</span><strong><?= money($stats['sales_month']) ?></strong><small><?= $stats['orders_month'] ?> <?= $stats['orders_month'] === 1 ? 'pedido pagado' : 'pedidos pagados' ?></small></div>
   <div class="stat"><span class="stat-label">Pedidos por gestionar</span><strong><?= $stats['pending'] ?></strong><small><a href="<?= e(url('/admin/pedidos/?estado=nuevo')) ?>">Ver nuevos →</a></small></div>
   <div class="stat"><span class="stat-label">Pedidos hoy</span><strong><?= $stats['orders_today'] ?></strong><small>Todos los estados</small></div>
   <div class="stat"><span class="stat-label">Mensajes sin leer</span><strong><?= $stats['messages'] ?></strong><small><a href="<?= e(url('/admin/mensajes/')) ?>">Ver mensajes →</a></small></div>
@@ -84,13 +84,14 @@ $total30 = array_sum($salesByDay);
     <?php if ($lowStock): ?>
       <ul class="list">
         <?php foreach ($lowStock as $p): ?>
-          <li><a href="<?= e(url('/admin/productos/' . $p['id'] . '/editar/')) ?>"><?= e($p['name']) ?></a><span class="badge <?= (int) $p['stock'] <= 0 ? 'badge-danger' : 'badge-warning' ?>"><?= (int) $p['stock'] ?> und.</span></li>
+          <li><a href="<?= e(url(admin_product_url($p['id'], $p['product_type'] ?? 'fisico'))) ?>"><?= e($p['name']) ?></a><span class="badge <?= (int) $p['stock'] <= 0 ? 'badge-danger' : 'badge-warning' ?>"><?= (int) $p['stock'] ?> und.</span></li>
         <?php endforeach; ?>
       </ul>
     <?php else: ?>
       <p class="muted">Todo el inventario está en buen nivel.</p>
     <?php endif; ?>
     <div class="quick-links">
+      <a class="btn btn-sm" href="<?= e(url('/admin/servicios/nuevo/')) ?>"><?= icon('plus') ?> Nuevo servicio</a>
       <a class="btn btn-sm" href="<?= e(url('/admin/productos/nuevo/')) ?>"><?= icon('plus') ?> Nuevo producto</a>
       <a class="btn btn-light btn-sm" href="<?= e(url('/admin/cupones/nuevo/')) ?>"><?= icon('tag') ?> Nuevo cupón</a>
       <a class="btn btn-light btn-sm" href="<?= e(url('/admin/tratamientos/')) ?>"><?= icon('sparkle') ?> Editar tratamientos</a>

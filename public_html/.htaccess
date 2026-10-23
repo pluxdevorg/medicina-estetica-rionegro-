@@ -12,6 +12,9 @@ AddDefaultCharset UTF-8
   RewriteBase /
 
   # Forzar HTTPS y dominio sin "www" (descomenta cuando el SSL esté activo)
+  # IMPORTANTE: la URL de eventos de Wompi (POST) no puede redirigirse (un 301 haría fallar la
+  # notificación). Por eso se excluye; regístrala en Wompi ya con https y sin "www".
+  # RewriteCond %{REQUEST_URI} !^/pago/wompi/eventos/
   # RewriteCond %{HTTPS} off [OR]
   # RewriteCond %{HTTP_HOST} ^www\. [NC]
   # RewriteRule ^ https://medicinaesteticarionegro.com%{REQUEST_URI} [L,R=301]

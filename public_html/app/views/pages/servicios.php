@@ -46,6 +46,9 @@ $basePath = request_path();
   </div>
 </section>
 
+<!-- Mapa corporal -->
+<?php partial('bodymap-banner', ['sex' => $audience === 'el' ? 'hombre' : 'mujer']); ?>
+
 <!-- Portafolio -->
 <section class="section" id="portafolio" style="padding-top:20px">
   <div class="container">

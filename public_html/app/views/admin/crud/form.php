@@ -9,7 +9,7 @@ $cfg = $crud->config();
 $base = '/admin/' . $crud->key() . '/';
 $action = $row ? $base . $row['id'] . '/editar/' : $base . 'nuevo/';
 $groups = [];
-foreach ($cfg['fields'] as $name => $field) {
+foreach ($crud->formFields() as $name => $field) {
     $groups[$field['group'] ?? 'Información'][$name] = $field;
 }
 
@@ -54,6 +54,14 @@ $renderField = function (string $name, array $f) use ($row, $gallery): string {
             }
             echo '</select>';
             break;
+        case 'checkboxes':
+            $picked = is_array($value) ? array_map('strval', $value) : array_filter(array_map('trim', explode(',', (string) $value)), 'strlen');
+            echo '<label>' . e($f['label']) . '</label><div class="checkbox-grid">';
+            foreach (AdminCrud::options($f) as $k => $opt) {
+                echo '<label class="check-inline"><input type="checkbox" name="' . e($name) . '[]" value="' . e($k) . '"' . (in_array((string) $k, $picked, true) ? ' checked' : '') . '> ' . e($opt) . '</label>';
+            }
+            echo '</div>';
+            break;
         case 'checkbox':
             echo '<label class="switch"><input type="checkbox" id="' . e($id) . '" name="' . e($name) . '" value="1"' . ((int) $value ? ' checked' : '') . '><span></span>' . e($f['label']) . '</label>';
             $label = '';
@@ -76,7 +84,7 @@ $renderField = function (string $name, array $f) use ($row, $gallery): string {
             echo $label . '<input type="password" id="' . e($id) . '" name="' . e($name) . '" autocomplete="new-password" minlength="8"' . ($row ? '' : ' required') . '>';
             break;
         case 'slug':
-            echo $label . '<input type="text" id="' . e($id) . '" name="' . e($name) . '" value="' . e($value) . '" data-slug-source="f-' . e($f['source']) . '" pattern="[a-z0-9-]*">';
+            echo $label . '<input type="text" id="' . e($id) . '" name="' . e($name) . '" value="' . e($value) . '" data-slug-source="f-' . e($f['source']) . '" pattern="[a-z0-9\-]*">';
             break;
         case 'image':
             echo $label . '<div class="image-field">';

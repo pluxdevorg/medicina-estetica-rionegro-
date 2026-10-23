@@ -33,7 +33,7 @@ $waMsg = 'Hola ' . explode(' ', $o['customer_name'])[0] . ', te escribimos de Me
           <?php foreach ($items as $it): ?>
             <tr>
               <td>
-                <?php if ($it['product_id']): ?><a href="<?= e(url('/admin/productos/' . $it['product_id'] . '/editar/')) ?>"><?= e($it['product_name']) ?></a><?php else: ?><?= e($it['product_name']) ?><?php endif; ?>
+                <?php if ($it['product_id']): ?><a href="<?= e(url(admin_product_url($it['product_id'], $it['product_type'] ?? 'fisico'))) ?>"><?= e($it['product_name']) ?></a><?php else: ?><?= e($it['product_name']) ?><?php endif; ?>
                 <?php if ($it['sku']): ?><br><small class="muted">Ref: <?= e($it['sku']) ?></small><?php endif; ?>
                 <?php if ($it['product_type'] === 'servicio'): ?> <span class="badge badge-primary">Paquete</span><?php endif; ?>
               </td>

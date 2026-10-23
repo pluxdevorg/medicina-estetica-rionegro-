@@ -20,6 +20,12 @@ $altEs = absolute_url($path, 'es');
 $altEn = absolute_url($path, 'en');
 $gaId = preg_replace('/[^A-Z0-9-]/', '', (string) setting('google_analytics_id'));
 $pixelId = preg_replace('/\D/', '', (string) setting('meta_pixel_id'));
+// Assets por página (opcional): la vista se renderiza ANTES que el layout y sus variables locales no llegan
+// aquí, así que una vista los declara con $GLOBALS['page_assets'] = ['styles' => ['css/x.css'], 'scripts' => ['js/x.js']];
+// y una ruta puede pasar $styles / $scripts en los datos de view(). Ambas fuentes se combinan.
+$pageAssets = (array) ($GLOBALS['page_assets'] ?? []);
+$pageStyles = array_values(array_unique(array_merge((array) ($styles ?? []), (array) ($pageAssets['styles'] ?? []))));
+$pageScripts = array_values(array_unique(array_merge((array) ($scripts ?? []), (array) ($pageAssets['scripts'] ?? []))));
 $jsText = [
     'added' => __('Producto agregado.'),
     'addError' => __('No se pudo agregar.'),
@@ -65,6 +71,8 @@ $jsText = [
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Yeseva+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
+  <?php foreach ($pageStyles as $css): ?><link rel="stylesheet" href="<?= asset($css) ?>">
+  <?php endforeach; ?>
   <script type="application/ld+json"><?= json_encode(array_filter([
       '@context' => 'https://schema.org',
       '@type' => 'MedicalClinic',
@@ -139,6 +147,7 @@ $jsText = [
               <li><a href="<?= e(url('/servicios-medicina-estetica-rionegro/')) ?>"><?= e(__('Todos los servicios')) ?></a></li>
               <li><a href="<?= e(url('/servicios-para-ella-medicina-estetica-rionegro/')) ?>"><?= e(__('Servicios para Ella')) ?></a></li>
               <li><a href="<?= e(url('/servicios-para-el-medicina-estetica-rionegro/')) ?>"><?= e(__('Servicios para Él')) ?></a></li>
+              <li><a href="<?= e(url('/mapa-corporal/')) ?>"><?= e(__('Mapa corporal interactivo')) ?></a></li>
               <li class="divider" role="separator"></li>
               <?php foreach ($categoriesMenu as $cat): ?>
                 <li><a href="<?= e(url('/servicios-medicina-estetica-rionegro/?categoria=' . $cat['slug'])) ?>#portafolio"><?= e(tr($cat, 'name')) ?></a></li>
@@ -219,6 +228,7 @@ $jsText = [
           <?php foreach ($categoriesMenu as $cat): ?>
             <li><a href="<?= e(url('/servicios-medicina-estetica-rionegro/?categoria=' . $cat['slug'])) ?>#portafolio"><?= e(tr($cat, 'name')) ?></a></li>
           <?php endforeach; ?>
+          <li><a href="<?= e(url('/mapa-corporal/')) ?>"><?= e(__('Mapa corporal interactivo')) ?></a></li>
         </ul>
       </div>
       <div>
@@ -277,5 +287,7 @@ $jsText = [
 
 <script>window.APP = { csrf: <?= json_encode(Auth::csrfToken()) ?>, base: <?= json_encode(base_path()) ?>, lang: <?= json_encode(I18n::get()) ?>, t: <?= json_encode($jsText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> };</script>
 <script src="<?= asset('js/main.js') ?>" defer></script>
+<?php foreach ($pageScripts as $js): ?><script src="<?= asset($js) ?>" defer></script>
+<?php endforeach; ?>
 </body>
 </html>

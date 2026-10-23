@@ -32,6 +32,7 @@ require APP_PATH . '/lib/Wompi.php';
 require APP_PATH . '/lib/Orders.php';
 require APP_PATH . '/lib/Content.php';
 require APP_PATH . '/lib/GoogleReviews.php';
+require APP_PATH . '/lib/BodyMap.php';
 
 date_default_timezone_set((string) config('timezone', 'America/Bogota'));
 mb_internal_encoding('UTF-8');

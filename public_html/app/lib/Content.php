@@ -151,8 +151,18 @@ final class Content
 
     // ------------------------------------------------------------- Tienda
 
-    public static function productCategories(bool $withCounts = false): array
+    public static function productCategories(bool $withCounts = false, ?string $type = null): array
     {
+        if ($withCounts && in_array($type, ['servicio', 'fisico'], true)) {
+            return db()->fetchAll(
+                'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.product_type = :t) AS product_count
+                 FROM product_categories c
+                 WHERE c.is_active = 1
+                   AND EXISTS (SELECT 1 FROM products p2 WHERE p2.category_id = c.id AND p2.is_active = 1 AND p2.product_type = :t2)
+                 ORDER BY c.sort_order, c.name',
+                ['t' => $type, 't2' => $type]
+            );
+        }
         if (!$withCounts) {
             return db()->fetchAll('SELECT * FROM product_categories WHERE is_active = 1 ORDER BY sort_order, name');
         }
@@ -193,6 +203,10 @@ final class Content
         if (!empty($filters['category_id'])) {
             $where[] = 'p.category_id = :cat';
             $params['cat'] = (int) $filters['category_id'];
+        }
+        if (!empty($filters['type']) && in_array($filters['type'], ['servicio', 'fisico'], true)) {
+            $where[] = 'p.product_type = :ptype';
+            $params['ptype'] = $filters['type'];
         }
         if (!empty($filters['q'])) {
             $where[] = '(p.name LIKE :q1 OR p.short_description LIKE :q2 OR p.brand LIKE :q3 OR p.sku LIKE :q4 OR p.name_en LIKE :q5 OR p.short_description_en LIKE :q6)';

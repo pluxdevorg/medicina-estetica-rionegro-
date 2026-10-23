@@ -35,6 +35,20 @@ $router->get('/nosotros-medicina-estetica-rionegro/', function () {
     ]);
 });
 
+
+// ------------------------------------------------------------------ Mapa corporal interactivo
+$router->get('/mapa-corporal/', function () {
+    return view('pages/mapa-corporal', [
+        'zones' => BodyMap::zonesForView(),
+        'shopEnabled' => setting('shop_enabled', '1') === '1',
+        'meta' => [
+            'title' => __('Mapa corporal interactivo'),
+            'description' => __('Explora tu cuerpo en 360°, elige las zonas que quieres mejorar y descubre los tratamientos indicados para cada una.'),
+        ],
+        'transparentHeader' => true,
+    ]);
+});
+
 // ------------------------------------------------------------------ Servicios
 $servicesPage = function (?string $audience) {
     return function () use ($audience) {
@@ -254,6 +268,7 @@ $router->get('/sitemap.xml', function () {
         ['/servicios-para-ella-medicina-estetica-rionegro/', '0.8'],
         ['/servicios-para-el-medicina-estetica-rionegro/', '0.8'],
         ['/contacto-medicina-estetica-rionegro/', '0.8'],
+        ['/mapa-corporal/', '0.8'],
     ];
     foreach (db()->fetchAll('SELECT slug FROM treatments WHERE is_active = 1 AND has_page = 1 ORDER BY sort_order') as $t) {
         $urls[] = ['/' . $t['slug'] . '/', '0.7'];

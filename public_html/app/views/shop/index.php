@@ -13,12 +13,19 @@ $basePath = $category ? '/tienda/categoria/' . $category['slug'] . '/' : '/tiend
 $query = function (array $changes) use ($filters, $basePath): string {
     $params = array_filter([
         'q' => $filters['q'],
+        'tipo' => $filters['tipo'],
         'orden' => $filters['sort'],
     ] + [], fn ($v) => $v !== '' && $v !== null);
     $params = array_merge($params, $changes);
     $params = array_filter($params, fn ($v) => $v !== '' && $v !== null && $v !== 1);
     return url($basePath) . ($params ? '?' . http_build_query($params) : '');
 };
+$countBase = ['category_id' => $filters['category_id'], 'q' => $filters['q']];
+$typeCounts = [
+    '' => Content::countProducts($countBase),
+    'servicios' => Content::countProducts($countBase + ['type' => 'servicio']),
+    'productos' => Content::countProducts($countBase + ['type' => 'fisico']),
+];
 ?>
 <?php partial('page-hero', [
     'title' => $category ? tr($category, 'name') : __('Tienda'),
@@ -34,7 +41,7 @@ $query = function (array $changes) use ($filters, $basePath): string {
       <div class="shop-notice"><?= icon('truck') ?><span><?= e($notice) ?></span></div>
     <?php endif; ?>
 
-    <div class="shop-layout">
+    <div class="shop-layout" data-shop-results>
       <aside class="shop-sidebar">
         <form action="<?= e(url($basePath)) ?>" method="get" role="search">
           <h4><?= e(__('Buscar')) ?></h4>
@@ -42,14 +49,15 @@ $query = function (array $changes) use ($filters, $basePath): string {
             <label class="sr-only" for="shop-q"><?= e(__('Buscar productos')) ?></label>
             <input id="shop-q" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="<?= e(__('Buscar productos…')) ?>">
             <?php if ($filters['sort']): ?><input type="hidden" name="orden" value="<?= e($filters['sort']) ?>"><?php endif; ?>
+            <?php if ($filters['tipo']): ?><input type="hidden" name="tipo" value="<?= e($filters['tipo']) ?>"><?php endif; ?>
           </div>
         </form>
         <div>
           <h4><?= e(__('Categorías')) ?></h4>
           <ul class="cat-list">
-            <li><a class="<?= !$category ? 'is-active' : '' ?>" href="<?= e(url('/tienda/')) ?>"><?= e(__('Todos los productos')) ?></a></li>
+            <li><a class="<?= !$category ? 'is-active' : '' ?>" href="<?= e(url('/tienda/') . ($filters['tipo'] ? '?tipo=' . $filters['tipo'] : '')) ?>"><?= e(__('Todos los productos')) ?></a></li>
             <?php foreach ($categories as $c): ?>
-              <li><a class="<?= ($category['slug'] ?? '') === $c['slug'] ? 'is-active' : '' ?>" href="<?= e(url('/tienda/categoria/' . $c['slug'] . '/')) ?>"><?= e(tr($c, 'name')) ?> <small><?= (int) $c['product_count'] ?></small></a></li>
+              <li><a class="<?= ($category['slug'] ?? '') === $c['slug'] ? 'is-active' : '' ?>" href="<?= e(url('/tienda/categoria/' . $c['slug'] . '/') . ($filters['tipo'] ? '?tipo=' . $filters['tipo'] : '')) ?>"><?= e(tr($c, 'name')) ?> <small><?= (int) $c['product_count'] ?></small></a></li>
             <?php endforeach; ?>
           </ul>
         </div>
@@ -61,10 +69,34 @@ $query = function (array $changes) use ($filters, $basePath): string {
       </aside>
 
       <div>
+        <nav class="shop-types" aria-label="<?= e(__('Tipo')) ?>">
+          <?php foreach ([
+              '' => [__('Todo'), 'grid', ''],
+              'servicios' => [__('Servicios'), 'sparkle', __('Paquetes de tratamientos que redimes en el consultorio')],
+              'productos' => [__('Productos'), 'bag', __('Cuidado en casa, envío a toda Colombia')],
+          ] as $key => [$label, $ico, $desc]): ?>
+            <?php $on = $filters['tipo'] === $key; ?>
+            <a class="shop-type<?= $key === '' ? ' is-all' : '' ?><?= $on ? ' is-active' : '' ?>" href="<?= e($query(['tipo' => $key, 'pagina' => 1])) ?>"<?= $on ? ' aria-current="true"' : '' ?>>
+              <span class="shop-type-ico"><?= icon($ico) ?></span>
+              <span class="shop-type-text">
+                <span class="shop-type-title"><?= e($label) ?> <small class="shop-type-count"><?= (int) $typeCounts[$key] ?></small></span>
+                <?php if ($desc): ?><span class="shop-type-desc"><?= e($desc) ?></span><?php endif; ?>
+              </span>
+              <span class="shop-type-check"><?= icon('check') ?></span>
+            </a>
+          <?php endforeach; ?>
+        </nav>
         <div class="shop-toolbar">
-          <p class="mb-0"><?= e($total === 1 ? __('1 producto') : __('{n} productos', ['n' => $total])) ?><?= $filters['q'] !== '' ? ' ' . e(__('para “{q}”', ['q' => $filters['q']])) : '' ?></p>
+          <p class="mb-0"><?php
+            if ($filters['tipo'] === 'servicios') {
+                echo e($total === 1 ? __('1 servicio') : __('{n} servicios', ['n' => $total]));
+            } else {
+                echo e($total === 1 ? __('1 producto') : __('{n} productos', ['n' => $total]));
+            }
+          ?><?= $filters['q'] !== '' ? ' ' . e(__('para “{q}”', ['q' => $filters['q']])) : '' ?></p>
           <form action="<?= e(url($basePath)) ?>" method="get">
             <?php if ($filters['q'] !== ''): ?><input type="hidden" name="q" value="<?= e($filters['q']) ?>"><?php endif; ?>
+            <?php if ($filters['tipo']): ?><input type="hidden" name="tipo" value="<?= e($filters['tipo']) ?>"><?php endif; ?>
             <label class="sr-only" for="orden"><?= e(__('Ordenar')) ?></label>
             <select id="orden" name="orden" data-autosubmit>
               <option value=""><?= e(__('Ordenar: destacados')) ?></option>

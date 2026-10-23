@@ -3,6 +3,14 @@
  * Campos de la pantalla /admin/ajustes/ agrupados por pestaña.
  * Tipos: text, textarea, email, number, money, checkbox, secret, image.
  */
+$wompiWarning = '';
+try {
+    if (setting('wompi_enabled', '0') === '1' && ($missing = Wompi::missingKeys())) {
+        $wompiWarning = 'ATENCIÓN: Wompi está activado pero falta: ' . implode(', ', $missing) . '. Mientras tanto no se ofrecerá el pago en línea.';
+    }
+} catch (Throwable) {
+}
+
 return [
     'negocio' => [
         'title' => 'Datos del negocio',
@@ -18,7 +26,7 @@ return [
             'maps_query'       => ['label' => 'Búsqueda en Google Maps', 'default' => 'Doctora Natalia Elejalde S.A.S, Calle 42 #56-39, Centro Empresarial Savanna Plaza, Rionegro, Antioquia', 'help' => 'Texto que se muestra en el mapa de contacto. Con el nombre exacto de la ficha de Google, el mapa marca el consultorio.'],
             'google_maps_url'  => ['label' => 'Enlace a la ficha de Google Maps', 'default' => 'https://maps.app.goo.gl/sYLWBuQwHgPn7ktc7', 'help' => 'Se usa en los botones "Cómo llegar" y "Ver reseñas en Google". En Google Maps: Compartir → Copiar vínculo.'],
             'instagram'        => ['label' => 'Instagram (URL)', 'default' => 'https://www.instagram.com/medicinaesteticarionegro/'],
-            'instagram_followers' => ['label' => 'Seguidores en Instagram', 'type' => 'number', 'default' => '90000', 'help' => 'Número aproximado, ej. 90000. Se muestra redondeado ("más de 90 mil"). Actualízalo de vez en cuando o déjalo vacío para no mostrar la cifra.'],
+            'instagram_followers' => ['label' => 'Seguidores en Instagram', 'type' => 'number', 'nullable' => true, 'default' => '90000', 'help' => 'Número aproximado, ej. 90000. Se muestra redondeado ("más de 90 mil"). Actualízalo de vez en cuando o déjalo vacío para no mostrar la cifra.'],
             'facebook'         => ['label' => 'Facebook (URL)'],
             'tiktok'           => ['label' => 'TikTok (URL)'],
             'hours_weekdays'   => ['label' => 'Horario lunes a viernes', 'default' => '08:00 am – 06:00 pm'],
@@ -47,15 +55,16 @@ return [
             'pickup_enabled'          => ['label' => 'Permitir recoger en el consultorio', 'type' => 'checkbox', 'default' => '1'],
             'low_stock_threshold'     => ['label' => 'Alerta de inventario bajo (unidades)', 'type' => 'number', 'default' => '3'],
             'pending_order_hours'     => ['label' => 'Cancelar pagos en línea no completados después de (horas)', 'type' => 'number', 'default' => '48'],
+            'pending_manual_order_hours' => ['label' => 'Cancelar pedidos sin pago (transferencia, WhatsApp, contra entrega) después de (horas)', 'type' => 'number', 'default' => '72', 'help' => '0 = nunca. Libera el inventario reservado.'],
         ],
     ],
     'pagos' => [
         'title' => 'Métodos de pago',
         'fields' => [
-            'wompi_enabled'          => ['label' => 'Activar pagos en línea con Wompi', 'type' => 'checkbox', 'default' => '0'],
-            'wompi_public_key'       => ['label' => 'Wompi · Llave pública', 'help' => 'Empieza por pub_prod_ (producción) o pub_test_ (pruebas).'],
-            'wompi_integrity_secret' => ['label' => 'Wompi · Secreto de integridad', 'type' => 'secret', 'help' => 'En el panel de Wompi: Desarrolladores → Secretos para integración técnica.'],
-            'wompi_events_secret'    => ['label' => 'Wompi · Secreto de eventos', 'type' => 'secret', 'help' => 'URL de eventos a configurar en Wompi: https://TU-DOMINIO/pago/wompi/eventos/'],
+            'wompi_enabled'          => ['label' => 'Activar pagos en línea con Wompi', 'type' => 'checkbox', 'default' => '0', 'help' => trim($wompiWarning . ' Las llaves de pruebas y de producción son distintas: al pasar de un ambiente a otro reemplaza las TRES (llave pública, secreto de integridad y secreto de eventos).')],
+            'wompi_public_key'       => ['label' => 'Wompi · Llave pública', 'help' => 'Empieza por pub_test_ (pruebas, sin cobro real) o pub_prod_ (producción).'],
+            'wompi_integrity_secret' => ['label' => 'Wompi · Secreto de integridad', 'type' => 'secret', 'help' => 'En Wompi: Desarrolladores → Secretos para integración técnica. Empieza por test_integrity_ o prod_integrity_.'],
+            'wompi_events_secret'    => ['label' => 'Wompi · Secreto de eventos', 'type' => 'secret', 'help' => 'Empieza por test_events_ o prod_events_. La URL de eventos (https://TU-DOMINIO/pago/wompi/eventos/) se registra en Wompi por separado para Pruebas y para Producción.'],
             'pay_transfer_enabled'   => ['label' => 'Aceptar transferencia bancaria', 'type' => 'checkbox', 'default' => '1'],
             'bank_details'           => ['label' => 'Datos para transferencia', 'type' => 'textarea', 'default' => "Banco: \nTipo de cuenta: \nNúmero: \nTitular: \nNIT/CC: \nEnvía el comprobante por WhatsApp indicando tu número de pedido."],
             'pay_cod_enabled'        => ['label' => 'Aceptar pago contra entrega', 'type' => 'checkbox', 'default' => '0'],

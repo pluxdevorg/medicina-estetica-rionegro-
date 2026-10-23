@@ -4,8 +4,8 @@
  */
 final class Auth
 {
-    private const MAX_ATTEMPTS_EMAIL = 6;  // intentos fallidos permitidos por cuenta...
-    private const MAX_ATTEMPTS_IP = 15;    // ...y por dirección IP...
+    private const MAX_ATTEMPTS_EMAIL = 6;  // intentos fallidos permitidos por cuenta DESDE UNA MISMA IP...
+    private const MAX_ATTEMPTS_IP = 15;    // ...y en total por dirección IP (así nadie bloquea la cuenta de otra persona)...
     private const WINDOW_MINUTES = 15;     // ...dentro de esta ventana de tiempo
 
     public static function user(): ?array
@@ -64,8 +64,8 @@ final class Auth
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
             db()->update('users', ['password_hash' => password_hash($password, PASSWORD_DEFAULT)], 'id = :id', ['id' => $user['id']]);
         }
-        // Solo se limpian los intentos de ESTA cuenta; los de la IP vencen solos
-        db()->delete('login_attempts', 'email = :email', ['email' => $email]);
+        // Solo se limpian los intentos de ESTA cuenta desde ESTA IP; el resto vence solo
+        db()->delete('login_attempts', 'email = :email AND ip = :ip', ['email' => $email, 'ip' => client_ip()]);
         return $user;
     }
 
@@ -74,8 +74,28 @@ final class Auth
         $since = date('Y-m-d H:i:s', time() - self::WINDOW_MINUTES * 60);
         db()->delete('login_attempts', 'created_at < :d', ['d' => date('Y-m-d H:i:s', time() - 86400)]);
         $byIp = (int) db()->fetchColumn('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND created_at >= ?', [client_ip(), $since]);
-        $byEmail = (int) db()->fetchColumn('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND created_at >= ?', [$email, $since]);
+        $byEmail = (int) db()->fetchColumn('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND ip = ? AND created_at >= ?', [$email, client_ip(), $since]);
         return $byIp >= self::MAX_ATTEMPTS_IP || $byEmail >= self::MAX_ATTEMPTS_EMAIL;
+    }
+
+    /**
+     * Límite por IP para formularios públicos (registro, recuperar contraseña).
+     * Reutiliza login_attempts con ip = "<bucket>:<ip>" (no cuenta para el límite de inicio de sesión).
+     * Devuelve true si aún puede intentar (y registra el intento) o false si superó $max en $windowMinutes.
+     */
+    public static function throttle(string $bucket, int $max, int $windowMinutes = 60): bool
+    {
+        $key = substr($bucket . ':' . client_ip(), 0, 45);
+        db()->delete('login_attempts', 'created_at < :d', ['d' => date('Y-m-d H:i:s', time() - 86400)]);
+        $count = (int) db()->fetchColumn(
+            'SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND created_at >= ?',
+            [$key, date('Y-m-d H:i:s', time() - $windowMinutes * 60)]
+        );
+        if ($count >= $max) {
+            return false;
+        }
+        db()->insert('login_attempts', ['ip' => $key, 'email' => null, 'created_at' => now()]);
+        return true;
     }
 
     public static function requireLogin(): array

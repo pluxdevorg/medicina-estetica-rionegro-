@@ -12,7 +12,7 @@
 $cfg = $crud->config();
 $base = '/admin/' . $crud->key() . '/';
 $columns = array_filter($cfg['fields'], fn ($f) => !empty($f['list']));
-$canDuplicate = in_array($crud->key(), ['productos', 'tratamientos', 'cupones'], true);
+$canDuplicate = in_array($crud->key(), ['productos', 'servicios', 'tratamientos', 'cupones'], true);
 $qs = function (array $extra) use ($q, $activeFilters): string {
     $params = ['q' => $q];
     foreach ($activeFilters as $k => $v) {

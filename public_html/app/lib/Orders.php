@@ -20,10 +20,11 @@ final class Orders
         'reembolsado' => 'Reembolsado',
     ];
 
-    public static function paymentMethods(): array
+    /** $allowOnline = false oculta el pago en línea (p. ej. pedidos de $0, que Wompi no puede cobrar). */
+    public static function paymentMethods(bool $allowOnline = true): array
     {
         $methods = [];
-        if (Wompi::enabled()) {
+        if ($allowOnline && Wompi::enabled()) {
             $methods['wompi'] = [
                 'label' => __('Pago en línea (Wompi)'),
                 'description' => __('Tarjeta de crédito o débito, PSE, Nequi, Bancolombia y más. Pago 100% seguro.'),
@@ -61,6 +62,26 @@ final class Orders
     }
 
     /**
+     * Límite de pedidos para que nadie bloquee el inventario con pedidos falsos:
+     * máximo 5 pedidos por hora por IP y 3 pedidos pendientes por correo.
+     * Lanza UserFacingException con un mensaje amable si se supera.
+     */
+    public static function assertCanOrder(string $email): void
+    {
+        $perIp = (int) db()->fetchColumn(
+            'SELECT COUNT(*) FROM orders WHERE ip = ? AND created_at > ?',
+            [client_ip(), date('Y-m-d H:i:s', time() - 3600)]
+        );
+        $pending = (int) db()->fetchColumn(
+            "SELECT COUNT(*) FROM orders WHERE customer_email = ? AND payment_status = 'pendiente' AND status <> 'cancelado'",
+            [mb_strtolower($email)]
+        );
+        if ($perIp >= 5 || $pending >= 3) {
+            throw new UserFacingException(__('Has hecho varios pedidos seguidos o tienes pedidos pendientes de pago. Completa o espera a que se resuelvan los anteriores, o escríbenos por WhatsApp y te ayudamos.'));
+        }
+    }
+
+    /**
      * Crea el pedido a partir del carrito. Descuenta inventario dentro de
      * una transacción para evitar vender más unidades de las disponibles.
      */
@@ -69,6 +90,10 @@ final class Orders
         $summary = Cart::summary($deliveryMethod);
         if (!$summary['lines']) {
             throw new UserFacingException(__('Tu carrito está vacío.'));
+        }
+
+        if ($paymentMethod === 'wompi' && (float) $summary['total'] <= 0) {
+            throw new UserFacingException(__('El pago en línea no está disponible para pedidos sin valor a pagar. Elige otro método de pago.'));
         }
 
         return db()->transaction(function (Database $db) use ($summary, $customer, $paymentMethod, $deliveryMethod) {
@@ -92,6 +117,7 @@ final class Orders
                 'access_token'      => random_token(24),
                 'user_id'           => auth_user()['id'] ?? null,
                 'lang'              => I18n::get(),
+                'ip'                => client_ip(),
                 'customer_name'     => $customer['name'],
                 'customer_email'    => mb_strtolower($customer['email']),
                 'customer_phone'    => $customer['phone'],
@@ -281,27 +307,58 @@ final class Orders
     }
 
     /**
-     * Cancela pedidos con pago en línea que llevan demasiado tiempo pendientes
-     * y libera su inventario. Se ejecuta de forma perezosa (sin cron).
+     * Cancela pedidos sin pagar que llevan demasiado tiempo pendientes y libera
+     * su inventario y cupón. Wompi: 'pending_order_hours'; transferencia, WhatsApp
+     * y contra entrega: 'pending_manual_order_hours' (0 = nunca). El plazo cuenta
+     * desde la última actividad del pedido (updated_at: creación, reintento de
+     * pago o evento de la pasarela), no desde created_at. No se envía correo al
+     * cliente (igual que antes con Wompi).
      */
     public static function expireStale(): void
     {
-        $hours = max(1, (int) setting('pending_order_hours', 48));
-        $limit = date('Y-m-d H:i:s', time() - $hours * 3600);
-        $stale = db()->fetchAll(
-            "SELECT * FROM orders WHERE payment_method = 'wompi' AND payment_status = 'pendiente' AND status = 'nuevo' AND created_at < ?",
-            [$limit]
-        );
-        foreach ($stale as $order) {
-            $cancelled = db()->query(
-                "UPDATE orders SET status = 'cancelado', updated_at = ? WHERE id = ? AND status = 'nuevo' AND payment_status = 'pendiente'",
-                [now(), (int) $order['id']]
-            )->rowCount() === 1;
-            if (!$cancelled) {
+        $groups = [
+            ['hours' => max(1, (int) setting('pending_order_hours', 48)), 'methods' => ['wompi'], 'label' => 'pago no completado'],
+            ['hours' => max(0, (int) setting('pending_manual_order_hours', 72)), 'methods' => ['transferencia', 'whatsapp', 'contraentrega'], 'label' => 'pedido sin pago ni confirmación'],
+        ];
+        foreach ($groups as $g) {
+            if ($g['hours'] <= 0) {
                 continue;
             }
-            self::restoreStock($order);
-            self::history((int) $order['id'], 'Cancelado automáticamente: pago no completado en ' . $hours . ' horas', 'Sistema');
+            $limit = date('Y-m-d H:i:s', time() - $g['hours'] * 3600);
+            $in = implode(',', array_fill(0, count($g['methods']), '?'));
+            $stale = db()->fetchAll(
+                "SELECT * FROM orders WHERE payment_method IN ($in) AND payment_status = 'pendiente' AND status = 'nuevo' AND COALESCE(updated_at, created_at) < ?",
+                array_merge($g['methods'], [$limit])
+            );
+            foreach ($stale as $order) {
+                $cancelled = db()->query(
+                    "UPDATE orders SET status = 'cancelado', updated_at = ? WHERE id = ? AND status = 'nuevo' AND payment_status = 'pendiente' AND COALESCE(updated_at, created_at) < ?",
+                    [now(), (int) $order['id'], $limit]
+                )->rowCount() === 1;
+                if (!$cancelled) {
+                    continue;
+                }
+                self::restoreStock($order);
+                self::history((int) $order['id'], 'Cancelado automáticamente: ' . $g['label'] . ' en ' . $g['hours'] . ' horas', 'Sistema');
+            }
+        }
+    }
+
+    /**
+     * Versión para las rutas públicas (tienda, carrito, checkout): ejecuta
+     * expireStale() como máximo una vez cada 10 minutos y nunca rompe la página.
+     */
+    public static function expireStaleLazy(): void
+    {
+        try {
+            $last = (int) db()->fetchColumn("SELECT setting_value FROM settings WHERE setting_key = 'last_expire_check'");
+            if (time() - $last < 600) {
+                return;
+            }
+            save_setting('last_expire_check', (string) time());
+            self::expireStale();
+        } catch (Throwable $e) {
+            log_error('expireStaleLazy: ' . $e->getMessage());
         }
     }
 

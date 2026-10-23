@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Medicina Estética Rionegro · Mapa corporal interactivo
+   --------------------------------------------------------------------------
+   Estilos de la página /mapa-corporal/ (se carga solo ahí desde el layout).
+   Todo usa el prefijo .bm- y las variables de :root de main.css.
+   1. Estructura        4. Panel de zona y tratamientos
+   2. Visor 360°        5. Mi plan (tarjeta / barra móvil)
+   3. Leyenda de zonas  6. Confianza
+   ========================================================================== */
+
+.bm-root [hidden] { display: none !important; }
+
+/* 1. Estructura ----------------------------------------------------------- */
+.bm-section { padding-top: 60px; }
+.bm-app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+.bm-col-title { font-family: var(--font-texto); font-weight: 500; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--rosa); margin: 0 0 14px; }
+
+@media (min-width: 760px) {
+  .bm-app { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 36px; }
+  .bm-stage-col { position: sticky; top: 100px; }
+}
+@media (min-width: 1100px) {
+  .bm-app { grid-template-columns: 340px minmax(0, 1fr) 280px; gap: 30px; }
+  /* Columna central angosta: la leyenda va en una sola columna, más compacta */
+  .bm-app .bm-legend button { min-height: 38px; padding-top: 5px; padding-bottom: 5px; }
+}
+
+/* Marca numerada (leyenda, panel y plan) */
+.bm-num {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center;
+  border: 2px solid var(--rosa); background: #fff; color: var(--morado); font-size: 12px; font-weight: 600; line-height: 1;
+  transition: background var(--transicion), color var(--transicion);
+}
+.bm-num-lg { width: 46px; height: 46px; font-size: 18px; border-width: 2px; background: var(--rosa); color: #fff; box-shadow: 0 8px 20px rgba(231, 130, 160, .35); }
+
+/* El nombre cambia según el modelo elegido (mujer / hombre) */
+.bm-root[data-sexo="mujer"] [data-name="hombre"],
+.bm-root[data-sexo="hombre"] [data-name="mujer"] { display: none; }
+
+/* 2. Visor 360° ----------------------------------------------------------- */
+.bm-sex {
+  display: flex; width: fit-content; margin: 0 auto 16px; padding: 4px; gap: 2px;
+  background: #fff; border: 1px solid var(--borde); border-radius: 40px; box-shadow: var(--sombra);
+}
+.bm-sex button {
+  border: 0; background: transparent; padding: 9px 26px; border-radius: 30px; cursor: pointer;
+  font-family: var(--font-texto); font-size: 14px; font-weight: 500; color: var(--morado-texto);
+  transition: background var(--transicion), color var(--transicion);
+}
+.bm-sex button:hover { color: var(--rosa); }
+.bm-sex button.is-active { background: var(--rosa); color: #fff; }
+
+.bm-stage { background: var(--crema); border-radius: var(--radio); box-shadow: var(--sombra); overflow: hidden; }
+.bm-visor {
+  position: relative; aspect-ratio: 9 / 16; margin: 0 auto; cursor: grab; touch-action: pan-y;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  /* Ancho limitado por el alto de la ventana para que el modelo entero quepa en pantalla */
+  width: min(100%, max(240px, calc((100vh - 230px) * .5625)));
+  width: min(100%, max(240px, calc((100svh - 230px) * .5625)));
+}
+.bm-visor.is-dragging { cursor: grabbing; }
+.bm-visor:focus-visible { outline: 2px solid var(--rosa); outline-offset: -3px; border-radius: var(--radio); }
+/* Los fotogramas tienen fondo gris claro: se aclaran y se funden con el crema del contenedor */
+.bm-visor canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  mix-blend-mode: multiply; filter: brightness(1.095);
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 66%, transparent 100%);
+}
+.bm-root[data-sexo="hombre"] .bm-visor canvas { filter: brightness(1.04); }
+.bm-visor svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Pines: hotspots discretos (sin número). Núcleo 9px + anillo translúcido 20px; el área táctil es el círculo invisible r=20 */
+.bm-pin { cursor: pointer; transition: opacity .12s linear; }
+.bm-pin-hit { fill: transparent; }
+.bm-pin-in { transform-box: fill-box; transform-origin: center; transition: transform .18s ease; }
+.bm-pin-ring { fill: rgba(255, 255, 255, .5); transition: fill .15s, stroke .15s; }
+.bm-pin-dot { fill: var(--rosa); stroke: #fff; stroke-width: 2; transition: fill .15s; filter: drop-shadow(0 1px 2px rgba(84, 31, 92, .22)); }
+.bm-pin-ping { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: bm-ping 1.7s ease-out .9s 3 both; }
+@keyframes bm-ping { 0% { transform: scale(.8); opacity: .85; } 100% { transform: scale(2.6); opacity: 0; } }
+.bm-pin.is-hover .bm-pin-in { transform: scale(1.3); }
+.bm-pin.is-plan .bm-pin-ring { fill: var(--rosa-claro); stroke: rgba(231, 130, 160, .55); stroke-width: 1; }
+.bm-pin.is-active .bm-pin-ring { fill: #fff; stroke: none; }
+.bm-pin.is-active .bm-pin-dot { fill: var(--morado); }
+.bm-pin.is-active .bm-pin-in { transform: scale(1.15); }
+.bm-pin.is-active.is-hover .bm-pin-in { transform: scale(1.3); }
+
+/* Etiqueta de la zona (hover o activa) */
+.bm-tip {
+  position: absolute; z-index: 3; left: 50%; top: 0; transform: translate(-50%, calc(-100% - 16px)); pointer-events: none;
+  display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 6px 13px 6px 8px;
+  background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(84, 31, 92, .16);
+  font-family: var(--font-texto); font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--morado);
+  opacity: 0; transition: opacity .15s linear;
+}
+.bm-tip.is-on { opacity: 1; }
+.bm-tip::after {
+  content: ""; position: absolute; top: 100%; left: calc(50% + var(--bm-arrow, 0px)); width: 9px; height: 9px;
+  background: #fff; transform: translate(-50%, -5px) rotate(45deg); border-radius: 0 0 2px 0;
+}
+.bm-tip-num { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--rosa-claro); color: var(--rosa); font-size: 11px; font-weight: 600; }
+
+.bm-halo { fill: var(--rosa); opacity: 0; pointer-events: none; transition: opacity .15s linear; }
+.bm-halo.is-plan { opacity: .38; }
+.bm-halo.is-active { fill: var(--lila); opacity: .3; }
+.bm-halo.is-hover { opacity: .22; }
+
+.bm-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font-size: 12px; font-weight: 400; color: var(--morado-texto); background: rgba(255, 255, 255, .88); padding: 4px 14px; border-radius: 20px;
+  box-shadow: 0 4px 14px rgba(84, 31, 92, .08); transition: opacity .3s;
+}
+.bm-root.bm-used .bm-hint { opacity: 0; visibility: hidden; }
+.bm-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; pointer-events: none; }
+.bm-progress i { display: block; height: 100%; width: 0; background: var(--rosa); transition: width .2s; }
+
+.bm-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 14px 10px; background: #fff; border-top: 1px solid var(--borde); }
+.bm-controls button {
+  border: 1px solid var(--borde); background: #fff; border-radius: 30px; padding: 8px 14px; cursor: pointer;
+  font-family: var(--font-texto); font-size: 13px; font-weight: 400; color: var(--morado-texto);
+  transition: all var(--transicion);
+}
+.bm-controls button:hover { border-color: var(--rosa); color: var(--rosa); }
+.bm-controls button.is-active { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+
+/* 3. Leyenda de zonas ----------------------------------------------------- */
+/* Tarjeta con grupos por región; cada zona es una fila uniforme */
+.bm-legend { list-style: none; margin: 0; padding: 20px 20px 6px; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); }
+.bm-legend ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 8px; }
+.bm-legend-group { padding-bottom: 18px; }
+.bm-legend-group + .bm-legend-group { padding-top: 18px; border-top: 1px solid var(--borde); }
+.bm-legend-group-title { display: block; margin: 0 0 10px 2px; font-size: 11.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--gris); }
+.bm-legend button {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-height: 44px; padding: 7px 12px 7px 10px; cursor: pointer;
+  border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 12px; background: transparent;
+  font-family: var(--font-texto); font-size: 14px; font-weight: 400; line-height: 1.3; color: var(--morado-texto); text-align: left;
+  transition: border-color var(--transicion), background var(--transicion), color var(--transicion);
+}
+.bm-legend .bm-num { width: 22px; height: 22px; border: 0; background: var(--rosa-claro); color: var(--rosa); font-size: 12px; }
+.bm-legend-name { flex: 1; min-width: 0; }
+.bm-legend button:hover { background: var(--rosa-claro); color: var(--morado); }
+.bm-legend button.is-active { background: var(--rosa-claro); border-left-color: var(--morado); color: var(--morado); font-weight: 500; }
+.bm-legend button.is-plan .bm-num { background: var(--rosa); color: #fff; }
+.bm-legend .bm-chevron { flex: none; font-size: 12px; color: var(--gris); opacity: .55; transform: rotate(-90deg); }
+.bm-legend .bm-check { display: none; flex: none; color: var(--rosa); font-size: 14px; }
+.bm-legend button.is-plan .bm-check { display: inline-block; }
+.bm-legend button.is-plan .bm-chevron { display: none; }
+
+/* 4. Panel de zona y tratamientos ----------------------------------------- */
+.bm-panel { margin-top: 24px; }
+.bm-zone-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 46px 28px;
+  border: 1px dashed var(--rosa); border-radius: var(--radio); background: var(--crema);
+}
+.bm-zone-empty .icon { font-size: 30px; color: var(--rosa); }
+.bm-zone-empty p { margin: 0; max-width: 340px; font-size: 14.5px; }
+
+.bm-zone { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); padding: 28px; scroll-margin-top: calc(var(--header-h) + 12px); }
+.bm-zone-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.bm-zone-title { font-size: clamp(1.4rem, 2.4vw, 1.8rem); margin: 0; }
+.bm-zone-view { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--rosa); }
+.bm-zone-none { margin-top: 14px; padding: 22px; border-radius: 14px; background: var(--crema); }
+.bm-zone-none p { margin: 0 0 16px; font-size: 14.5px; }
+
+.bm-treat { padding: 22px 0; border-top: 1px solid var(--borde); }
+.bm-treats .bm-treat:first-child { margin-top: 14px; }
+.bm-treat-top { display: flex; gap: 16px; align-items: flex-start; }
+.bm-treat-img { flex: none; width: 72px; height: 72px; border-radius: 14px; object-fit: cover; background: var(--rosa-claro); }
+.bm-treat h4 { font-family: var(--font-texto); font-weight: 500; font-size: 16px; line-height: 1.4; margin: 0 0 4px; }
+.bm-treat p { margin: 0; font-size: 14px; line-height: 1.65; }
+.bm-treat-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 14px; }
+
+.bm-interest {
+  display: inline-flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-texto); font-size: 13.5px; font-weight: 500; color: var(--morado);
+}
+.bm-interest-box { width: 22px; height: 22px; display: inline-grid; place-items: center; border: 1.5px solid var(--rosa); border-radius: 7px; background: #fff; color: transparent; font-size: 12px; transition: background var(--transicion), color var(--transicion); }
+.bm-interest:hover .bm-interest-box { background: var(--rosa-claro); }
+.bm-interest.is-on .bm-interest-box { background: var(--rosa); color: #fff; }
+
+.bm-packs { display: grid; gap: 10px; margin-top: 16px; }
+.bm-pack { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 12px 14px; border-radius: 14px; background: var(--crema); }
+.bm-pack > img { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.bm-pack.is-out > img { filter: grayscale(.6); opacity: .8; }
+.bm-pack-info { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bm-pack-type { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--rosa); }
+.bm-pack-info a { font-size: 14.5px; font-weight: 500; line-height: 1.4; color: var(--morado); }
+.bm-pack-info a:hover { color: var(--rosa); }
+.bm-pack-form { margin: 0; }
+
+.bm-treat-note { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; font-size: 13.5px; color: var(--gris); }
+.bm-treat-note .icon { color: var(--rosa); margin-top: 4px; }
+.bm-treat-note a { color: var(--rosa); font-weight: 500; }
+.bm-treat-note a:hover { color: var(--morado); }
+
+.bm-zone-foot { margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--borde); }
+.bm-zone-toggle { background: transparent; color: var(--rosa); }
+.bm-zone-toggle:hover { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+.bm-zone-toggle.is-on { background: var(--morado); border-color: var(--morado); color: #fff; }
+.bm-zone-toggle.is-on:hover { background: var(--rosa); border-color: var(--rosa); }
+.bm-zone-toggle:not(.is-on) .bm-ico-remove, .bm-zone-toggle.is-on .bm-ico-add { display: none; }
+
+/* 5. Mi plan -------------------------------------------------------------- */
+/* Escritorio: tarjeta fija a la derecha. Menos de 1100px: barra inferior con hoja desplegable. */
+.bm-plan {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; background: #fff;
+  border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(84, 31, 92, .2);
+  transform: translateY(105%); transition: transform .35s ease;
+}
+.bm-plan.is-visible { transform: none; }
+.bm-plan-toggle {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 15px 24px; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-texto); font-size: 15px; font-weight: 500; color: var(--morado);
+}
+.bm-plan-toggle > .icon:first-child { color: var(--rosa); font-size: 18px; }
+.bm-badge { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--rosa); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 24px; text-align: center; }
+.bm-chev { margin-left: auto; transition: transform var(--transicion); }
+.bm-plan-toggle[aria-expanded="true"] .bm-chev { transform: rotate(180deg); }
+.bm-plan-body { display: none; padding: 0 22px 22px; max-height: 62vh; max-height: 62svh; overflow-y: auto; }
+.bm-plan.is-open .bm-plan-body { display: block; }
+.bm-plan-title { display: none; }
+
+.bm-plan-count { margin: 0 0 12px; font-size: 13px; font-weight: 500; color: var(--rosa); }
+.bm-plan-empty { margin: 0; font-size: 14px; }
+.bm-plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.bm-plan-zone-head { display: flex; align-items: center; gap: 10px; }
+.bm-plan-zone-head strong { flex: 1; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--morado); }
+.bm-plan-zone .bm-num { width: 24px; height: 24px; background: var(--rosa); color: #fff; font-size: 11.5px; }
+.bm-plan-treats { list-style: none; margin: 6px 0 0 34px; padding: 0; display: grid; gap: 2px; font-size: 13px; line-height: 1.45; }
+.bm-plan-treats li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.bm-plan-treats .is-note { font-style: italic; color: var(--gris); }
+.bm-x { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--gris); font-size: 18px; line-height: 1; cursor: pointer; transition: background var(--transicion), color var(--transicion); }
+.bm-x:hover { background: var(--rosa-claro); color: var(--rosa); }
+
+.bm-plan-actions { display: grid; gap: 10px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--borde); }
+.bm-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px; border: 0; background: none; cursor: pointer; font-family: var(--font-texto); font-size: 13px; color: var(--gris); }
+.bm-link:hover { color: var(--rosa); }
+.bm-plan-note { margin: 0; font-size: 12.5px; line-height: 1.55; text-align: center; color: var(--gris); }
+
+@media (min-width: 1100px) {
+  .bm-plan {
+    position: sticky; top: 100px; bottom: auto; left: auto; right: auto; z-index: auto; transform: none;
+    border-radius: var(--radio); box-shadow: var(--sombra); border: 1px solid var(--borde);
+  }
+  .bm-plan-toggle { display: none; }
+  .bm-plan-body { display: block; padding: 26px 24px 24px; max-height: calc(100vh - 140px); max-height: calc(100svh - 140px); }
+  .bm-plan-title { display: block; font-size: 1.5rem; margin: 0 0 4px; }
+}
+@media (max-width: 1099px) {
+  /* La barra inferior sustituye a los botones flotantes mientras haya un plan en curso */
+  body:has(.bm-plan.is-visible) .wa-float,
+  body:has(.bm-plan.is-visible) .back-to-top { display: none; }
+  .bm-root:has(.bm-plan.is-visible) { padding-bottom: 64px; }
+}
+
+/* 6. Confianza ------------------------------------------------------------ */
+.bm-trust { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.bm-trust li { display: flex; gap: 16px; align-items: flex-start; padding: 26px; border-radius: var(--radio); background: #fff; box-shadow: var(--sombra); }
+.bm-trust > li > .icon { flex-shrink: 0; width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: var(--rosa-claro); color: var(--rosa); font-size: 22px; }
+.bm-trust strong { display: block; font-weight: 500; color: var(--morado); line-height: 1.35; margin-bottom: 4px; }
+.bm-trust span { display: block; font-size: 14px; line-height: 1.65; }
+
+@media (max-width: 900px) {
+  .bm-trust { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .bm-section { padding-top: 40px; }
+  .bm-zone { padding: 22px 18px; }
+  .bm-pack-form, .bm-pack-form .btn { width: 100%; }
+  .bm-treat-top { gap: 12px; }
+  .bm-controls { gap: 6px; padding: 12px 10px; }
+  .bm-controls button { padding: 8px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bm-plan, .bm-pin, .bm-pin-in, .bm-tip, .bm-halo, .bm-hint, .bm-progress i { transition: none; }
+  .bm-pin-ping { animation: none; }
+}

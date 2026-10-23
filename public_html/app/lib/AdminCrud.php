@@ -36,7 +36,19 @@ final class AdminCrud
 
     public function find(int $id): ?array
     {
-        return db()->fetch('SELECT * FROM ' . $this->res['table'] . ' WHERE id = ?', [$id]);
+        $where = 'id = ?';
+        $params = [$id];
+        foreach ($this->res['scope'] ?? [] as $col => $value) {
+            $where .= " AND $col = ?";
+            $params[] = $value;
+        }
+        return db()->fetch('SELECT * FROM ' . $this->res['table'] . ' WHERE ' . $where, $params);
+    }
+
+    /** Campos visibles en el formulario (sin las columnas fijadas por 'scope'). */
+    public function formFields(): array
+    {
+        return array_diff_key($this->res['fields'], $this->res['scope'] ?? []);
     }
 
     public static function options(array $field): array
@@ -51,6 +63,10 @@ final class AdminCrud
     {
         $where = ['1 = 1'];
         $params = [];
+        foreach ($this->res['scope'] ?? [] as $col => $value) {
+            $where[] = "$col = :s_$col";
+            $params["s_$col"] = $value;
+        }
         $q = trim((string) input('q'));
         if ($q !== '' && !empty($this->res['search'])) {
             $parts = [];
@@ -137,7 +153,7 @@ final class AdminCrud
         $errors = [];
         $newImages = [];
 
-        foreach ($this->res['fields'] as $name => $field) {
+        foreach ($this->formFields() as $name => $field) {
             $label = $field['label'];
             $type = $field['type'];
             $column = $field['column'] ?? $name;
@@ -159,6 +175,8 @@ final class AdminCrud
                         $errors[] = "“{$label}” debe ser un número entero.";
                     } elseif (abs((float) $raw) > 2000000000) {
                         $errors[] = "“{$label}” es un número demasiado grande.";
+                    } elseif (isset($field['min']) && (int) $raw < $field['min']) {
+                        $errors[] = "“{$label}” no puede ser menor que {$field['min']}.";
                     } else {
                         $data[$column] = (int) $raw;
                     }
@@ -178,6 +196,14 @@ final class AdminCrud
                             $data[$column] = $value;
                         }
                     }
+                    break;
+
+                case 'checkboxes':
+                    // Casillas múltiples: se guarda como CSV de valores válidos, ordenados.
+                    $valid = array_map('strval', array_keys(self::options($field)));
+                    $picked = array_values(array_intersect($valid, array_map('strval', (array) $raw)));
+                    sort($picked, SORT_NATURAL);
+                    $data[$column] = implode(',', $picked);
                     break;
 
                 case 'select':
@@ -295,6 +321,11 @@ final class AdminCrud
                 flash('error', $error);
             }
             redirect($id ? $base . $id . '/editar/' : $base . 'nuevo/');
+        }
+
+        // Las columnas de 'scope' siempre se guardan con su valor fijo
+        foreach ($this->res['scope'] ?? [] as $col => $value) {
+            $data[$col] = $value;
         }
 
         $ts = $this->res['timestamps'] ?? false;
@@ -433,6 +464,7 @@ final class AdminCrud
             'checkbox' => (int) $value ? '<span class="badge badge-success">Sí</span>' : '<span class="badge badge-muted">No</span>',
             'money' => $value === null || $value === '' ? '—' : (($field['label'] === 'Valor del descuento') ? e(rtrim(rtrim(number_format((float) $value, 2, ',', '.'), '0'), ',')) : money($value)),
             'select' => e(self::options($field)[$value] ?? ($value ?: '—')),
+            'checkboxes' => e(trim((string) $value) === '' ? '—' : (string) $value),
             'datetime' => $value ? e(format_date($value, true)) : '—',
             'textarea', 'html' => e(excerpt($value, 90)),
             default => e($value),

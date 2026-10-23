@@ -17,7 +17,20 @@ final class Wompi
     {
         return setting('wompi_enabled', '0') === '1'
             && setting('wompi_public_key') !== ''
-            && setting('wompi_integrity_secret') !== '';
+            && setting('wompi_integrity_secret') !== ''
+            && setting('wompi_events_secret') !== '';
+    }
+
+    /** Llaves que faltan cuando Wompi está activado (para avisar en Ajustes). */
+    public static function missingKeys(): array
+    {
+        $missing = [];
+        foreach (['wompi_public_key' => 'llave pública', 'wompi_integrity_secret' => 'secreto de integridad', 'wompi_events_secret' => 'secreto de eventos'] as $key => $label) {
+            if (setting($key) === '') {
+                $missing[] = $label;
+            }
+        }
+        return $missing;
     }
 
     public static function isSandbox(): bool
@@ -28,6 +41,16 @@ final class Wompi
     private static function apiBase(): string
     {
         return self::isSandbox() ? 'https://sandbox.wompi.co/v1' : 'https://production.wompi.co/v1';
+    }
+
+    /** Teléfono solo con dígitos y sin el indicativo 57 si ya venía incluido. */
+    private static function phoneDigits(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone);
+        if (strlen($digits) === 12 && str_starts_with($digits, '57')) {
+            $digits = substr($digits, 2);
+        }
+        return $digits;
     }
 
     public static function amountInCents(float $amount): int
@@ -50,19 +73,19 @@ final class Wompi
             'redirect-url'                => absolute_url('/pago/wompi/retorno/'),
             'customer-data:email'         => $order['customer_email'],
             'customer-data:full-name'     => $order['customer_name'],
-            'customer-data:phone-number'  => preg_replace('/\D+/', '', (string) $order['customer_phone']),
+            'customer-data:phone-number'  => self::phoneDigits((string) $order['customer_phone']),
             'customer-data:phone-number-prefix' => '+57',
         ];
         if (!empty($order['customer_document'])) {
             $params['customer-data:legal-id'] = $order['customer_document'];
             $params['customer-data:legal-id-type'] = 'CC';
         }
-        if ($order['delivery_method'] === 'envio' && !empty($order['address'])) {
+        if ($order['delivery_method'] === 'envio' && !empty($order['address']) && !empty($order['city']) && !empty($order['department'])) {
             $params['shipping-address:address-line-1'] = $order['address'];
             $params['shipping-address:country'] = 'CO';
             $params['shipping-address:city'] = $order['city'];
             $params['shipping-address:region'] = $order['department'];
-            $params['shipping-address:phone-number'] = preg_replace('/\D+/', '', (string) $order['customer_phone']);
+            $params['shipping-address:phone-number'] = self::phoneDigits((string) $order['customer_phone']);
         }
         return 'https://checkout.wompi.co/p/?' . http_build_query($params);
     }
@@ -128,6 +151,30 @@ final class Wompi
         }
 
         $status = strtoupper((string) ($tx['status'] ?? ''));
+        $txId = (string) ($tx['id'] ?? '');
+        if ($order['payment_status'] === 'reembolsado') {
+            // Un pedido reembolsado nunca vuelve solo a "aprobado" ni se reenvía el correo de pago.
+            // Si Wompi aprueba OTRA transacción, el cliente pagó de nuevo: se avisa para revisarlo a mano.
+            if ($status === 'APPROVED' && $txId !== '' && $txId !== (string) $order['payment_transaction_id']) {
+                self::flagDuplicate($order, $txId, 'sobre un pedido reembolsado');
+            }
+            return $order;
+        }
+        if ($order['payment_status'] === 'aprobado' && $status === 'APPROVED') {
+            // Segunda transacción aprobada para un pedido ya pagado: posible doble cobro
+            if ($txId !== '' && $txId !== (string) $order['payment_transaction_id']) {
+                self::flagDuplicate($order, $txId, 'sobre un pedido ya pagado');
+            }
+            return $order;
+        }
+        if ($order['payment_status'] === 'aprobado' && $status !== 'APPROVED') {
+            // Pago ya aprobado: nunca se revierte solo ni se pisan sus datos con un estado anterior (p. ej. PENDING tardío)
+            if (in_array($status, ['VOIDED', 'DECLINED', 'ERROR'], true) && (string) ($tx['id'] ?? '') === (string) $order['payment_transaction_id']) {
+                Orders::history((int) $order['id'], 'Wompi reporta ' . $status . ' sobre un pago ya aprobado: revisar manualmente en el panel de Wompi', 'Sistema');
+                log_error('Wompi: estado ' . $status . ' sobre pedido aprobado', ['order' => $order['order_number'], 'tx' => $tx['id'] ?? null]);
+            }
+            return $order;
+        }
         $details = json_encode([
             'status' => $status,
             'payment_method_type' => $tx['payment_method_type'] ?? null,
@@ -149,6 +196,18 @@ final class Wompi
         return db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]);
     }
 
+    /** Deja constancia (historial + log) de una transacción aprobada adicional. Una sola vez por transacción. */
+    private static function flagDuplicate(array $order, string $txId, string $where): void
+    {
+        $message = 'Wompi aprobó otra transacción (' . $txId . ') ' . $where . ': posible doble cobro, revisar en el panel de Wompi';
+        $exists = (int) db()->fetchColumn('SELECT COUNT(*) FROM order_history WHERE order_id = ? AND message = ?', [(int) $order['id'], mb_substr($message, 0, 255)]);
+        if ($exists) {
+            return;
+        }
+        Orders::history((int) $order['id'], $message, 'Sistema');
+        log_error('Wompi: posible doble cobro', ['order' => $order['order_number'], 'tx' => $txId, 'tx_original' => $order['payment_transaction_id']]);
+    }
+
     private static function httpGet(string $url): ?string
     {
         if (function_exists('curl_init')) {
@@ -157,15 +216,27 @@ final class Wompi
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT => 20,
                 CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_HTTPHEADER => ['Accept: application/json'],
             ]);
             $body = curl_exec($ch);
-            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $err = curl_error($ch);
             curl_close($ch);
-            return ($body !== false && $code < 400) ? $body : null;
+            if ($body === false || $code >= 400) {
+                log_error('Wompi: falla al consultar la API', ['url' => $url, 'code' => $code, 'curl_error' => $err]);
+                return null;
+            }
+            return $body;
         }
         $ctx = stream_context_create(['http' => ['timeout' => 20, 'header' => "Accept: application/json\r\n"]]);
         $body = @file_get_contents($url, false, $ctx);
-        return $body === false ? null : $body;
+        if ($body === false) {
+            log_error('Wompi: falla al consultar la API', ['url' => $url]);
+            return null;
+        }
+        return $body;
     }
 }

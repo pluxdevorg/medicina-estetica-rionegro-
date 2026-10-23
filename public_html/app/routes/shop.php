@@ -7,6 +7,7 @@
 
 // ================================================================== Catálogo
 $shopIndex = function (array $p = []) {
+    Orders::expireStaleLazy();
     $category = null;
     if (!empty($p['slug'])) {
         $category = db()->fetch('SELECT * FROM product_categories WHERE slug = ? AND is_active = 1', [$p['slug']]);
@@ -14,8 +15,12 @@ $shopIndex = function (array $p = []) {
             abort(404);
         }
     }
+    $tipo = (string) input('tipo');
+    $tipo = in_array($tipo, ['servicios', 'productos'], true) ? $tipo : '';
     $filters = [
         'category_id' => $category['id'] ?? null,
+        'tipo' => $tipo,
+        'type' => ['servicios' => 'servicio', 'productos' => 'fisico'][$tipo] ?? null,
         'q' => mb_substr(trim((string) input('q')), 0, 80),
         'sort' => (string) input('orden'),
     ];
@@ -26,7 +31,7 @@ $shopIndex = function (array $p = []) {
 
     return view('shop/index', [
         'category' => $category,
-        'categories' => Content::productCategories(true),
+        'categories' => Content::productCategories(true, $filters['type']),
         'products' => Content::products($filters, $perPage, ($page - 1) * $perPage),
         'filters' => $filters,
         'total' => $total,
@@ -44,6 +49,7 @@ $router->get('/tienda/', $shopIndex);
 $router->get('/tienda/categoria/{slug}/', $shopIndex);
 
 $router->get('/producto/{slug}/', function ($p) {
+    Orders::expireStaleLazy();
     $product = Content::productBySlug($p['slug']);
     if (!$product) {
         abort(404);
@@ -75,6 +81,7 @@ $router->get('/producto/{slug}/', function ($p) {
 
 // ================================================================== Carrito
 $router->get('/carrito/', function () {
+    Orders::expireStaleLazy();
     return view('shop/cart', [
         'summary' => Cart::summary('envio'),
         'meta' => ['title' => __('Carrito de compras'), 'robots' => 'noindex'],
@@ -140,7 +147,7 @@ $router->post('/carrito/cupon/', function () {
     }
     $code = mb_strtoupper(trim((string) input('cupon')));
     $summary = Cart::summary('envio');
-    [$coupon, $error] = Coupons::validate($code, $summary['subtotal'], auth_user()['email'] ?? (string) input('email') ?: null);
+    [$coupon, $error] = Coupons::validate($code, $summary['subtotal'], auth_user()['email'] ?? (string) input('email') ?: null, auth_user()['phone'] ?? ((string) input('telefono') ?: null));
     if ($coupon) {
         $_SESSION['coupon'] = $coupon['code'];
         flash('success', __('Cupón “{code}” aplicado.', ['code' => $coupon['code']]));
@@ -152,17 +159,21 @@ $router->post('/carrito/cupon/', function () {
 
 // ================================================================== Checkout
 $router->get('/finalizar-compra/', function () {
+    Orders::expireStaleLazy();
     $delivery = (string) old('entrega', 'envio') === 'recoger' ? 'recoger' : 'envio';
     $summary = Cart::summary($delivery);
     if (!$summary['lines']) {
         flash('info', __('Tu carrito está vacío.'));
         redirect('/tienda/');
     }
+    $summaryShip = Cart::summary('envio');
+    $summaryPickup = Cart::summary('recoger');
     return view('shop/checkout', [
         'summary' => $summary,
-        'summaryShip' => Cart::summary('envio'),
-        'summaryPickup' => Cart::summary('recoger'),
-        'methods' => Orders::paymentMethods(),
+        'summaryShip' => $summaryShip,
+        'summaryPickup' => $summaryPickup,
+        // Pago en línea solo si algún tipo de entrega deja un total mayor a $0
+        'methods' => Orders::paymentMethods(max($summaryShip['total'], $summaryPickup['total']) > 0),
         'user' => auth_user(),
         'meta' => ['title' => __('Finalizar compra'), 'robots' => 'noindex'],
     ]);
@@ -170,6 +181,7 @@ $router->get('/finalizar-compra/', function () {
 
 $router->post('/finalizar-compra/', function () {
     Auth::verifyCsrf();
+    Orders::expireStaleLazy();
     $delivery = (string) input('entrega') === 'recoger' && setting('pickup_enabled', '1') === '1' ? 'recoger' : 'envio';
     $summary = Cart::summary($delivery);
     if (!$summary['lines']) {
@@ -204,7 +216,9 @@ $router->post('/finalizar-compra/', function () {
             $errors[] = __('Completa la dirección, ciudad y departamento de envío.');
         }
     }
-    if (!isset($methods[$method])) {
+    if ($method === 'wompi' && (float) $summary['total'] <= 0) {
+        $errors[] = __('El pago en línea no está disponible para pedidos sin valor a pagar. Elige otro método de pago.');
+    } elseif (!isset($methods[$method])) {
         $errors[] = __('Selecciona un método de pago.');
     }
     if (empty($_POST['terminos'])) {
@@ -212,7 +226,7 @@ $router->post('/finalizar-compra/', function () {
     }
     // El cupón de "primera compra" se valida también contra el correo escrito
     if (!empty($summary['coupon']) && (int) $summary['coupon']['first_order_only']) {
-        [, $couponError] = Coupons::validate($summary['coupon']['code'], $summary['subtotal'], $customer['email']);
+        [, $couponError] = Coupons::validate($summary['coupon']['code'], $summary['subtotal'], $customer['email'], $customer['phone']);
         if ($couponError) {
             unset($_SESSION['coupon']);
             $errors[] = $couponError . ' ' . __('Lo retiramos de tu pedido.');
@@ -227,6 +241,13 @@ $router->post('/finalizar-compra/', function () {
         redirect('/finalizar-compra/');
     }
 
+    try {
+        Orders::assertCanOrder($customer['email']);
+    } catch (UserFacingException $e) {
+        remember_input();
+        flash('error', $e->getMessage());
+        redirect('/finalizar-compra/');
+    }
     try {
         $order = Orders::createFromCart($customer, $method, $delivery);
     } catch (UserFacingException $e) {
@@ -300,7 +321,7 @@ $router->get('/pedido/{number}/', function ($p) use ($findOrder) {
 $router->post('/pedido/{number}/pagar/', function ($p) use ($findOrder) {
     Auth::verifyCsrf();
     $order = $findOrder($p['number']);
-    if ($order['payment_method'] !== 'wompi' || $order['payment_status'] === 'aprobado' || $order['status'] === 'cancelado' || !Wompi::enabled()) {
+    if ($order['payment_method'] !== 'wompi' || $order['payment_status'] === 'aprobado' || $order['status'] === 'cancelado' || (float) $order['total'] <= 0 || !Wompi::enabled()) {
         redirect(Orders::publicUrl($order));
     }
     if (Orders::gatewayStatus($order) === 'PENDING') {
@@ -358,6 +379,11 @@ $router->post('/pago/wompi/eventos/', function () {
         log_error('Wompi: evento con firma inválida');
         json_response(['ok' => false], 401);
     }
+    // Eventos de otro ambiente (pruebas vs. producción): se ignoran con 200 para que Wompi no reintente
+    if (isset($payload['environment']) && (strtolower((string) $payload['environment']) === 'test') !== Wompi::isSandbox()) {
+        log_error('Wompi: evento de otro ambiente ignorado', ['environment' => $payload['environment']]);
+        json_response(['ok' => true, 'ignored' => 'environment']);
+    }
     if (($payload['event'] ?? '') === 'transaction.updated' && isset($payload['data']['transaction'])) {
         // Por seguridad se consulta la transacción directamente a Wompi (fuente oficial);
         // si la API no responde se usan los datos firmados del evento.
@@ -413,6 +439,10 @@ $router->get('/mi-cuenta/registro/', function () {
 
 $router->post('/mi-cuenta/registro/', function () {
     Auth::verifyCsrf();
+    if (!Auth::throttle('reg', 6)) {
+        flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
+        redirect('/mi-cuenta/registro/');
+    }
     $name = mb_substr(trim((string) input('nombre')), 0, 150);
     $email = mb_strtolower(mb_substr(trim((string) input('email')), 0, 190));
     $phone = mb_substr(trim((string) input('telefono')), 0, 40);
@@ -509,6 +539,10 @@ $router->get('/mi-cuenta/recuperar/', function () {
 
 $router->post('/mi-cuenta/recuperar/', function () {
     Auth::verifyCsrf();
+    if (!Auth::throttle('rst', 5)) {
+        flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
+        redirect('/mi-cuenta/recuperar/');
+    }
     $email = mb_strtolower(trim((string) input('email')));
     $user = filter_var($email, FILTER_VALIDATE_EMAIL) ? db()->fetch('SELECT * FROM users WHERE email = ?', [$email]) : null;
     if ($user) {

@@ -122,7 +122,7 @@ $router->get('/admin/', function () {
         ],
         'salesByDay' => $byDay,
         'recentOrders' => db()->fetchAll('SELECT * FROM orders ORDER BY created_at DESC LIMIT 8'),
-        'lowStock' => db()->fetchAll('SELECT id, name, stock FROM products WHERE is_active = 1 AND manage_stock = 1 AND stock <= ? ORDER BY stock ASC LIMIT 8', [(int) setting('low_stock_threshold', 3)]),
+        'lowStock' => db()->fetchAll('SELECT id, name, stock, product_type FROM products WHERE is_active = 1 AND manage_stock = 1 AND stock <= ? ORDER BY stock ASC LIMIT 8', [(int) setting('low_stock_threshold', 3)]),
         'topProducts' => db()->fetchAll(
             "SELECT oi.product_name, SUM(oi.quantity) AS qty, SUM(oi.line_total) AS revenue
              FROM order_items oi JOIN orders o ON o.id = oi.order_id
@@ -194,15 +194,17 @@ $router->get('/admin/pedidos/exportar/', function () use ($orderFilters) {
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF"); // BOM para que Excel lea las tildes
     fputcsv($out, ['Pedido', 'Fecha', 'Cliente', 'Correo', 'Celular', 'Documento', 'Entrega', 'Dirección', 'Ciudad', 'Departamento', 'Subtotal', 'Descuento', 'Envío', 'Total', 'Cupón', 'Método de pago', 'Estado del pago', 'Estado', 'Productos'], ';');
+    // Anti inyección de fórmulas: una celda de texto que empiece por = + - @ tab o CR se antepone con apóstrofo
+    $safe = fn ($v) => is_string($v) && $v !== '' && strpbrk($v[0], "=+-@\t\r") !== false ? "'" . $v : $v;
     foreach ($orders as $o) {
         $items = implode(' | ', array_map(fn ($i) => $i['quantity'] . ' x ' . $i['product_name'], Orders::items((int) $o['id'])));
-        fputcsv($out, [
+        fputcsv($out, array_map($safe, [
             $o['order_number'], $o['created_at'], $o['customer_name'], $o['customer_email'], $o['customer_phone'], $o['customer_document'],
             $o['delivery_method'], $o['address'], $o['city'], $o['department'],
             (int) $o['subtotal'], (int) $o['discount'], (int) $o['shipping'], (int) $o['total'], $o['coupon_code'],
             Orders::paymentLabel($o['payment_method']), Orders::PAYMENT_STATUSES[$o['payment_status']] ?? $o['payment_status'],
             Orders::STATUSES[$o['status']] ?? $o['status'], $items,
-        ], ';');
+        ]), ';');
     }
     fclose($out);
     exit;
@@ -341,7 +343,7 @@ $saveSettings = function () use ($settingsFields): void {
                 continue;
             }
             $value = trim((string) ($_POST[$key] ?? ''));
-            if ($type === 'money' || $type === 'number') {
+            if (($type === 'money' || $type === 'number') && !($value === '' && !empty($field['nullable']))) {
                 $value = (string) (AdminCrud::parseMoney($value) ?? 0);
             }
             save_setting($key, $value);
@@ -416,7 +418,7 @@ $router->post('/admin/{resource}/{id}/duplicar/', function ($p) {
     Auth::verifyCsrf();
     $crud = AdminCrud::make($p['resource']);
     $row = $crud->find((int) $p['id']);
-    if (!$row || !in_array($p['resource'], ['productos', 'tratamientos', 'cupones'], true)) {
+    if (!$row || !in_array($p['resource'], ['productos', 'servicios', 'tratamientos', 'cupones'], true)) {
         abort(404);
     }
     unset($row['id']);

@@ -14,9 +14,15 @@ $shopEnabled = setting('shop_enabled', '1') === '1';
     <span class="hero-eyebrow"><?= e(__('Cuerpo, rostro y cabello en su mejor versión')) ?></span>
     <h1><?= e(__('Medicina Estética Rionegro')) ?></h1>
     <p class="hero-sub"><?= e(__('Bienvenidos a')) ?> <strong><?= e(__('Dra. Natalia Elejalde')) ?></strong></p>
-    <a class="btn btn-outline-light" href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Conoce más sobre nosotros')) ?></a>
+    <div class="hero-actions">
+      <a class="btn btn-outline-light" href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Conoce más sobre nosotros')) ?></a>
+      <a class="btn btn-outline-light" href="<?= e(url('/mapa-corporal/')) ?>"><?= e(__('Explora el mapa corporal')) ?></a>
+    </div>
   </div>
 </section>
+
+<!-- Mapa corporal interactivo -->
+<?php partial('bodymap-teaser'); ?>
 
 <!-- Para Ella / Para Él -->
 <?php partial('split-banners'); ?>
