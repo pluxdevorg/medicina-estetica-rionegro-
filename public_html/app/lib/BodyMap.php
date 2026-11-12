@@ -53,16 +53,18 @@ final class BodyMap
             $ids = array_map(fn ($t) => (int) $t['id'], $treatments);
             $in = implode(',', array_fill(0, count($ids), '?'));
             foreach (db()->fetchAll(
-                "SELECT id, treatment_id, slug, name, name_en, product_type, price, compare_price, manage_stock, stock, image
+                "SELECT id, treatment_id, slug, name, name_en, product_type, price, compare_price, sale_price, sale_starts_at, sale_ends_at, manage_stock, stock, image
                  FROM products WHERE is_active = 1 AND treatment_id IN ($in) ORDER BY sort_order, id",
                 $ids
             ) as $p) {
+                $p = Content::priced($p); // precio efectivo (ofertas programadas)
                 $products[(int) $p['treatment_id']][] = [
                     'id' => (int) $p['id'],
                     'name' => tr($p, 'name'),
                     'url' => url('/producto/' . $p['slug'] . '/'),
                     'price' => (float) $p['price'],
                     'compare_price' => $p['compare_price'] !== null ? (float) $p['compare_price'] : null,
+                    'on_sale' => (bool) $p['on_sale'],
                     'type' => $p['product_type'] === 'servicio' ? 'servicio' : 'fisico',
                     'available' => !((int) $p['manage_stock'] && (int) $p['stock'] <= 0),
                     'image' => $p['image'] ? media($p['image']) : '',

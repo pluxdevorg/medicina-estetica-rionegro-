@@ -381,13 +381,10 @@ function phone_link(): string
     return 'tel:+' . (strlen($digits) === 10 ? '57' . $digits : $digits);
 }
 
-/** Lista de departamentos de Colombia para el checkout. */
+/** Nombres de los departamentos de Colombia (de app/data/colombia.php, en orden alfabético). */
 function colombia_departments(): array
 {
-    return ['Amazonas', 'Antioquia', 'Arauca', 'Atlántico', 'Bogotá D.C.', 'Bolívar', 'Boyacá', 'Caldas', 'Caquetá',
-        'Casanare', 'Cauca', 'Cesar', 'Chocó', 'Córdoba', 'Cundinamarca', 'Guainía', 'Guaviare', 'Huila', 'La Guajira',
-        'Magdalena', 'Meta', 'Nariño', 'Norte de Santander', 'Putumayo', 'Quindío', 'Risaralda', 'San Andrés y Providencia',
-        'Santander', 'Sucre', 'Tolima', 'Valle del Cauca', 'Vaupés', 'Vichada'];
+    return array_values(Shipping::departments());
 }
 
 function log_error(string $message, array $context = []): void

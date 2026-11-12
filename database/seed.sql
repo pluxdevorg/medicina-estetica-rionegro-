@@ -4266,3 +4266,92 @@ UPDATE treatments SET body_zones = '2,10,11' WHERE slug = 'despigmentacion-de-zo
 
 -- Estos tratamientos corporales también están disponibles para hombres (for_men = 1).
 UPDATE treatments SET for_men = 1 WHERE slug IN ('tratamietos-de-papada', 'tratamientos-para-cuello', 'tratamiento-de-enzimas-recombinandes', 'tratamientos-de-reduccion-y-moldeamiento-corporal', 'tratamientos-para-flacidez', 'tratamientos-para-fibrosis', 'tratamientos-para-gluteos', 'tratamiento-para-celulitis', 'despigmentacion-de-zonas-delicadas-codos-rodillas-entrepiernas-axilas-y-zona-intima');
+
+-- =====================================================================
+--  Tienda: zonas de envío de ejemplo y peso de los productos de ejemplo
+-- =====================================================================
+-- Zonas de envío de ejemplo (el cliente ajusta precios en Admin > Envíos).
+-- Solo se crean si la tabla shipping_zones está vacía. Códigos DANE de app/data/colombia.php.
+SET @seed_zones = (SELECT IF(COUNT(*) = 0, 1, 0) FROM shipping_zones);
+INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
+  SELECT 'Rionegro y Oriente cercano', 'Rionegro y municipios vecinos del Oriente antioqueño.', NULL, 8000, 0, 'global', NULL, 1, 2, 1, 0, 1, 10 FROM DUAL WHERE @seed_zones = 1;
+SET @z1 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
+  SELECT z, d, m FROM (
+    SELECT @z1 AS z, '05' AS d, '05615' AS m
+    UNION ALL SELECT @z1 AS z, '05' AS d, '05440' AS m
+    UNION ALL SELECT @z1 AS z, '05' AS d, '05148' AS m
+    UNION ALL SELECT @z1 AS z, '05' AS d, '05376' AS m
+    UNION ALL SELECT @z1 AS z, '05' AS d, '05318' AS m
+    UNION ALL SELECT @z1 AS z, '05' AS d, '05607' AS m
+    UNION ALL SELECT @z1 AS z, '05' AS d, '05697' AS m
+    UNION ALL SELECT @z1 AS z, '05' AS d, '05674' AS m
+  ) t WHERE @seed_zones = 1;
+INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
+  SELECT 'Medellín y Valle de Aburrá', 'Medellín, Bello, Itagüí, Envigado, Sabaneta, La Estrella, Caldas, Copacabana, Girardota y Barbosa.', NULL, 12000, 0, 'global', NULL, 1, 3, 1, 0, 1, 20 FROM DUAL WHERE @seed_zones = 1;
+SET @z2 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
+  SELECT z, d, m FROM (
+    SELECT @z2 AS z, '05' AS d, '05001' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05088' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05360' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05266' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05631' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05380' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05129' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05212' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05308' AS m
+    UNION ALL SELECT @z2 AS z, '05' AS d, '05079' AS m
+  ) t WHERE @seed_zones = 1;
+INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
+  SELECT 'Resto de Antioquia', 'Los demás municipios de Antioquia.', NULL, 15000, 0, 'global', NULL, 2, 4, 1, 0, 1, 30 FROM DUAL WHERE @seed_zones = 1;
+SET @z3 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
+  SELECT z, d, m FROM (
+    SELECT @z3 AS z, '05' AS d, NULL AS m
+  ) t WHERE @seed_zones = 1;
+INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
+  SELECT 'Ciudades principales', 'Bogotá, Cali, Barranquilla, Cartagena, Bucaramanga, Pereira, Manizales, Armenia, Ibagué, Cúcuta, Santa Marta, Villavicencio, Neiva, Pasto, Montería, Popayán, Tunja, Valledupar y Sincelejo.', NULL, 16000, 0, 'global', NULL, 2, 5, 1, 0, 1, 40 FROM DUAL WHERE @seed_zones = 1;
+SET @z4 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
+  SELECT z, d, m FROM (
+    SELECT @z4 AS z, '11' AS d, '11001' AS m
+    UNION ALL SELECT @z4 AS z, '76' AS d, '76001' AS m
+    UNION ALL SELECT @z4 AS z, '08' AS d, '08001' AS m
+    UNION ALL SELECT @z4 AS z, '13' AS d, '13001' AS m
+    UNION ALL SELECT @z4 AS z, '68' AS d, '68001' AS m
+    UNION ALL SELECT @z4 AS z, '66' AS d, '66001' AS m
+    UNION ALL SELECT @z4 AS z, '17' AS d, '17001' AS m
+    UNION ALL SELECT @z4 AS z, '63' AS d, '63001' AS m
+    UNION ALL SELECT @z4 AS z, '73' AS d, '73001' AS m
+    UNION ALL SELECT @z4 AS z, '54' AS d, '54001' AS m
+    UNION ALL SELECT @z4 AS z, '47' AS d, '47001' AS m
+    UNION ALL SELECT @z4 AS z, '50' AS d, '50001' AS m
+    UNION ALL SELECT @z4 AS z, '41' AS d, '41001' AS m
+    UNION ALL SELECT @z4 AS z, '52' AS d, '52001' AS m
+    UNION ALL SELECT @z4 AS z, '23' AS d, '23001' AS m
+    UNION ALL SELECT @z4 AS z, '19' AS d, '19001' AS m
+    UNION ALL SELECT @z4 AS z, '15' AS d, '15001' AS m
+    UNION ALL SELECT @z4 AS z, '20' AS d, '20001' AS m
+    UNION ALL SELECT @z4 AS z, '70' AS d, '70001' AS m
+  ) t WHERE @seed_zones = 1;
+INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
+  SELECT 'Resto del país', 'Cualquier otro municipio de Colombia.', NULL, 20000, 0, 'global', NULL, 3, 7, 1, 1, 1, 50 FROM DUAL WHERE @seed_zones = 1;
+SET @z5 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
+  SELECT 'Zonas de difícil acceso', 'San Andrés y Providencia, Amazonas, Guainía, Guaviare, Vaupés y Vichada. Sin pago contra entrega ni envío gratis.', NULL, 38000, 0, 'never', NULL, 5, 10, 0, 0, 1, 60 FROM DUAL WHERE @seed_zones = 1;
+SET @z6 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
+  SELECT z, d, m FROM (
+    SELECT @z6 AS z, '88' AS d, NULL AS m
+    UNION ALL SELECT @z6 AS z, '91' AS d, NULL AS m
+    UNION ALL SELECT @z6 AS z, '94' AS d, NULL AS m
+    UNION ALL SELECT @z6 AS z, '95' AS d, NULL AS m
+    UNION ALL SELECT @z6 AS z, '97' AS d, NULL AS m
+    UNION ALL SELECT @z6 AS z, '99' AS d, NULL AS m
+  ) t WHERE @seed_zones = 1;
+
+UPDATE products SET weight_grams = 120 WHERE sku = 'DEMO-FAC-001';
+UPDATE products SET weight_grams = 150 WHERE sku = 'DEMO-FAC-002';
+UPDATE products SET weight_grams = 300 WHERE sku = 'DEMO-COR-001';
+UPDATE products SET weight_grams = 350 WHERE sku = 'DEMO-CAP-001';

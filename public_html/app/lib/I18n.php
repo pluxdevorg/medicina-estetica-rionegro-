@@ -67,7 +67,7 @@ final class I18n
     /** Rutas que nunca llevan prefijo de idioma. */
     public static function isNeutralPath(string $path): bool
     {
-        return (bool) preg_match('#^/(assets|uploads|admin|favicon\.ico|robots\.txt|sitemap\.xml|pago/wompi/eventos)(/|$)#', $path);
+        return (bool) preg_match('#^/(assets|uploads|admin|favicon\.ico|robots\.txt|sitemap\.xml|pago/wompi/eventos|mi-cuenta/ingresar/google/callback)(/|$)#', $path);
     }
 
     /** Agrega el prefijo de idioma a una ruta interna ("/tienda/" → "/en/tienda/"). */

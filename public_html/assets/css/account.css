@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Área de cliente ("Mi cuenta") y pantallas de ingreso.
+   Se carga solo en esas páginas (account/*) y se apoya en las variables de :root de main.css.
+   Sobrescribe, con la misma especificidad, las reglas viejas de main.css de:
+   .auth-card, .auth-links, .account-layout, .account-nav, .order-list, .order-card*.
+   ========================================================================== */
+
+/* ---- Pantallas de ingreso -------------------------------------------------- */
+.auth-section { padding: 48px 0 72px; }
+.auth-card { max-width: 480px; padding: 36px 36px 30px; border: 1px solid var(--borde); }
+.auth-card h1 { font-size: clamp(1.7rem, 5vw, 2rem); margin-bottom: 6px; }
+.auth-card > p.auth-lead { text-align: center; color: var(--morado-texto); font-size: 15px; margin: 0 0 18px; }
+.auth-card .form-grid { gap: 16px; }
+
+/* Selector Ingresar / Crear cuenta */
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--crema); border-radius: 30px; margin-bottom: 24px; }
+.auth-tabs a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 26px; font-size: 14px; font-weight: 500; color: var(--morado-texto); text-align: center; padding: 0 10px; }
+.auth-tabs a:hover { color: var(--rosa); }
+.auth-tabs a.is-active { background: #fff; color: var(--morado); box-shadow: 0 2px 10px rgba(84, 31, 92, .10); }
+
+/* Qué gana el cliente con la cuenta */
+.auth-benefits { list-style: none; margin: 0 0 22px; padding: 14px 16px; background: var(--rosa-claro); border-radius: var(--radio-sm); display: grid; gap: 8px; font-size: 13.5px; color: var(--morado); }
+.auth-benefits li { display: flex; gap: 10px; align-items: flex-start; }
+.auth-benefits .icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; color: var(--rosa); }
+
+/* Errores y avisos junto al formulario */
+.inline-alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radio-sm); font-size: 14px; line-height: 1.5; margin: 0 0 18px; border: 1px solid transparent; }
+.inline-alert .icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+.inline-alert-error { background: #fde5e3; color: #8e2217; border-color: #f5c4be; }
+.inline-alert-success { background: #e3f5ec; color: #1a6a46; border-color: #bfe5d0; }
+.inline-alert-info { background: #e6f0fb; color: #22548a; border-color: #c4daf3; }
+.inline-alerts { display: grid; gap: 8px; margin-bottom: 18px; }
+.inline-alerts .inline-alert { margin: 0; }
+
+/* Campos */
+.field input, .field select { min-height: 48px; }
+.field input[aria-invalid="true"] { border-color: var(--error); }
+.field .hint { line-height: 1.45; }
+.auth-card .btn, .account-main .btn { min-height: 48px; }
+.auth-card .btn-lg { font-size: 15px; }
+.check { min-height: 44px; align-items: center; padding: 2px 0; }
+.check input { margin-top: 0; width: 20px; height: 20px; }
+.check span { line-height: 1.45; }
+
+/* Contraseña con ojo (el botón se muestra solo con JS) */
+.pass-wrap { position: relative; display: block; }
+.pass-wrap input { padding-right: 52px; }
+.pass-toggle { position: absolute; top: 0; right: 0; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: var(--morado-texto); border-radius: var(--radio-sm); }
+.pass-toggle[hidden] { display: none; }
+.pass-toggle:hover { color: var(--rosa); }
+.pass-toggle .icon { width: 20px; height: 20px; }
+.pass-toggle.is-on { color: var(--rosa); }
+.field-msg { font-size: 12.5px; color: var(--error); min-height: 0; }
+.field-msg:empty { display: none; }
+
+/* Método de ingreso: jerarquía Google > código > contraseña */
+.auth-divider { margin: 20px 0; }
+.btn-google { min-height: 50px; }
+.btn-google:focus-visible, .auth-tabs a:focus-visible, .account-nav a:focus-visible, .account-nav button:focus-visible,
+.pass-toggle:focus-visible, .btn-link:focus-visible, .auth-password summary:focus-visible { outline: 3px solid var(--morado); outline-offset: 2px; }
+.auth-password { margin-top: 20px; padding-top: 4px; }
+.auth-password summary { min-height: 48px; font-size: 14.5px; }
+.auth-password summary::after { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.auth-links { margin-top: 16px; }
+.auth-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.auth-links-center { flex-direction: column; align-items: center; gap: 0; color: var(--gris); }
+.auth-links-center span { font-size: 14px; }
+.auth-fineprint { font-size: 12.5px; color: var(--gris); text-align: center; margin: 14px 0 0; line-height: 1.5; }
+.code-input { font-size: 1.9rem; letter-spacing: .4em; padding-left: 28px !important; min-height: 60px !important; }
+.btn-link { background: none; border: 0; color: var(--rosa); font-family: inherit; font-size: 14px; cursor: pointer; min-height: 44px; padding: 0 12px; text-decoration: underline; }
+.btn-link:disabled { color: var(--gris); cursor: default; text-decoration: none; }
+
+/* ---- Estructura de la cuenta ---------------------------------------------- */
+.account-section { padding: 44px 0 80px; }
+.account-head { margin-bottom: 26px; }
+.account-head h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 4px; }
+.account-head p { color: var(--morado-texto); margin: 0; font-size: 15px; }
+.account-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 36px; }
+.account-main { min-width: 0; display: grid; gap: 22px; }
+
+/* Navegación: columna en escritorio, pestañas desplazables en móvil */
+.account-nav { display: block; padding: 0; background: none; position: sticky; top: 100px; }
+.account-nav-list { display: grid; gap: 4px; background: var(--crema); border-radius: var(--radio); padding: 12px; }
+.account-nav a, .account-nav button { min-height: 46px; padding: 10px 14px; font-size: 14px; border-radius: var(--radio-sm); white-space: nowrap; }
+.account-nav a .count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--rosa); color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.account-nav a.is-active .count { background: var(--morado); }
+.account-nav a.is-active { box-shadow: 0 2px 8px rgba(84, 31, 92, .08); }
+.account-nav .icon { width: 18px; height: 18px; flex-shrink: 0; }
+.account-nav form { display: contents; }
+.account-nav .nav-sep { height: 1px; background: var(--borde); margin: 6px 6px; }
+
+/* Tarjetas del área */
+.acct-card { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 24px 26px; }
+.acct-card > h2, .acct-card > .acct-card-head h2 { font-size: 1.35rem; margin: 0; }
+.acct-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.acct-card-head a { font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
+.acct-card .sub { color: var(--gris); font-size: 13.5px; margin: 4px 0 18px; line-height: 1.5; }
+.acct-card .form-grid { gap: 16px 18px; }
+
+/* Resumen */
+.acct-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.acct-shortcut { display: flex; flex-direction: column; gap: 6px; padding: 18px; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); color: var(--morado); min-height: 44px; transition: border-color var(--transicion), box-shadow var(--transicion); }
+.acct-shortcut:hover { border-color: var(--rosa); box-shadow: var(--sombra); }
+.acct-shortcut .icon { width: 24px; height: 24px; color: var(--rosa); }
+.acct-shortcut strong { font-family: var(--font-titulos); font-weight: 400; font-size: 1.6rem; line-height: 1; color: var(--morado); }
+.acct-shortcut span { font-size: 13.5px; color: var(--morado-texto); }
+.acct-pref { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
+.acct-pref .badge { white-space: nowrap; }
+.acct-welcome { background: var(--rosa-claro); border-color: transparent; display: grid; gap: 12px; justify-items: start; }
+
+/* Pedidos como tarjetas */
+.order-list { display: grid; gap: 16px; }
+.order-card { padding: 20px 22px; gap: 14px; }
+.order-card-head { align-items: flex-start; flex-wrap: nowrap; }
+.order-card-head .num { display: block; color: var(--morado); font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; }
+.order-card-head .date { display: block; color: var(--gris); font-size: 13px; }
+.order-card-head .total { font-family: var(--font-titulos); font-size: 1.3rem; color: var(--morado); white-space: nowrap; }
+/* Chips de estado (.order-chips/.order-chip) y bloque de guía (.order-track): en shop-core.css,
+   compartidos con la página del pedido (shop/order.php) */
+.order-card-items { font-size: 14px; color: var(--morado-texto); line-height: 1.5; overflow-wrap: anywhere; }
+.order-card .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.order-card .btn-row form { display: contents; }
+.order-card .btn-row .btn { min-height: 44px; padding: 10px 20px; font-size: 13.5px; }
+.orders-more { text-align: center; margin-top: 8px; }
+.orders-count { font-size: 13.5px; color: var(--gris); text-align: center; margin: 12px 0 0; }
+
+/* Reseñas */
+.review-item { display: grid; gap: 8px; padding: 18px 0; border-top: 1px solid var(--borde); }
+.review-item:first-of-type { border-top: 0; padding-top: 0; }
+.review-item .head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.review-item .stars { display: inline-flex; gap: 2px; color: var(--rosa); }
+.review-item .stars .icon { width: 16px; height: 16px; }
+.review-item .stars .off { color: #e3d9de; }
+.review-item p { margin: 0; font-size: 14px; color: var(--morado-texto); line-height: 1.55; }
+.review-item .reply { background: var(--crema); border-radius: var(--radio-sm); padding: 10px 14px; font-size: 13.5px; }
+
+/* Mis datos */
+.acct-card .check { margin-top: 4px; }
+.acct-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+.pwd-card { border-style: dashed; }
+
+/* ---- Responsive ----------------------------------------------------------- */
+@media (max-width: 900px) {
+  .account-section { padding: 28px 0 60px; }
+  .account-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .account-nav { position: static; margin: 0 -24px; }
+  .account-nav-list { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; background: none; border-radius: 0; padding: 4px 24px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .account-nav-list::-webkit-scrollbar { display: none; }
+  .account-nav a, .account-nav button { width: auto; flex: 0 0 auto; scroll-snap-align: start; background: var(--crema); border: 1px solid var(--borde); border-radius: 26px; padding: 10px 16px; }
+  .account-nav a.is-active { background: var(--morado); color: #fff; border-color: var(--morado); box-shadow: none; }
+  .account-nav a.is-active .count { background: #fff; color: var(--morado); }
+  .account-nav .nav-sep { display: none; }
+  .account-nav form { display: block; flex: 0 0 auto; }
+}
+@media (max-width: 760px) {
+  .account-nav { margin: 0 -18px; }
+  .account-nav-list { padding-left: 18px; padding-right: 18px; }
+}
+@media (max-width: 640px) {
+  .auth-section { padding: 24px 0 56px; }
+  .auth-card { padding: 26px 20px 22px; }
+  .acct-card { padding: 20px 18px; }
+  .acct-shortcuts { grid-template-columns: 1fr; gap: 10px; }
+  .acct-shortcut { flex-direction: row; align-items: center; gap: 14px; }
+  .acct-shortcut strong { font-size: 1.3rem; min-width: 28px; }
+  .acct-card .form-grid { grid-template-columns: 1fr; }
+  .order-card { padding: 18px 16px; }
+  .order-card .btn-row .btn { flex: 1 1 100%; }
+  .acct-actions .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .acct-shortcut { transition: none; } }

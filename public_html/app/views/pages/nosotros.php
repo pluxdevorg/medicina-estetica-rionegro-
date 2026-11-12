@@ -41,8 +41,8 @@ $titles = array_map('__', $titles);
       </div>
     </div>
     <div class="story-images reveal">
-      <img src="<?= e(media('elementor/thumbs/nuestra-historia-dr-natalia-elejalde-r0g29xmu9ic27y70n1z1wrto2ncd312krvtb1e78xs.jpg')) ?>" alt="<?= e(__('Dra. Natalia Elejalde en su consultorio')) ?>" loading="lazy">
-      <img src="<?= e(media('elementor/thumbs/nuestra-historia-natalia-elejalde-r0g29ilf85rh26sv2vh0svmakhehnvevdtdjcytjpc.jpg')) ?>" alt="<?= e(__('Consultorio Medicina Estética Rionegro')) ?>" loading="lazy">
+      <img src="<?= e(media('elementor/thumbs/nuestra-historia-dr-natalia-elejalde-r0g29xmu9ic27y70n1z1wrto2ncd312krvtb1e78xs.jpg')) ?>" alt="<?= e(__('Dra. Natalia Elejalde en su consultorio')) ?>" loading="lazy" width="836" height="1280">
+      <img src="<?= e(media('elementor/thumbs/nuestra-historia-natalia-elejalde-r0g29ilf85rh26sv2vh0svmakhehnvevdtdjcytjpc.jpg')) ?>" alt="<?= e(__('Consultorio Medicina Estética Rionegro')) ?>" loading="lazy" width="836" height="1280">
     </div>
   </div>
 </section>
@@ -77,7 +77,7 @@ $titles = array_map('__', $titles);
       <p><?= e(__('En nuestra clínica, combinamos ciencia, arte y tecnología para ayudarte a resaltar tu belleza natural.')) ?></p>
     </div>
     <div class="two-col">
-      <img class="reveal" src="<?= e(media('2024/02/nuestro-recomendado-para-ti-1024x832.jpg')) ?>" alt="<?= e(__('Lo más recomendado para ti')) ?>" loading="lazy" style="border-radius:var(--radio)">
+      <img class="reveal" src="<?= e(media('2024/02/nuestro-recomendado-para-ti-1024x832.jpg')) ?>" alt="<?= e(__('Lo más recomendado para ti')) ?>" loading="lazy" width="1024" height="832" style="border-radius:var(--radio)">
       <div class="reveal">
         <h3><?= e(__('Lo Más Recomendado')) ?></h3>
         <p><?= e(__('Nuestra elección selectiva sobre lo más recomendado para tu bienestar.')) ?></p>
@@ -112,7 +112,7 @@ $titles = array_map('__', $titles);
 <section class="section section-rosa">
   <div class="container founder">
     <div class="founder-photo reveal">
-      <img src="<?= e(media('elementor/thumbs/nuestra-fundadora-y-directora-medica-1-scaled-rcz3xr7jmzzrv2fu86j8njg3y45o7d60lmiz1xa4h4.jpg')) ?>" alt="<?= e(__('Dra. Natalia Elejalde, fundadora y directora médica')) ?>" loading="lazy">
+      <img src="<?= e(media('elementor/thumbs/nuestra-fundadora-y-directora-medica-1-scaled-rcz3xr7jmzzrv2fu86j8njg3y45o7d60lmiz1xa4h4.jpg')) ?>" alt="<?= e(__('Dra. Natalia Elejalde, fundadora y directora médica')) ?>" loading="lazy" width="700" height="900">
     </div>
     <div class="reveal">
       <span class="eyebrow"><?= e(__('Nuestra fundadora y directora médica')) ?></span>

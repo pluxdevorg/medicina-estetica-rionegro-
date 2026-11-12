@@ -55,22 +55,41 @@ $i18n = [
     'waZoneOnly' => __('(valoración de la zona)'),
 ];
 ?>
-<?php partial('page-hero', [
-    'title' => __('Mapa corporal interactivo'),
-    'subtitle' => __('Explora tu cuerpo en 360°, elige las zonas que quieres mejorar y descubre los tratamientos indicados para cada una.'),
-    'image' => '2025/01/TRATAMIENTOS-PARA-REDUCCION-Y-MOLDEAMIENTO-CORPORAL-RIONEGRO-2-1024x683.jpg',
-    'variant' => 'morado',
-    'crumbs' => [[__('Inicio'), '/'], [__('Mapa corporal interactivo')]],
-]); ?>
+<?php
+// Banner compacto con los tres pasos (reemplaza la foto de fondo y el bloque de texto que empujaba el mapa hacia abajo)
+$steps = [
+    ['rotate', __('Gira el modelo'), __('Vista 360°')],
+    ['target', __('Toca una zona'), __('{n} zonas del cuerpo', ['n' => count($zones)])],
+    ['heart', __('Arma tu plan'), __('Envíalo por WhatsApp')],
+];
+$stepIcons = [
+    'rotate' => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></g></svg>',
+    'target' => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></g></svg>',
+];
+?>
+<section class="page-hero bm-hero">
+  <div class="container">
+    <div class="bmh-copy">
+      <nav class="breadcrumbs" aria-label="<?= e(__('Ruta de navegación')) ?>">
+        <a href="<?= e(url('/')) ?>"><?= e(__('Inicio')) ?></a><span>/</span><?= e(__('Mapa corporal interactivo')) ?>
+      </nav>
+      <h1><?= e(__('Mapa corporal interactivo')) ?></h1>
+      <p class="bmh-sub"><?= e(__('Explora tu cuerpo en 360°, elige las zonas que quieres mejorar y descubre los tratamientos indicados para cada una.')) ?></p>
+    </div>
+    <ol class="bmh-steps" aria-label="<?= e(__('Cómo funciona')) ?>">
+      <?php foreach ($steps as $i => [$ico, $title, $hint]): ?>
+        <li>
+          <span class="bmh-ico"><?= $stepIcons[$ico] ?? icon($ico) ?><span class="bmh-n" aria-hidden="true"><?= $i + 1 ?></span></span>
+          <span class="bmh-text"><strong><?= e($title) ?></strong><small><?= e($hint) ?></small></span>
+        </li>
+      <?php endforeach; ?>
+    </ol>
+  </div>
+  <?php partial('wave'); ?>
+</section>
 
 <section class="section bm-section">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow"><?= e(__('Plan personalizado')) ?></span>
-      <h2><?= e(__('Elige las zonas que quieres transformar')) ?></h2>
-      <p><?= e(__('Gira el modelo, toca los puntos y arma tu plan con una o varias zonas. Luego envíalo a la clínica para agendar tu valoración.')) ?></p>
-    </div>
-
     <div class="bm-root" data-bodymap data-sexo="mujer"
          data-frames="<?= e(asset('bodymap/frames')) ?>"
          data-whatsapp="<?= e(whatsapp_number()) ?>"
@@ -106,7 +125,7 @@ $i18n = [
 
         <!-- Leyenda de zonas + panel de la zona elegida -->
         <div class="bm-main-col">
-          <h3 class="bm-col-title"><?= e(__('Zonas del cuerpo')) ?></h3>
+          <h2 class="bm-col-title"><?= e(__('Zonas del cuerpo')) ?></h2>
           <ul class="bm-legend" data-bm="legend">
             <?php foreach ($legendGroups as $group): ?>
               <li class="bm-legend-group">

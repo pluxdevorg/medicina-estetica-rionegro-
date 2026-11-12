@@ -36,6 +36,70 @@ final class Auth
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
         db()->update('users', ['last_login_at' => now()], 'id = :id', ['id' => (int) $user['id']]);
+        // Favoritos guardados como invitado: pasan a la cuenta (contraseña, código, Google, registro y restablecimiento)
+        try {
+            Wishlist::mergeGuest((int) $user['id']);
+        } catch (Throwable $e) {
+            log_error('Wishlist::mergeGuest: ' . $e->getMessage());
+        }
+        // Pedidos hechos como invitado con el mismo correo: solo si ese correo ya está VERIFICADO
+        // (código, Google o restablecimiento de contraseña); el registro con contraseña no lo verifica.
+        if (!empty($user['email_verified_at']) && $user['role'] === 'customer') {
+            $n = db()->update('orders', ['user_id' => (int) $user['id']], 'user_id IS NULL AND customer_email = :e', ['e' => $user['email']]);
+            if ($n > 0) {
+                flash('success', $n === 1
+                    ? __('Encontramos 1 pedido anterior hecho con tu correo y lo agregamos a tu cuenta.')
+                    : __('Encontramos {n} pedidos anteriores hechos con tu correo y los agregamos a tu cuenta.', ['n' => $n]));
+            }
+        }
+    }
+
+    /**
+     * Inicio de sesión tras comprobar el correo (código o Google). Marca el correo como verificado.
+     * Si la cuenta existía sin verificar (registro con contraseña), se anula esa contraseña: alguien
+     * pudo registrar el correo de otra persona antes de que ella lo usara ("pre-secuestro").
+     */
+    public static function loginVerified(array $user, bool $marketingOptIn = false): void
+    {
+        $changes = [];
+        if (empty($user['email_verified_at'])) {
+            $changes['email_verified_at'] = now();
+            if ($user['password_hash'] !== '') {
+                $changes['password_hash'] = '';
+                $changes['reset_token'] = null;
+                $changes['reset_expires'] = null;
+                flash('info', __('Por seguridad desactivamos tu contraseña anterior. Puedes entrar con código o con Google, o crear una nueva contraseña en Mis datos.'));
+            }
+        }
+        if ($marketingOptIn && empty($user['marketing_opt_in'])) {
+            $changes['marketing_opt_in'] = 1;
+            $changes['marketing_opt_in_at'] = now();
+        }
+        if ($changes) {
+            db()->update('users', $changes + ['updated_at' => now()], 'id = :id', ['id' => (int) $user['id']]);
+            $user = db()->fetch('SELECT * FROM users WHERE id = ?', [(int) $user['id']]) ?: $user;
+        }
+        self::login($user);
+    }
+
+    /** Crea una cuenta de cliente con el correo ya verificado (sin contraseña). */
+    public static function createVerifiedCustomer(string $email, string $name, ?string $googleSub = null, bool $marketingOptIn = false): array
+    {
+        $fallback = ucfirst(preg_replace('/[._\-]+/', ' ', explode('@', $email)[0]) ?: 'Cliente');
+        $name = mb_substr(trim($name) !== '' ? trim($name) : $fallback, 0, 150);
+        $id = db()->insert('users', [
+            'name' => $name,
+            'email' => $email,
+            'password_hash' => '',
+            'google_sub' => $googleSub,
+            'email_verified_at' => now(),
+            'marketing_opt_in' => $marketingOptIn ? 1 : 0,
+            'marketing_opt_in_at' => $marketingOptIn ? now() : null,
+            'role' => 'customer',
+            'created_at' => now(),
+        ]);
+        Mailer::sendTemplate($email, __('Te damos la bienvenida a Medicina Estética Rionegro'), 'welcome', ['name' => $name]);
+        return db()->fetch('SELECT * FROM users WHERE id = ?', [$id]);
     }
 
     public static function logout(): void
@@ -83,9 +147,10 @@ final class Auth
      * Reutiliza login_attempts con ip = "<bucket>:<ip>" (no cuenta para el límite de inicio de sesión).
      * Devuelve true si aún puede intentar (y registra el intento) o false si superó $max en $windowMinutes.
      */
-    public static function throttle(string $bucket, int $max, int $windowMinutes = 60): bool
+    public static function throttle(string $bucket, int $max, int $windowMinutes = 60, ?string $subject = null): bool
     {
-        $key = substr($bucket . ':' . client_ip(), 0, 45);
+        // Con $subject (p. ej. un correo) el límite es por ese valor, sin importar la IP
+        $key = substr($bucket . ':' . ($subject !== null ? md5(mb_strtolower($subject)) : client_ip()), 0, 45);
         db()->delete('login_attempts', 'created_at < :d', ['d' => date('Y-m-d H:i:s', time() - 86400)]);
         $count = (int) db()->fetchColumn(
             'SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND created_at >= ?',

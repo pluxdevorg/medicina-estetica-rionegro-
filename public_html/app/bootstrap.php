@@ -25,7 +25,13 @@ require APP_PATH . '/lib/Database.php';
 require APP_PATH . '/lib/Router.php';
 require APP_PATH . '/lib/Auth.php';
 require APP_PATH . '/lib/Cart.php';
+require APP_PATH . '/lib/Coupons.php';
+require APP_PATH . '/lib/Shipping.php';
+require APP_PATH . '/lib/Wishlist.php';
+require APP_PATH . '/lib/Reviews.php';
 require APP_PATH . '/lib/Mailer.php';
+require APP_PATH . '/lib/LoginCode.php';
+require APP_PATH . '/lib/GoogleLogin.php';
 require APP_PATH . '/lib/Upload.php';
 require APP_PATH . '/lib/HtmlSanitizer.php';
 require APP_PATH . '/lib/Wompi.php';
@@ -36,6 +42,17 @@ require APP_PATH . '/lib/BodyMap.php';
 
 date_default_timezone_set((string) config('timezone', 'America/Bogota'));
 mb_internal_encoding('UTF-8');
+
+// Texto recibido con codificación inválida (p. ej. Latin-1 desde un robot o una herramienta mal
+// configurada): se limpia aquí para que nunca llegue así a la base de datos (MySQL lo rechaza con un error 500).
+$scrubInput = static function (&$value): void {
+    if (is_string($value) && !mb_check_encoding($value, 'UTF-8')) {
+        $value = mb_scrub($value, 'UTF-8');
+    }
+};
+array_walk_recursive($_GET, $scrubInput);
+array_walk_recursive($_POST, $scrubInput);
+unset($scrubInput);
 
 // ----------------------------------------------------------- Errores
 $debug = (bool) config('debug', false);

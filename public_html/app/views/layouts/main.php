@@ -26,17 +26,10 @@ $pixelId = preg_replace('/\D/', '', (string) setting('meta_pixel_id'));
 $pageAssets = (array) ($GLOBALS['page_assets'] ?? []);
 $pageStyles = array_values(array_unique(array_merge((array) ($styles ?? []), (array) ($pageAssets['styles'] ?? []))));
 $pageScripts = array_values(array_unique(array_merge((array) ($scripts ?? []), (array) ($pageAssets['scripts'] ?? []))));
+// Textos de main.js (los de la tienda van en <script id="shop-texts">, ver app/views/shop/_ui.php)
 $jsText = [
-    'added' => __('Producto agregado.'),
-    'addError' => __('No se pudo agregar.'),
     'genericError' => __('Ocurrió un error. Intenta de nuevo.'),
     'networkError' => __('No pudimos enviar tu mensaje. Revisa tu conexión o escríbenos por WhatsApp.'),
-    'required' => __('Completa los campos obligatorios marcados con *.'),
-    'acceptTerms' => __('Debes aceptar los términos y condiciones.'),
-    'processing' => __('Procesando…'),
-    'payWompi' => __('Ir a pagar de forma segura'),
-    'payWhatsapp' => __('Confirmar y enviar por WhatsApp'),
-    'confirm' => __('Confirmar pedido'),
     'couponCopied' => __('Cupón copiado:'),
     'close' => __('Cerrar'),
 ];
@@ -71,6 +64,7 @@ $jsText = [
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Yeseva+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
+  <?php if ($shopEnabled): ?><link rel="stylesheet" href="<?= asset('css/shop-core.css') ?>"><?php endif; ?>
   <?php foreach ($pageStyles as $css): ?><link rel="stylesheet" href="<?= asset($css) ?>">
   <?php endforeach; ?>
   <script type="application/ld+json"><?= json_encode(array_filter([
@@ -141,9 +135,11 @@ $jsText = [
         <ul>
           <li><a class="nav-link <?= is_active_path('/') ? 'is-active' : '' ?>" href="<?= e(url('/')) ?>"><?= e(__('Inicio')) ?></a></li>
           <li><a class="nav-link <?= is_active_path('/nosotros-medicina-estetica-rionegro/') ? 'is-active' : '' ?>" href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Nosotros')) ?></a></li>
-          <li>
+          <li class="has-dropdown">
             <a class="nav-link <?= is_active_path('/servicios-') ? 'is-active' : '' ?>" href="<?= e(url('/servicios-medicina-estetica-rionegro/')) ?>"><?= e(__('Nuestros Servicios')) ?> <?= icon('chevron-down') ?></a>
-            <ul class="dropdown">
+            <?php // Solo en el menú móvil: despliega/pliega la lista de servicios sin salir de la página ?>
+            <button class="submenu-toggle" type="button" data-submenu-toggle aria-expanded="false" aria-controls="submenu-servicios" aria-label="<?= e(__('Nuestros Servicios')) ?>"><?= icon('chevron-down') ?></button>
+            <ul class="dropdown" id="submenu-servicios">
               <li><a href="<?= e(url('/servicios-medicina-estetica-rionegro/')) ?>"><?= e(__('Todos los servicios')) ?></a></li>
               <li><a href="<?= e(url('/servicios-para-ella-medicina-estetica-rionegro/')) ?>"><?= e(__('Servicios para Ella')) ?></a></li>
               <li><a href="<?= e(url('/servicios-para-el-medicina-estetica-rionegro/')) ?>"><?= e(__('Servicios para Él')) ?></a></li>
@@ -173,7 +169,11 @@ $jsText = [
         <button class="icon-btn" type="button" data-search-open aria-label="<?= e(__('Buscar')) ?>"><?= icon('search') ?></button>
         <a class="icon-btn hide-mobile" href="<?= e(url($user ? '/mi-cuenta/' : '/mi-cuenta/ingresar/')) ?>" aria-label="<?= e(__('Mi cuenta')) ?>"><?= icon('user') ?></a>
         <?php if ($shopEnabled): ?>
-          <a class="icon-btn" href="<?= e(url('/carrito/')) ?>" aria-label="<?= e(__('Carrito de compras')) ?>">
+          <?php $wishCount = (function () { try { return Wishlist::count(); } catch (Throwable $e) { return 0; } })(); ?>
+          <a class="icon-btn" href="<?= e(url('/favoritos/')) ?>" aria-label="<?= e(__('Mis favoritos')) ?>">
+            <?= icon('heart') ?><span class="cart-count" data-wish-count data-count="<?= $wishCount ?>"><?= $wishCount ?: '' ?></span>
+          </a>
+          <a class="icon-btn" href="<?= e(url('/carrito/')) ?>" aria-label="<?= e(__('Carrito de compras')) ?>" aria-haspopup="dialog" data-minicart-toggle>
             <?= icon('bag') ?><span class="cart-count" data-cart-count data-count="<?= $cartCount ?>"><?= $cartCount ?: '' ?></span>
           </a>
         <?php endif; ?>
@@ -239,6 +239,8 @@ $jsText = [
             <?php foreach (Content::productCategories() as $pc): ?>
               <li><a href="<?= e(url('/tienda/categoria/' . $pc['slug'] . '/')) ?>"><?= e(tr($pc, 'name')) ?></a></li>
             <?php endforeach; ?>
+            <li><a href="<?= e(url('/envios/')) ?>"><?= e(__('Envíos y entregas')) ?></a></li>
+            <li><a href="<?= e(url('/favoritos/')) ?>"><?= e(__('Mis favoritos')) ?></a></li>
           <?php endif; ?>
           <li><a href="<?= e(url('/mi-cuenta/')) ?>"><?= e(__('Mi cuenta')) ?></a></li>
         </ul>
@@ -287,6 +289,10 @@ $jsText = [
 
 <script>window.APP = { csrf: <?= json_encode(Auth::csrfToken()) ?>, base: <?= json_encode(base_path()) ?>, lang: <?= json_encode(I18n::get()) ?>, t: <?= json_encode($jsText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> };</script>
 <script src="<?= asset('js/main.js') ?>" defer></script>
+<?php if ($shopEnabled): ?>
+<?php require_once APP_PATH . '/views/shop/_ui.php'; echo shop_texts(); ?>
+<script src="<?= asset('js/shop-core.js') ?>" defer></script>
+<?php endif; ?>
 <?php foreach ($pageScripts as $js): ?><script src="<?= asset($js) ?>" defer></script>
 <?php endforeach; ?>
 </body>

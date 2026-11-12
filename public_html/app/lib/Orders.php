@@ -85,11 +85,23 @@ final class Orders
      * Crea el pedido a partir del carrito. Descuenta inventario dentro de
      * una transacción para evitar vender más unidades de las disponibles.
      */
-    public static function createFromCart(array $customer, string $paymentMethod, string $deliveryMethod): array
+    public static function createFromCart(array $customer, string $paymentMethod, string $deliveryMethod, ?array $destination = null): array
     {
-        $summary = Cart::summary($deliveryMethod);
+        // El destino del formulario manda sobre el guardado en la sesión
+        $destination = $destination ?? ['department' => $customer['department'] ?? '', 'city' => $customer['city'] ?? ''];
+        $summary = Cart::summary($deliveryMethod, $destination);
         if (!$summary['lines']) {
             throw new UserFacingException(__('Tu carrito está vacío.'));
+        }
+        $ships = $summary['needs_shipping'] && $deliveryMethod === 'envio';
+        if ($ships && !empty($summary['shipping_quote']['unavailable'])) {
+            throw new UserFacingException(__('Por ahora no tenemos envíos a {ciudad}. Escríbenos por WhatsApp y lo coordinamos.', ['ciudad' => (string) ($destination['city'] ?? '')]));
+        }
+        if ($ships && !$summary['shipping_known']) {
+            throw new UserFacingException(__('No pudimos calcular el envío a tu ciudad. Revisa el departamento y el municipio.'));
+        }
+        if ($ships && $paymentMethod === 'contraentrega' && $summary['shipping_quote'] && !$summary['shipping_quote']['cod']) {
+            throw new UserFacingException(__('El pago contra entrega no está disponible para tu ciudad. Elige otro método de pago.'));
         }
 
         if ($paymentMethod === 'wompi' && (float) $summary['total'] <= 0) {
@@ -132,6 +144,7 @@ final class Orders
                 'shipping'          => $summary['shipping'],
                 'total'             => $summary['total'],
                 'coupon_code'       => $summary['coupon']['code'] ?? null,
+                'shipping_zone'     => $deliveryMethod === 'envio' && $summary['needs_shipping'] ? mb_substr((string) ($summary['shipping_quote']['zone']['name'] ?? ''), 0, 120) ?: null : null,
                 'payment_method'    => $paymentMethod,
                 'payment_status'    => 'pendiente',
                 'status'            => 'nuevo',
@@ -153,7 +166,7 @@ final class Orders
                     'product_name' => tr($p, 'name'),
                     'product_type' => $p['product_type'],
                     'sku'          => $p['sku'],
-                    'unit_price'   => $p['price'],
+                    'unit_price'   => $p['price'], // precio efectivo cobrado (oferta incluida)
                     'quantity'     => $line['quantity'],
                     'line_total'   => $line['line_total'],
                 ]);
@@ -289,7 +302,16 @@ final class Orders
             }
             $coupon = $db->fetchColumn('SELECT coupon_code FROM orders WHERE id = ?', [(int) $order['id']]);
             if ($coupon) {
-                $db->query('UPDATE coupons SET used_count = used_count + 1 WHERE code = ?', [$coupon]);
+                // Mismo incremento condicionado que al crear el pedido: si mientras tanto otro cliente
+                // tomó el último uso, un reintento de pago ($strict) no puede pasar del límite.
+                // Con $strict = false (pago ya recibido) se cuenta siempre.
+                $taken = $db->query(
+                    'UPDATE coupons SET used_count = used_count + 1 WHERE code = ?' . ($strict ? ' AND (max_uses IS NULL OR used_count < max_uses)' : ''),
+                    [$coupon]
+                )->rowCount();
+                if ($strict && $taken === 0 && $db->fetchColumn('SELECT COUNT(*) FROM coupons WHERE code = ?', [$coupon])) {
+                    throw new UserFacingException(__('El cupón “{code}” de este pedido ya se agotó. Haz un pedido nuevo o escríbenos por WhatsApp y te ayudamos.', ['code' => $coupon]));
+                }
             }
         });
     }
@@ -415,6 +437,92 @@ final class Orders
                 Mailer::sendTemplate($adminEmail, $adminSubject, 'order', $data + ['forAdmin' => true], $order['customer_email']);
             });
         }
+    }
+
+    /** Correo al cliente con el estado actual del pedido (en su idioma). Incluye la guía si ya se envió. */
+    public static function notifyStatus(array $order): bool
+    {
+        return (bool) I18n::with($order['lang'] ?? 'es', fn () => Mailer::sendTemplate(
+            $order['customer_email'],
+            __('Actualización de tu pedido {n}', ['n' => $order['order_number']]),
+            'order-status',
+            ['order' => $order]
+        ));
+    }
+
+    /**
+     * Registra el envío de un pedido: transportadora, número de guía y enlace de rastreo
+     * (si no se da, se arma con Shipping::trackingUrl()). Pasa el pedido a "Enviado" si aún
+     * no estaba enviado/completado/cancelado, deja historial y, con $notify, avisa al cliente.
+     * Devuelve el pedido actualizado. Lanza UserFacingException si los datos no son válidos.
+     */
+    public static function registerShipment(int $orderId, string $carrier, string $trackingNumber, ?string $trackingUrl = null, ?string $by = null, bool $notify = false): array
+    {
+        $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [$orderId]);
+        if (!$order) {
+            throw new UserFacingException('El pedido no existe.');
+        }
+        $carrier = Shipping::carrierName(mb_substr(trim($carrier), 0, 80));
+        $trackingNumber = mb_substr(trim($trackingNumber), 0, 80);
+        $trackingUrl = trim((string) $trackingUrl);
+        if ($carrier === '' || $trackingNumber === '') {
+            throw new UserFacingException('Escribe la transportadora y el número de guía.');
+        }
+        if ($trackingUrl !== '' && !preg_match('#^https?://[^\s]+$#i', $trackingUrl)) {
+            throw new UserFacingException('El enlace de rastreo debe empezar por http:// o https://');
+        }
+        $url = $trackingUrl !== '' ? mb_substr($trackingUrl, 0, 255) : Shipping::trackingUrl($carrier, $trackingNumber);
+        $changes = [
+            'shipping_carrier' => $carrier,
+            'tracking_number' => $trackingNumber,
+            'tracking_url' => $url,
+            'shipped_at' => $order['shipped_at'] ?: now(),
+            'updated_at' => now(),
+        ];
+        $statusChanged = !in_array($order['status'], ['enviado', 'completado', 'cancelado'], true);
+        if ($statusChanged) {
+            $changes['status'] = 'enviado';
+        }
+        db()->update('orders', $changes, 'id = :id', ['id' => $orderId]);
+        $fresh = db()->fetch('SELECT * FROM orders WHERE id = ?', [$orderId]);
+        $msg = 'Envío registrado: ' . $carrier . ', guía ' . $trackingNumber . ($statusChanged ? ' (estado: Enviado)' : '');
+        if ($notify) {
+            self::notifyStatus($fresh);
+            $msg .= ', cliente notificado por correo';
+        }
+        self::history($orderId, $msg, $by);
+        return $fresh;
+    }
+
+    /**
+     * "Volver a comprar": pone en el carrito los productos del pedido que siguen disponibles
+     * (con el precio de hoy). Si no hay unidades suficientes agrega las que haya.
+     * @return array{added: int, skipped: string[], adjusted: string[]}
+     */
+    public static function reorder(array $order): array
+    {
+        $added = 0;
+        $skipped = [];
+        $adjusted = [];
+        foreach (self::items((int) $order['id']) as $item) {
+            $pid = (int) $item['product_id'];
+            if (!$pid) {
+                $skipped[] = $item['product_name'];
+                continue;
+            }
+            $before = (int) (Cart::items()[$pid] ?? 0);
+            $wanted = max(1, (int) $item['quantity']);
+            [$ok] = Cart::add($pid, $wanted);
+            if (!$ok) {
+                $skipped[] = $item['product_name'];
+                continue;
+            }
+            $added++;
+            if ((int) (Cart::items()[$pid] ?? 0) < $before + $wanted) {
+                $adjusted[] = $item['product_name'];
+            }
+        }
+        return ['added' => $added, 'skipped' => $skipped, 'adjusted' => $adjusted];
     }
 
     public static function statusBadge(string $status): string

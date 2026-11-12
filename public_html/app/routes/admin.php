@@ -94,35 +94,83 @@ $router->any('/admin/configuracion-inicial/', function () {
 $router->get('/admin/', function () {
     Auth::requireAdmin();
     Orders::expireStale();
-    $monthStart = date('Y-m-01 00:00:00');
-    $today = date('Y-m-d 00:00:00');
     $paid = "payment_status = 'aprobado'";
+    $paidAt = 'COALESCE(paid_at, created_at)';
+    $today = date('Y-m-d 00:00:00');
+    $week = date('Y-m-d 00:00:00', strtotime('-6 days'));
+    $monthStart = date('Y-m-01 00:00:00');
+    $sum = fn (string $since) => (float) db()->fetchColumn("SELECT COALESCE(SUM(total), 0) FROM orders WHERE $paid AND $paidAt >= ?", [$since]);
 
-    // Ventas de los últimos 30 días agrupadas por día (en PHP, compatible con cualquier motor)
+    // Ventas pagadas de los últimos 30 días agrupadas por día (en PHP, compatible con cualquier motor)
     $since = date('Y-m-d 00:00:00', strtotime('-29 days'));
     $byDay = [];
     for ($i = 29; $i >= 0; $i--) {
         $byDay[date('Y-m-d', strtotime("-$i days"))] = 0.0;
     }
-    foreach (db()->fetchAll("SELECT created_at, total FROM orders WHERE $paid AND created_at >= ?", [$since]) as $o) {
-        $day = substr($o['created_at'], 0, 10);
+    foreach (db()->fetchAll("SELECT $paidAt AS day, total FROM orders WHERE $paid AND $paidAt >= ?", [$since]) as $o) {
+        $day = substr($o['day'], 0, 10);
         if (isset($byDay[$day])) {
             $byDay[$day] += (float) $o['total'];
         }
     }
+    $ordersMonth = (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE $paid AND $paidAt >= ?", [$monthStart]);
+    $salesMonth = $sum($monthStart);
+
+    // Pendientes de configuración (lista compacta en el escritorio)
+    $setup = [];
+    $demo = (int) db()->fetchColumn("SELECT COUNT(*) FROM products WHERE is_active = 1 AND sku LIKE 'DEMO-%'");
+    if ($demo) {
+        $setup[] = ['icon' => 'alert', 'level' => 'warning', 'title' => "$demo productos de ejemplo visibles",
+            'text' => 'Tienen referencia “DEMO-”. Cambia precios y fotos u ocúltalos antes de anunciar la tienda.',
+            'links' => [['Servicios', '/admin/servicios/?q=DEMO-'], ['Productos', '/admin/productos/?q=DEMO-']]];
+    }
+    if (!Wompi::enabled()) {
+        $setup[] = ['icon' => 'credit-card', 'level' => 'info', 'title' => 'Pagos en línea desactivados',
+            'text' => 'Activa Wompi para recibir tarjetas, PSE y Nequi. Mientras tanto se acepta transferencia y WhatsApp.',
+            'links' => [['Configurar Wompi', '/admin/ajustes/#pagos']]];
+    }
+    if (!config('mail.smtp_pass')) {
+        $setup[] = ['icon' => 'mail', 'level' => 'info', 'title' => 'Correo de envío sin configurar',
+            'text' => 'Para que los correos de pedidos no lleguen a spam, quien instaló el sitio debe completar la sección “mail” de app/config.php.',
+            'links' => []];
+    }
+    // Envíos por zonas
+    $activeZones = (int) db()->fetchColumn('SELECT COUNT(*) FROM shipping_zones WHERE is_active = 1');
+    if (!$activeZones) {
+        $setup[] = ['icon' => 'truck', 'level' => 'warning', 'title' => 'No hay zonas de envío activas',
+            'text' => 'Todos los envíos se cobran con la tarifa fija de respaldo (' . money(setting('shipping_cost', 0)) . ').',
+            'links' => [['Configurar envíos', '/admin/envios/']]];
+    } elseif (!(int) db()->fetchColumn('SELECT COUNT(*) FROM shipping_zones WHERE is_active = 1 AND is_default = 1')) {
+        $setup[] = ['icon' => 'truck', 'level' => 'warning', 'title' => 'Falta la zona de envío por defecto',
+            'text' => 'Los municipios que no estén en ninguna zona no podrán cotizar el envío ni comprar con envío a domicilio.',
+            'links' => [['Revisar zonas', '/admin/envios/']]];
+    }
+    if (trim((string) setting('orders_email', '')) === '') {
+        $setup[] = ['icon' => 'inbox', 'level' => 'info', 'title' => 'Falta el correo que recibe los pedidos',
+            'text' => 'Sin él, el consultorio no recibe aviso de las compras nuevas.',
+            'links' => [['Ir a Notificaciones', '/admin/ajustes/#correos']]];
+    }
 
     return view('admin/dashboard', [
         'stats' => [
-            'sales_month' => (float) db()->fetchColumn("SELECT COALESCE(SUM(total), 0) FROM orders WHERE $paid AND created_at >= ?", [$monthStart]),
-            'orders_month' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE $paid AND created_at >= ?", [$monthStart]),
-            'orders_today' => (int) db()->fetchColumn('SELECT COUNT(*) FROM orders WHERE created_at >= ?', [$today]),
-            'pending' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE status IN ('nuevo', 'procesando') AND status <> 'cancelado'"),
-            'messages' => (int) db()->fetchColumn('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0'),
+            'sales_today' => $sum($today),
+            'sales_week' => $sum($week),
+            'sales_month' => $salesMonth,
+            'orders_month' => $ordersMonth,
+            'avg_ticket' => $ordersMonth ? $salesMonth / $ordersMonth : 0.0,
+            'to_manage' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE status IN ('nuevo', 'procesando')"),
+            'new_orders' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE status = 'nuevo'"),
+            'unpaid' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE status IN ('nuevo', 'procesando') AND payment_status = 'pendiente'"),
+            'new_customers' => (int) db()->fetchColumn("SELECT COUNT(*) FROM users WHERE role = 'customer' AND created_at >= ?", [$monthStart]),
             'customers' => (int) db()->fetchColumn("SELECT COUNT(*) FROM users WHERE role = 'customer'"),
+            'messages' => (int) db()->fetchColumn('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0'),
+            'reviews_pending' => Reviews::pendingCount(),
+            'paid_no_guide' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE delivery_method = 'envio' AND payment_status = 'aprobado' AND tracking_number IS NULL AND status NOT IN ('cancelado', 'completado')"),
         ],
         'salesByDay' => $byDay,
-        'recentOrders' => db()->fetchAll('SELECT * FROM orders ORDER BY created_at DESC LIMIT 8'),
-        'lowStock' => db()->fetchAll('SELECT id, name, stock, product_type FROM products WHERE is_active = 1 AND manage_stock = 1 AND stock <= ? ORDER BY stock ASC LIMIT 8', [(int) setting('low_stock_threshold', 3)]),
+        'setup' => $setup,
+        'recentOrders' => db()->fetchAll('SELECT * FROM orders ORDER BY created_at DESC LIMIT 6'),
+        'lowStock' => db()->fetchAll('SELECT id, name, stock, product_type, image FROM products WHERE is_active = 1 AND manage_stock = 1 AND stock <= ? ORDER BY stock ASC, name LIMIT 6', [(int) setting('low_stock_threshold', 3)]),
         'topProducts' => db()->fetchAll(
             "SELECT oi.product_name, SUM(oi.quantity) AS qty, SUM(oi.line_total) AS revenue
              FROM order_items oi JOIN orders o ON o.id = oi.order_id
@@ -130,20 +178,24 @@ $router->get('/admin/', function () {
              GROUP BY oi.product_name ORDER BY qty DESC LIMIT 5",
             [date('Y-m-d 00:00:00', strtotime('-90 days'))]
         ),
-        'demoProducts' => (int) db()->fetchColumn("SELECT COUNT(*) FROM products WHERE is_active = 1 AND sku LIKE 'DEMO-%'"),
-        'wompiReady' => Wompi::enabled(),
         'meta' => ['title' => 'Escritorio'],
     ], 'admin/layout');
 });
 
 // ------------------------------------------------------------------ Pedidos
-$orderFilters = function (): array {
+// Filtros del listado. "gestionar" agrupa los estados que requieren acción (nuevo + en preparación).
+$orderFilters = function (bool $withStatus = true): array {
     $where = ['1 = 1'];
     $params = [];
     $status = (string) input('estado');
-    if (isset(Orders::STATUSES[$status])) {
+    if ($withStatus && $status === 'gestionar') {
+        $where[] = "status IN ('nuevo', 'procesando')";
+    } elseif ($withStatus && isset(Orders::STATUSES[$status])) {
         $where[] = 'status = :status';
         $params['status'] = $status;
+    }
+    if (input('guia') === 'pendiente') {
+        $where[] = "delivery_method = 'envio' AND payment_status = 'aprobado' AND tracking_number IS NULL AND status NOT IN ('cancelado', 'completado')";
     }
     $pay = (string) input('pago');
     if (isset(Orders::PAYMENT_STATUSES[$pay])) {
@@ -176,11 +228,22 @@ $router->get('/admin/pedidos/', function () use ($orderFilters) {
     $perPage = 30;
     $pages = max(1, (int) ceil($total / $perPage));
     $page = min($pages, max(1, (int) input('pagina', 1)));
+
+    // Conteo por estado con los demás filtros aplicados (para las pestañas)
+    [$whereNoStatus, $paramsNoStatus] = $orderFilters(false);
+    $counts = array_column(db()->fetchAll("SELECT status, COUNT(*) AS n FROM orders WHERE $whereNoStatus GROUP BY status", $paramsNoStatus), 'n', 'status');
+
     return view('admin/orders/index', [
-        'orders' => db()->fetchAll("SELECT * FROM orders WHERE $where ORDER BY created_at DESC LIMIT $perPage OFFSET " . (($page - 1) * $perPage), $params),
+        'orders' => db()->fetchAll(
+            "SELECT orders.*, (SELECT COALESCE(SUM(quantity), 0) FROM order_items WHERE order_items.order_id = orders.id) AS items_qty
+             FROM orders WHERE $where ORDER BY created_at DESC LIMIT $perPage OFFSET " . (($page - 1) * $perPage),
+            $params
+        ),
+        'counts' => array_map('intval', $counts),
         'total' => $total,
         'page' => $page,
         'pages' => $pages,
+        'perPage' => $perPage,
         'meta' => ['title' => 'Pedidos'],
     ], 'admin/layout');
 });
@@ -210,16 +273,49 @@ $router->get('/admin/pedidos/exportar/', function () use ($orderFilters) {
     exit;
 });
 
-$router->get('/admin/pedidos/{id}/', function ($p) {
-    Auth::requireAdmin();
-    $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [(int) $p['id']]);
+/** Datos comunes del detalle y de la hoja de impresión de un pedido. */
+$orderData = function (int $id): array {
+    $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [$id]);
     if (!$order) {
         abort(404);
     }
+    $items = db()->fetchAll(
+        'SELECT oi.*, p.image, p.slug FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ? ORDER BY oi.id',
+        [$id]
+    );
+    // Cliente registrado: por el usuario del pedido o por el mismo correo
+    $customer = $order['user_id']
+        ? db()->fetch("SELECT id, name, role FROM users WHERE id = ? AND role = 'customer'", [(int) $order['user_id']])
+        : db()->fetch("SELECT id, name, role FROM users WHERE email = ? AND role = 'customer'", [$order['customer_email']]);
+    return [$order, $items, $customer];
+};
+
+$router->get('/admin/pedidos/{id}/imprimir/', function ($p) use ($orderData) {
+    Auth::requireAdmin();
+    [$order, $items] = $orderData((int) $p['id']);
+    return view('admin/orders/print', [
+        'order' => $order,
+        'items' => $items,
+        'meta' => ['title' => 'Pedido ' . $order['order_number']],
+    ], null);
+});
+
+$router->get('/admin/pedidos/{id}/', function ($p) use ($orderData) {
+    Auth::requireAdmin();
+    [$order, $items, $customer] = $orderData((int) $p['id']);
     return view('admin/orders/show', [
         'order' => $order,
-        'items' => Orders::items((int) $order['id']),
+        'items' => $items,
+        'customer' => $customer,
+        'customerOrders' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE customer_email = ? AND status <> 'cancelado'", [$order['customer_email']]),
         'history' => db()->fetchAll('SELECT * FROM order_history WHERE order_id = ? ORDER BY created_at DESC, id DESC', [(int) $order['id']]),
+        'shipOld' => (function () {
+            $old = ($_SESSION['_old']['_form'] ?? '') === 'envio' ? $_SESSION['_old'] : [];
+            if ($old) {
+                unset($_SESSION['_old']);
+            }
+            return $old;
+        })(),
         'meta' => ['title' => 'Pedido ' . $order['order_number']],
     ], 'admin/layout');
 });
@@ -233,7 +329,6 @@ $router->post('/admin/pedidos/{id}/', function ($p) {
     }
     $status = (string) input('status');
     $payment = (string) input('payment_status');
-    $notes = trim((string) input('admin_notes'));
     $changes = [];
     // Estado que el administrador vio en pantalla (markPaid puede cambiarlo a "procesando")
     $originalStatus = $order['status'];
@@ -257,25 +352,343 @@ $router->post('/admin/pedidos/{id}/', function ($p) {
             Orders::reserveAgain($order, false);
         }
         if (!empty($_POST['notificar'])) {
-            $fresh = db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]);
-            // Correo en el idioma en que el cliente hizo el pedido
-            I18n::with($fresh['lang'] ?? 'es', fn () => Mailer::sendTemplate(
-                $fresh['customer_email'],
-                __('Actualización de tu pedido {n}', ['n' => $fresh['order_number']]),
-                'order-status',
-                ['order' => $fresh]
-            ));
+            // Correo en el idioma del pedido; el de "enviado" incluye transportadora, guía y enlace
+            Orders::notifyStatus(db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]));
             $changes[] = 'cliente notificado por correo';
         }
     }
-    if ($notes !== (string) $order['admin_notes']) {
-        db()->update('orders', ['admin_notes' => $notes ?: null, 'updated_at' => now()], 'id = :id', ['id' => $order['id']]);
+    // Las notas solo se tocan si el formulario las envía (los botones rápidos de estado no las incluyen)
+    if (array_key_exists('admin_notes', $_POST)) {
+        $notes = mb_substr(trim((string) input('admin_notes')), 0, 5000);
+        if ($notes !== (string) $order['admin_notes']) {
+            db()->update('orders', ['admin_notes' => $notes !== '' ? $notes : null, 'updated_at' => now()], 'id = :id', ['id' => $order['id']]);
+        }
     }
     if ($changes) {
         Orders::history((int) $order['id'], 'Cambio de ' . implode(', ', $changes), $admin['name']);
     }
-    flash('success', 'Pedido actualizado.');
+    flash('success', $changes ? 'Pedido actualizado: ' . implode(', ', $changes) . '.' : 'Pedido guardado.');
     redirect('/admin/pedidos/' . $order['id'] . '/');
+});
+
+// ------------------------------------------------------------------ Clientes (rol customer)
+// Pedidos de un cliente: los de su cuenta y los que hizo como invitado con el mismo correo.
+$customerOrdersJoin = '(o.user_id = u.id OR (o.user_id IS NULL AND o.customer_email = u.email))';
+
+$customerFilters = function (): array {
+    $where = ["u.role = 'customer'"];
+    $params = [];
+    $q = trim((string) input('q'));
+    if ($q !== '') {
+        $where[] = '(u.name LIKE :q1 OR u.email LIKE :q2 OR u.phone LIKE :q3 OR u.document LIKE :q4)';
+        $params += ['q1' => "%$q%", 'q2' => "%$q%", 'q3' => "%$q%", 'q4' => "%$q%"];
+    }
+    $optIn = (string) input('ofertas');
+    if ($optIn === 'si' || $optIn === 'no') {
+        $where[] = 'u.marketing_opt_in = ' . ($optIn === 'si' ? '1' : '0');
+    }
+    if (input('compras') === 'si') {
+        $where[] = 'COALESCE(s.orders_count, 0) > 0';
+    }
+    return [implode(' AND ', $where), $params];
+};
+
+$customerQuery = function (string $where, string $orderBy = 'u.created_at DESC', string $limit = '') use ($customerOrdersJoin): string {
+    return "SELECT u.id, u.name, u.email, u.phone, u.city, u.department, u.marketing_opt_in, u.marketing_opt_in_at, u.created_at, u.last_login_at,
+                   COALESCE(s.orders_count, 0) AS orders_count, COALESCE(s.spent, 0) AS spent, s.last_order
+            FROM users u
+            LEFT JOIN (
+                SELECT u2.id AS uid,
+                       SUM(CASE WHEN o.status <> 'cancelado' THEN 1 ELSE 0 END) AS orders_count,
+                       SUM(CASE WHEN o.payment_status = 'aprobado' THEN o.total ELSE 0 END) AS spent,
+                       MAX(o.created_at) AS last_order
+                FROM users u2 JOIN orders o ON " . str_replace('u.', 'u2.', $customerOrdersJoin) . "
+                WHERE u2.role = 'customer'
+                GROUP BY u2.id
+            ) s ON s.uid = u.id
+            WHERE $where ORDER BY $orderBy $limit";
+};
+
+$router->get('/admin/clientes/', function () use ($customerFilters, $customerQuery) {
+    Auth::requireAdmin();
+    [$where, $params] = $customerFilters();
+    // Orden por columna con lista blanca
+    $sorts = ['nombre' => 'u.name', 'registro' => 'u.created_at', 'pedidos' => 'orders_count', 'total' => 'spent', 'ultimo' => 's.last_order'];
+    $sort = (string) input('orden');
+    $dir = input('dir') === 'asc' ? 'ASC' : 'DESC';
+    $orderBy = isset($sorts[$sort]) ? $sorts[$sort] . ' ' . $dir . ', u.id DESC' : 'u.created_at DESC';
+    if (!isset($sorts[$sort])) {
+        $sort = '';
+    }
+
+    $total = (int) db()->fetchColumn('SELECT COUNT(*) FROM (' . $customerQuery($where) . ') t', $params);
+    $perPage = 30;
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = min($pages, max(1, (int) input('pagina', 1)));
+    return view('admin/customers/index', [
+        'customers' => db()->fetchAll($customerQuery($where, $orderBy, 'LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage)), $params),
+        'total' => $total,
+        'page' => $page,
+        'pages' => $pages,
+        'perPage' => $perPage,
+        'sort' => $sort,
+        'dir' => strtolower($dir),
+        'optInCount' => (int) db()->fetchColumn("SELECT COUNT(*) FROM users WHERE role = 'customer' AND marketing_opt_in = 1"),
+        'meta' => ['title' => 'Clientes'],
+    ], 'admin/layout');
+});
+
+// CSV de clientes que aceptaron recibir ofertas (Ley 1581: solo con consentimiento)
+$router->get('/admin/clientes/exportar/', function () use ($customerQuery) {
+    Auth::requireAdmin();
+    $rows = db()->fetchAll($customerQuery("u.role = 'customer' AND u.marketing_opt_in = 1", 'u.name ASC'));
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="clientes-con-ofertas-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Nombre', 'Correo', 'Celular', 'Ciudad', 'Departamento', 'Aceptó ofertas el', 'Pedidos', 'Total comprado', 'Último pedido', 'Registrado el'], ';');
+    $safe = fn ($v) => is_string($v) && $v !== '' && strpbrk($v[0], "=+-@\t\r") !== false ? "'" . $v : $v;
+    foreach ($rows as $c) {
+        fputcsv($out, array_map($safe, [
+            $c['name'], $c['email'], $c['phone'], $c['city'], $c['department'], $c['marketing_opt_in_at'],
+            (int) $c['orders_count'], (int) $c['spent'], $c['last_order'], $c['created_at'],
+        ]), ';');
+    }
+    fclose($out);
+    exit;
+});
+
+$findCustomer = function (int $id): array {
+    $user = db()->fetch("SELECT * FROM users WHERE id = ? AND role = 'customer'", [$id]);
+    if (!$user) {
+        abort(404);
+    }
+    return $user;
+};
+
+$router->get('/admin/clientes/{id}/', function ($p) use ($findCustomer) {
+    Auth::requireAdmin();
+    $user = $findCustomer((int) $p['id']);
+    $orders = db()->fetchAll(
+        "SELECT o.*, (SELECT COALESCE(SUM(quantity), 0) FROM order_items WHERE order_items.order_id = o.id) AS items_qty
+         FROM orders o WHERE o.user_id = ? OR (o.user_id IS NULL AND o.customer_email = ?) ORDER BY o.created_at DESC",
+        [(int) $user['id'], $user['email']]
+    );
+    $old = ($_SESSION['_old']['_form'] ?? '') === 'cliente' ? $_SESSION['_old'] : [];
+    unset($_SESSION['_old']);
+    return view('admin/customers/show', [
+        'user' => $user,
+        'orders' => $orders,
+        'old' => $old,
+        'meta' => ['title' => $user['name'] ?: $user['email']],
+    ], 'admin/layout');
+});
+
+// Editar datos de contacto del cliente. El rol NO se puede cambiar desde aquí.
+$router->post('/admin/clientes/{id}/', function ($p) use ($findCustomer) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $user = $findCustomer((int) $p['id']);
+    $fields = ['name' => ['Nombre', 150], 'phone' => ['Celular', 40], 'document' => ['Documento', 40], 'address' => ['Dirección', 255], 'city' => ['Ciudad', 100], 'department' => ['Departamento', 100]];
+    $data = [];
+    $errors = [];
+    foreach ($fields as $key => [$label, $max]) {
+        $value = trim((string) input($key));
+        if (!mb_check_encoding($value, 'UTF-8')) {
+            $errors[] = "“{$label}” tiene caracteres no válidos.";
+            $value = '';
+        } elseif (mb_strlen($value) > $max) {
+            $errors[] = "“{$label}” admite máximo {$max} caracteres.";
+        }
+        $data[$key] = $value === '' && $key !== 'name' ? null : $value;
+    }
+    if (mb_strlen($data['name']) < 2) {
+        $errors[] = 'Escribe el nombre del cliente.';
+    }
+    if ($errors) {
+        remember_input();
+        foreach ($errors as $error) {
+            flash('error', $error);
+        }
+        redirect('/admin/clientes/' . $user['id'] . '/#datos');
+    }
+    db()->update('users', $data + ['updated_at' => now()], "id = :id AND role = 'customer'", ['id' => (int) $user['id']]);
+    flash('success', 'Datos del cliente actualizados.');
+    redirect('/admin/clientes/' . $user['id'] . '/');
+});
+
+// ------------------------------------------------------------------ Inventario
+$router->get('/admin/inventario/', function () {
+    Auth::requireAdmin();
+    $low = (int) setting('low_stock_threshold', 3);
+    $where = ['manage_stock = 1'];
+    $params = [];
+    $estado = (string) input('estado');
+    if ($estado === 'bajo') {
+        $where[] = 'stock > 0 AND stock <= :low';
+        $params['low'] = $low;
+    } elseif ($estado === 'agotado') {
+        $where[] = 'stock <= 0';
+    } else {
+        $estado = '';
+    }
+    $tipo = (string) input('tipo');
+    if ($tipo === 'fisico' || $tipo === 'servicio') {
+        $where[] = 'product_type = :tipo';
+        $params['tipo'] = $tipo;
+    } else {
+        $tipo = '';
+    }
+    $q = trim((string) input('q'));
+    if ($q !== '') {
+        $where[] = '(name LIKE :q1 OR sku LIKE :q2 OR brand LIKE :q3)';
+        $params += ['q1' => "%$q%", 'q2' => "%$q%", 'q3' => "%$q%"];
+    }
+    $counts = db()->fetch(
+        'SELECT COUNT(*) AS todos, SUM(CASE WHEN stock > 0 AND stock <= ? THEN 1 ELSE 0 END) AS bajo, SUM(CASE WHEN stock <= 0 THEN 1 ELSE 0 END) AS agotado
+         FROM products WHERE manage_stock = 1',
+        [$low]
+    );
+    $old = ($_SESSION['_old']['_form'] ?? '') === 'inventario' ? $_SESSION['_old'] : [];
+    unset($_SESSION['_old']);
+    $rowErrors = $_SESSION['_field_errors']['inventario'] ?? [];
+    unset($_SESSION['_field_errors']);
+    return view('admin/inventory', [
+        'products' => db()->fetchAll(
+            'SELECT id, product_type, name, sku, image, price, compare_price, stock, is_active FROM products WHERE ' . implode(' AND ', $where) . ' ORDER BY stock <= 0 DESC, stock <= ' . $low . ' DESC, name LIMIT 500',
+            $params
+        ),
+        'untracked' => (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE manage_stock = 0'),
+        'counts' => array_map('intval', $counts ?: ['todos' => 0, 'bajo' => 0, 'agotado' => 0]),
+        'low' => $low,
+        'estado' => $estado,
+        'tipo' => $tipo,
+        'q' => $q,
+        'old' => $old,
+        'rowErrors' => $rowErrors,
+        'meta' => ['title' => 'Inventario'],
+    ], 'admin/layout');
+});
+
+// Guarda todas las existencias y precios modificados en un solo envío (todo o nada)
+$router->post('/admin/inventario/', function () {
+    $admin = Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $back = '/admin/inventario/' . (preg_match('/^\?[A-Za-z0-9_=&%+\-]*$/', (string) input('_qs')) ? (string) input('_qs') : '');
+    $stocks = input_array('stock');
+    $prices = input_array('price');
+    $origStocks = input_array('orig_stock');
+    $origPrices = input_array('orig_price');
+
+    // 1) Validación sin tocar la base: solo las filas que cambiaron
+    $changes = [];
+    $errors = [];
+    foreach (array_slice(array_keys($origStocks), 0, 500) as $rawId) {
+        $id = (int) $rawId;
+        if ($id <= 0 || !isset($stocks[$rawId], $prices[$rawId], $origPrices[$rawId]) || !is_scalar($stocks[$rawId]) || !is_scalar($prices[$rawId])) {
+            continue;
+        }
+        $stockRaw = trim((string) $stocks[$rawId]);
+        $priceRaw = trim((string) $prices[$rawId]);
+        $origStock = (int) $origStocks[$rawId];
+        $origPrice = (float) $origPrices[$rawId];
+        $rowError = null;
+        if (!preg_match('/^-?\d+$/', $stockRaw)) {
+            $rowError = 'Las existencias deben ser un número entero.';
+        } elseif ((int) $stockRaw < 0) {
+            $rowError = 'Las existencias no pueden ser negativas.';
+        } elseif ((int) $stockRaw > 1000000) {
+            $rowError = 'Las existencias son demasiado altas.';
+        }
+        $price = AdminCrud::parseMoney($priceRaw);
+        if ($rowError === null && ($price === null || $price <= 0)) {
+            $rowError = 'El precio debe ser mayor que $0.';
+        } elseif ($rowError === null && $price > 9999999999) {
+            $rowError = 'El precio supera el máximo permitido.';
+        }
+        if ($rowError !== null) {
+            $errors[$id] = $rowError;
+            continue;
+        }
+        $stock = (int) $stockRaw;
+        if ($stock !== $origStock || abs($price - $origPrice) >= 0.005) {
+            $changes[$id] = ['stock' => $stock, 'price' => $price, 'orig_stock' => $origStock, 'orig_price' => $origPrice];
+        }
+    }
+
+    $fail = function (array $errors, string $summary, array $refresh = []) use ($back) {
+        $data = $_POST;
+        // Las filas que cambiaron mientras se editaba se muestran con el valor actual de la base
+        foreach ($refresh as $id) {
+            unset($data['stock'][$id], $data['price'][$id], $data['orig_stock'][$id], $data['orig_price'][$id]);
+        }
+        $_POST = $data;
+        remember_input();
+        $_SESSION['_field_errors'] = ['inventario' => $errors];
+        flash('error', $summary);
+        redirect($back);
+    };
+
+    if ($errors) {
+        $fail($errors, 'No se guardó ningún cambio: corrige ' . (count($errors) === 1 ? 'la fila marcada' : 'las ' . count($errors) . ' filas marcadas') . ' en rojo.');
+    }
+    if (!$changes) {
+        flash('success', 'No había cambios para guardar.');
+        redirect($back);
+    }
+
+    // 2) Transacción: bloquea las filas, verifica que nadie las cambió y guarda todo junto
+    $conflicts = [];
+    try {
+        db()->transaction(function () use ($changes, &$conflicts, &$errors) {
+            foreach ($changes as $id => $c) {
+                $row = db()->fetch('SELECT id, name, stock, price, compare_price, manage_stock FROM products WHERE id = ? FOR UPDATE', [$id]);
+                if (!$row || !(int) $row['manage_stock']) {
+                    $errors[$id] = 'Este producto ya no controla inventario o fue eliminado.';
+                    continue;
+                }
+                if ($c['stock'] !== $c['orig_stock'] && (int) $row['stock'] !== $c['orig_stock']) {
+                    $conflicts[] = $id;
+                    $errors[$id] = 'Mientras editabas cambiaron las existencias (ahora hay ' . (int) $row['stock'] . '). Revisa y vuelve a guardar.';
+                    continue;
+                }
+                if ($row['compare_price'] !== null && (float) $row['compare_price'] <= $c['price']) {
+                    $errors[$id] = 'El precio debe ser menor que el “precio antes” (' . money($row['compare_price']) . '). Cámbialo en la ficha del producto.';
+                    continue;
+                }
+                $data = ['updated_at' => now()];
+                if ($c['stock'] !== $c['orig_stock']) {
+                    $data['stock'] = $c['stock'];
+                }
+                if (abs($c['price'] - $c['orig_price']) >= 0.005) {
+                    $data['price'] = $c['price'];
+                }
+                db()->update('products', $data, 'id = :id', ['id' => $id]);
+            }
+            if ($errors) {
+                throw new RuntimeException('inventario');
+            }
+        });
+    } catch (RuntimeException $e) {
+        if ($e->getMessage() !== 'inventario') {
+            throw $e;
+        }
+        $fail($errors, 'No se guardó ningún cambio: revisa las filas marcadas en rojo.', $conflicts);
+    }
+    $n = count($changes);
+    flash('success', $n === 1 ? 'Se actualizó 1 producto.' : "Se actualizaron $n productos.");
+    redirect($back);
+});
+
+// Enlaces antiguos de "Clientes y administradores"
+$router->get('/admin/usuarios/', function () {
+    Auth::requireAdmin();
+    redirect('/admin/clientes/');
+});
+$router->get('/admin/usuarios/{id}/editar/', function ($p) {
+    Auth::requireAdmin();
+    $role = db()->fetchColumn('SELECT role FROM users WHERE id = ?', [(int) $p['id']]);
+    redirect($role === 'admin' ? '/admin/administradores/' . (int) $p['id'] . '/editar/' : '/admin/clientes/' . (int) $p['id'] . '/');
 });
 
 // ------------------------------------------------------------------ Mensajes de contacto
@@ -289,6 +702,8 @@ $router->get('/admin/mensajes/', function () {
         'messages' => db()->fetchAll('SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage)),
         'page' => $page,
         'pages' => $pages,
+        'total' => $total,
+        'perPage' => $perPage,
         'meta' => ['title' => 'Mensajes'],
     ], 'admin/layout');
 });
@@ -318,11 +733,16 @@ $settingsFields = require APP_PATH . '/admin/settings.php';
 
 $router->get('/admin/ajustes/', function () use ($settingsFields) {
     Auth::requireAdmin();
-    return view('admin/settings', ['groups' => $settingsFields, 'meta' => ['title' => 'Ajustes']], 'admin/layout');
+    // Los grupos con 'page' se editan en su propia pantalla (p. ej. los de envío en /admin/envios/)
+    return view('admin/settings', ['groups' => array_filter($settingsFields, fn ($g) => empty($g['page'])), 'meta' => ['title' => 'Ajustes']], 'admin/layout');
 });
 
-$saveSettings = function () use ($settingsFields): void {
+/** Guarda los ajustes de las pestañas de /admin/ajustes/ o, con $page, los de esa pantalla. */
+$saveSettings = function (?string $page = null) use ($settingsFields): void {
     foreach ($settingsFields as $group) {
+        if (($group['page'] ?? null) !== $page) {
+            continue;
+        }
         foreach ($group['fields'] as $key => $field) {
             $type = $field['type'] ?? 'text';
             if ($type === 'checkbox') {
@@ -384,6 +804,524 @@ $router->post('/admin/ajustes/probar-resenas/', function () use ($saveSettings) 
     redirect('/admin/ajustes/#resenas');
 });
 
+// ------------------------------------------------------------------ Envíos (zonas y tarifas)
+/** Texto de un lugar: "Rionegro (Antioquia)" o "Todo Antioquia". */
+$placeLabel = function (array $pl, bool $withDept = true): string {
+    $dept = Shipping::departmentName($pl['department_code']) ?? $pl['department_code'];
+    if ($pl['municipality_code'] === null || $pl['municipality_code'] === '') {
+        return 'Todo ' . $dept;
+    }
+    return (Shipping::cityName($pl['municipality_code']) ?? $pl['municipality_code']) . ($withDept ? ' (' . $dept . ')' : '');
+};
+
+/** Resumen legible de los lugares de una zona: "8 municipios de Antioquia", "todo Antioquia", "resto del país". */
+$zoneSummary = function (array $places, bool $isDefault) use ($placeLabel): string {
+    $whole = [];
+    $byDept = [];
+    foreach ($places as $pl) {
+        if ($pl['municipality_code'] === null) {
+            $whole[] = 'todo ' . (Shipping::departmentName($pl['department_code']) ?? $pl['department_code']);
+        } else {
+            $byDept[$pl['department_code']][] = $pl;
+        }
+    }
+    $parts = $whole;
+    $muniCount = array_sum(array_map('count', $byDept));
+    if ($muniCount > 0 && $muniCount <= 3) {
+        foreach ($byDept as $list) {
+            foreach ($list as $pl) {
+                $parts[] = $placeLabel($pl, false);
+            }
+        }
+    } elseif ($muniCount > 3) {
+        $parts[] = count($byDept) === 1
+            ? $muniCount . ' municipios de ' . Shipping::departmentName((string) array_key_first($byDept))
+            : $muniCount . ' municipios en ' . count($byDept) . ' departamentos';
+    }
+    if ($isDefault) {
+        $parts[] = 'resto del país';
+    }
+    return $parts ? ucfirst(implode(' · ', $parts)) : 'Sin lugares';
+};
+
+$zoneFreeText = function (array $z): string {
+    return match ($z['free_mode']) {
+        'never' => 'Nunca',
+        'custom' => 'Desde ' . money($z['free_from']),
+        default => (float) setting('free_shipping_threshold', 0) > 0 ? 'Desde ' . money(setting('free_shipping_threshold', 0)) . ' (general)' : 'Nunca (umbral general en $0)',
+    };
+};
+
+$router->get('/admin/envios/', function () use ($zoneSummary, $zoneFreeText, $settingsFields, $placeLabel) {
+    Auth::requireAdmin();
+    $zones = db()->fetchAll('SELECT * FROM shipping_zones ORDER BY sort_order, id');
+    $places = [];
+    foreach (db()->fetchAll('SELECT zone_id, department_code, municipality_code FROM shipping_zone_places ORDER BY department_code, municipality_code') as $pl) {
+        $places[(int) $pl['zone_id']][] = $pl;
+    }
+    foreach ($zones as &$z) {
+        $zp = $places[(int) $z['id']] ?? [];
+        $z['summary'] = $zoneSummary($zp, (bool) (int) $z['is_default']);
+        $z['places_title'] = implode(', ', array_map($placeLabel, array_slice($zp, 0, 40))) . (count($zp) > 40 ? '…' : '');
+        $z['free_text'] = $zoneFreeText($z);
+        $z['eta'] = Shipping::etaText((int) $z['eta_min_days'], (int) $z['eta_max_days']);
+    }
+    unset($z);
+
+    // Probador "¿Cuánto cuesta enviar a…?" (GET, sin guardar nada)
+    $test = null;
+    $tDept = (string) input('probar_dep');
+    $tCity = trim((string) input('probar_ciudad'));
+    if ($tDept !== '' || $tCity !== '') {
+        $value = AdminCrud::parseMoney((string) input('probar_valor')) ?? 0.0;
+        $grams = max(0, min(100000, (int) input('probar_peso')));
+        [$dc, $cc] = Shipping::resolve($tDept, $tCity);
+        $test = [
+            'quote' => Shipping::quote($tDept, $tCity, (float) $value, $grams),
+            'dept' => Shipping::departmentName($dc), 'city' => Shipping::cityName($cc),
+            'value' => (float) $value, 'grams' => $grams,
+        ];
+    }
+    $activeZones = array_filter($zones, fn ($z) => (int) $z['is_active']);
+    return view('admin/shipping/index', [
+        'zones' => $zones,
+        'hasActive' => (bool) $activeZones,
+        'hasDefault' => (bool) array_filter($activeZones, fn ($z) => (int) $z['is_default']),
+        'departments' => Shipping::departments(),
+        'testCities' => $tDept !== '' ? Shipping::cities($tDept) : [],
+        'test' => $test,
+        'settingsGroup' => $settingsFields['envios'] ?? ['fields' => []],
+        'meta' => ['title' => 'Envíos'],
+    ], 'admin/layout');
+});
+
+$router->post('/admin/envios/ajustes/', function () use ($saveSettings) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $saveSettings('envios');
+    flash('success', 'Ajustes de envío guardados.');
+    redirect('/admin/envios/#ajustes-envio');
+});
+
+/** Lee y valida el formulario de una zona. Devuelve [datos, lugares, errores, avisos]. */
+$zoneFromPost = function (?int $id): array {
+    $errors = [];
+    $notices = [];
+    $name = trim((string) input('name'));
+    if ($name === '' || mb_strlen($name) > 120) {
+        $errors['name'] = 'Escribe un nombre para la zona (máximo 120 caracteres).';
+    }
+    $description = trim((string) input('description'));
+    if (mb_strlen($description) > 255) {
+        $errors['description'] = 'La descripción admite máximo 255 caracteres.';
+    }
+    $carrierKey = (string) input('carrier');
+    $carrier = $carrierKey === '' ? null : (Shipping::CARRIERS[$carrierKey]['name'] ?? null);
+    if ($carrierKey !== '' && $carrier === null) {
+        $errors['carrier'] = 'Elige una transportadora de la lista.';
+    }
+    $money = function (string $key, string $label, bool $nullable = false) use (&$errors): ?float {
+        $raw = trim((string) input($key));
+        if ($raw === '') {
+            return $nullable ? null : 0.0;
+        }
+        $v = AdminCrud::parseMoney($raw);
+        if ($v === null || $v < 0 || $v > 99999999) {
+            $errors[$key] = "“{$label}” debe ser un valor en pesos igual o mayor que 0.";
+            return 0.0;
+        }
+        return $v;
+    };
+    $baseCost = $money('base_cost', 'Costo base');
+    $extraKg = $money('extra_per_kg', 'Kilo adicional');
+    $freeMode = (string) input('free_mode');
+    if (!in_array($freeMode, ['global', 'custom', 'never'], true)) {
+        $errors['free_mode'] = 'Elige cuándo es gratis el envío.';
+        $freeMode = 'global';
+    }
+    $freeFrom = $money('free_from', 'Gratis desde', true);
+    if ($freeMode === 'custom' && (!$freeFrom || $freeFrom <= 0)) {
+        $errors['free_from'] = 'Escribe desde qué valor de compra es gratis el envío en esta zona.';
+    }
+    $int = function (string $key, int $min, int $max, string $label) use (&$errors): int {
+        $raw = trim((string) input($key));
+        if (!preg_match('/^\d+$/', $raw) || (int) $raw < $min || (int) $raw > $max) {
+            $errors[$key] = "“{$label}” debe ser un número entre {$min} y {$max}.";
+            return $min;
+        }
+        return (int) $raw;
+    };
+    $etaMin = $int('eta_min_days', 0, 60, 'Días mínimos');
+    $etaMax = $int('eta_max_days', 0, 60, 'Días máximos');
+    if (!isset($errors['eta_min_days'], $errors['eta_max_days']) && $etaMin > $etaMax) {
+        $errors['eta_max_days'] = 'Los días máximos deben ser iguales o mayores que los mínimos.';
+    }
+    $sortRaw = trim((string) input('sort_order'));
+    $sort = preg_match('/^-?\d{1,6}$/', $sortRaw) ? (int) $sortRaw : 0;
+    $isDefault = !empty($_POST['is_default']) ? 1 : 0;
+
+    // Lugares: casillas/chips "lugares[]" (código de 2 dígitos = todo el departamento, 5 = municipio)
+    $codes = [];
+    foreach (input_array('lugares') as $raw) {
+        $raw = is_string($raw) ? trim($raw) : '';
+        if (preg_match('/^\d{2}$/', $raw) && Shipping::departmentName($raw) !== null) {
+            $codes[$raw] = ['department_code' => $raw, 'municipality_code' => null];
+        } elseif (preg_match('/^\d{5}$/', $raw) && Shipping::cityName($raw) !== null) {
+            $codes[$raw] = ['department_code' => substr($raw, 0, 2), 'municipality_code' => $raw];
+        } elseif ($raw !== '') {
+            $errors['lugares'] = 'Hay un lugar con un código que no existe (' . $raw . '). Quítalo y vuelve a agregarlo.';
+        }
+    }
+    // Agregar sin JS: departamento + "todo" o nombres de municipios separados por coma
+    $addDept = (string) input('agregar_dep');
+    if ($addDept !== '') {
+        if (Shipping::departmentName($addDept) === null) {
+            $errors['lugares'] = 'Elige un departamento válido.';
+        } elseif (!empty($_POST['agregar_todo'])) {
+            $codes[$addDept] = ['department_code' => $addDept, 'municipality_code' => null];
+        } else {
+            $unknown = [];
+            foreach (preg_split('/[,;\n]+/', (string) input('agregar_municipios')) as $cityName) {
+                $cityName = trim($cityName);
+                if ($cityName === '') {
+                    continue;
+                }
+                [, $cc] = Shipping::resolve($addDept, $cityName);
+                if ($cc === null) {
+                    $unknown[] = $cityName;
+                } else {
+                    $codes[$cc] = ['department_code' => substr($cc, 0, 2), 'municipality_code' => $cc];
+                }
+            }
+            if ($unknown) {
+                $errors['lugares'] = 'No encontramos en ' . Shipping::departmentName($addDept) . ': ' . implode(', ', $unknown) . '. Revisa la ortografía.';
+            }
+        }
+    }
+    // Un municipio sobra si su departamento completo ya está en esta zona
+    foreach ($codes as $code => $pl) {
+        if ($pl['municipality_code'] !== null && isset($codes[$pl['department_code']])) {
+            unset($codes[$code]);
+            $notices[] = (Shipping::cityName($code) ?? $code) . ' ya está incluido en “todo ' . Shipping::departmentName($pl['department_code']) . '”.';
+        }
+    }
+    if (!$codes && !$isDefault) {
+        $errors['lugares'] ??= 'Agrega al menos un lugar, o marca la zona como “zona por defecto (resto del país)”.';
+    }
+    // Ningún lugar puede estar en dos zonas (la base no lo impide para departamentos completos)
+    foreach ($codes as $pl) {
+        $other = $pl['municipality_code'] !== null
+            ? db()->fetch('SELECT z.id, z.name FROM shipping_zone_places pl JOIN shipping_zones z ON z.id = pl.zone_id WHERE pl.municipality_code = ? AND pl.zone_id <> ?', [$pl['municipality_code'], (int) $id])
+            : db()->fetch('SELECT z.id, z.name FROM shipping_zone_places pl JOIN shipping_zones z ON z.id = pl.zone_id WHERE pl.department_code = ? AND pl.municipality_code IS NULL AND pl.zone_id <> ?', [$pl['department_code'], (int) $id]);
+        if ($other) {
+            $label = $pl['municipality_code'] !== null ? Shipping::cityName($pl['municipality_code']) : 'Todo ' . Shipping::departmentName($pl['department_code']);
+            $errors['lugares'] = $label . ' ya está en la zona “' . $other['name'] . '”. Quítalo de esa zona primero o elige otro lugar.';
+            break;
+        }
+    }
+    if ($isDefault) {
+        $otherDefault = db()->fetch('SELECT id, name FROM shipping_zones WHERE is_default = 1 AND id <> ?', [(int) $id]);
+        if ($otherDefault) {
+            $errors['is_default'] = '“' . $otherDefault['name'] . '” ya es la zona por defecto. Solo puede haber una: desmárcala allí primero.';
+        }
+    }
+    $data = [
+        'name' => mb_substr($name, 0, 120), 'description' => $description !== '' ? mb_substr($description, 0, 255) : null, 'carrier' => $carrier,
+        'base_cost' => $baseCost, 'extra_per_kg' => $extraKg, 'free_mode' => $freeMode, 'free_from' => $freeMode === 'custom' ? $freeFrom : null,
+        'eta_min_days' => $etaMin, 'eta_max_days' => $etaMax, 'cod_available' => !empty($_POST['cod_available']) ? 1 : 0,
+        'is_default' => $isDefault, 'is_active' => !empty($_POST['is_active']) ? 1 : 0, 'sort_order' => $sort,
+    ];
+    return [$data, array_values($codes), $errors, $notices];
+};
+
+$zoneForm = function (?int $id) use ($placeLabel) {
+    $zone = $id ? db()->fetch('SELECT * FROM shipping_zones WHERE id = ?', [$id]) : null;
+    if ($id && !$zone) {
+        abort(404);
+    }
+    $old = ($_SESSION['_old']['_form'] ?? '') === 'zona' ? $_SESSION['_old'] : null;
+    unset($_SESSION['_old']);
+    $errors = $_SESSION['_field_errors'] ?? [];
+    unset($_SESSION['_field_errors']);
+    // Lugares a mostrar: los enviados en un intento fallido o los guardados
+    if ($old !== null) {
+        $places = [];
+        foreach ((array) ($old['lugares'] ?? []) as $code) {
+            $code = (string) $code;
+            if (preg_match('/^\d{2}$/', $code) && Shipping::departmentName($code)) {
+                $places[] = ['department_code' => $code, 'municipality_code' => null];
+            } elseif (preg_match('/^\d{5}$/', $code) && Shipping::cityName($code)) {
+                $places[] = ['department_code' => substr($code, 0, 2), 'municipality_code' => $code];
+            }
+        }
+    } else {
+        $places = $zone ? db()->fetchAll('SELECT department_code, municipality_code FROM shipping_zone_places WHERE zone_id = ? ORDER BY department_code, municipality_code IS NOT NULL, municipality_code', [$id]) : [];
+    }
+    foreach ($places as &$pl) {
+        $pl['code'] = $pl['municipality_code'] ?? $pl['department_code'];
+        $pl['label'] = $placeLabel($pl);
+    }
+    unset($pl);
+    // Lugares que ya usan las demás zonas (para avisar en el selector)
+    $taken = [];
+    foreach (db()->fetchAll('SELECT pl.department_code, pl.municipality_code, z.name FROM shipping_zone_places pl JOIN shipping_zones z ON z.id = pl.zone_id WHERE pl.zone_id <> ?', [(int) $id]) as $t) {
+        $taken[$t['municipality_code'] ?? $t['department_code']] = $t['name'];
+    }
+    return view('admin/shipping/form', [
+        'zone' => $zone,
+        'old' => $old,
+        'errors' => $errors,
+        'places' => $places,
+        'taken' => $taken,
+        'departments' => Shipping::departments(),
+        'meta' => ['title' => $zone ? 'Editar zona de envío' : 'Nueva zona de envío'],
+    ], 'admin/layout');
+};
+
+$zoneSave = function (?int $id) use ($zoneFromPost) {
+    if ($id && !db()->fetch('SELECT id FROM shipping_zones WHERE id = ?', [$id])) {
+        abort(404);
+    }
+    [$data, $places, $errors, $notices] = $zoneFromPost($id);
+    $back = $id ? '/admin/envios/' . $id . '/editar/' : '/admin/envios/nueva/';
+    if ($errors) {
+        // Conserva lo escrito, incluidos los lugares agregados sin JS
+        $_POST['lugares'] = array_map(fn ($pl) => $pl['municipality_code'] ?? $pl['department_code'], $places);
+        remember_input();
+        $_SESSION['_field_errors'] = $errors;
+        flash('error', count($errors) === 1 ? 'No se guardó: ' . reset($errors) : 'No se guardó: revisa los ' . count($errors) . ' campos marcados en rojo.');
+        redirect($back);
+    }
+    try {
+        $id = db()->transaction(function () use ($id, $data, $places) {
+            if ($id) {
+                db()->update('shipping_zones', $data, 'id = :id', ['id' => $id]);
+                db()->delete('shipping_zone_places', 'zone_id = :id', ['id' => $id]);
+            } else {
+                $id = db()->insert('shipping_zones', $data);
+            }
+            foreach ($places as $pl) {
+                db()->insert('shipping_zone_places', ['zone_id' => $id, 'department_code' => $pl['department_code'], 'municipality_code' => $pl['municipality_code']]);
+            }
+            return $id;
+        });
+    } catch (PDOException $e) {
+        // Carrera con otra edición simultánea (clave única de municipio)
+        remember_input();
+        flash('error', 'No se guardó: uno de los municipios acaba de asignarse a otra zona. Recarga y revisa.');
+        redirect($back);
+    }
+    foreach ($notices as $n) {
+        flash('success', $n);
+    }
+    flash('success', 'Zona “' . $data['name'] . '” guardada.');
+    redirect(input('_continuar') === '1' ? '/admin/envios/' . $id . '/editar/' : '/admin/envios/');
+};
+
+$router->get('/admin/envios/nueva/', function () use ($zoneForm) {
+    Auth::requireAdmin();
+    return $zoneForm(null);
+});
+$router->post('/admin/envios/nueva/', function () use ($zoneSave) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $zoneSave(null);
+});
+$router->get('/admin/envios/{id}/editar/', function ($p) use ($zoneForm) {
+    Auth::requireAdmin();
+    return $zoneForm((int) $p['id']);
+});
+$router->post('/admin/envios/{id}/editar/', function ($p) use ($zoneSave) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $zoneSave((int) $p['id']);
+});
+$router->post('/admin/envios/{id}/alternar/', function ($p) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $zone = db()->fetch('SELECT id, name, is_active FROM shipping_zones WHERE id = ?', [(int) $p['id']]);
+    if (!$zone) {
+        abort(404);
+    }
+    $value = (int) $zone['is_active'] ? 0 : 1;
+    db()->update('shipping_zones', ['is_active' => $value], 'id = :id', ['id' => (int) $zone['id']]);
+    $message = 'Zona “' . $zone['name'] . '”: ' . ($value ? 'activa' : 'desactivada') . '.';
+    if (wants_json()) {
+        json_response(['ok' => true, 'value' => $value, 'message' => $message]);
+    }
+    flash('success', $message);
+    redirect('/admin/envios/');
+});
+$router->post('/admin/envios/{id}/eliminar/', function ($p) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $zone = db()->fetch('SELECT id, name FROM shipping_zones WHERE id = ?', [(int) $p['id']]);
+    if (!$zone) {
+        abort(404);
+    }
+    db()->transaction(function () use ($zone) {
+        db()->delete('shipping_zone_places', 'zone_id = :id', ['id' => (int) $zone['id']]);
+        db()->delete('shipping_zones', 'id = :id', ['id' => (int) $zone['id']]);
+    });
+    flash('success', 'Zona “' . $zone['name'] . '” eliminada. Los pedidos anteriores conservan el nombre de la zona.');
+    redirect('/admin/envios/');
+});
+
+// ------------------------------------------------------------------ Guía de envío de un pedido
+$router->post('/admin/pedidos/{id}/envio/', function ($p) {
+    $admin = Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $id = (int) $p['id'];
+    $key = (string) input('transportadora');
+    $carrier = $key === 'otra' ? trim((string) input('transportadora_otra')) : (Shipping::CARRIERS[$key]['name'] ?? '');
+    try {
+        Orders::registerShipment($id, $carrier, (string) input('guia'), (string) input('rastreo'), $admin['name'], !empty($_POST['notificar']));
+        flash('success', 'Envío registrado' . (!empty($_POST['notificar']) ? ' y cliente notificado por correo.' : '.'));
+    } catch (UserFacingException $e) {
+        $_POST['_form'] = 'envio';
+        remember_input();
+        flash('error', 'No se registró el envío: ' . $e->getMessage());
+        redirect('/admin/pedidos/' . $id . '/#envio');
+    }
+    redirect('/admin/pedidos/' . $id . '/');
+});
+
+// ------------------------------------------------------------------ Reseñas de productos
+$reviewBack = function (): never {
+    AdminCrud::redirectBack('/admin/resenas/');
+};
+
+$router->get('/admin/resenas/', function () {
+    Auth::requireAdmin();
+    $estado = (string) input('estado', 'pendiente');
+    if ($estado !== 'todas' && !isset(Reviews::STATUSES[$estado])) {
+        $estado = 'pendiente';
+    }
+    $where = ['1 = 1'];
+    $params = [];
+    $productId = (int) input('producto');
+    $product = $productId ? db()->fetch('SELECT id, name, product_type FROM products WHERE id = ?', [$productId]) : null;
+    if ($product) {
+        $where[] = 'r.product_id = :pid';
+        $params['pid'] = $productId;
+    }
+    $q = trim((string) input('q'));
+    if ($q !== '') {
+        $where[] = '(r.author_name LIKE :q1 OR r.comment LIKE :q2 OR r.title LIKE :q3 OR p.name LIKE :q4)';
+        $params += ['q1' => "%$q%", 'q2' => "%$q%", 'q3' => "%$q%", 'q4' => "%$q%"];
+    }
+    $base = ' FROM product_reviews r JOIN products p ON p.id = r.product_id WHERE ' . implode(' AND ', $where);
+    $counts = array_map('intval', array_column(db()->fetchAll('SELECT r.status, COUNT(*) AS n' . $base . ' GROUP BY r.status', $params), 'n', 'status'));
+    if ($estado !== 'todas') {
+        $base .= ' AND r.status = :st';
+        $params['st'] = $estado;
+    }
+    $total = (int) db()->fetchColumn('SELECT COUNT(*)' . $base, $params);
+    $perPage = 20;
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = min($pages, max(1, (int) input('pagina', 1)));
+    return view('admin/reviews/index', [
+        'reviews' => db()->fetchAll(
+            'SELECT r.*, p.name AS product_name, p.slug AS product_slug, p.product_type, p.image AS product_image, p.rating_avg, p.rating_count'
+            . $base . ' ORDER BY r.created_at DESC, r.id DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage),
+            $params
+        ),
+        'counts' => $counts,
+        'estado' => $estado,
+        'product' => $product,
+        'q' => $q,
+        'total' => $total,
+        'page' => $page,
+        'pages' => $pages,
+        'perPage' => $perPage,
+        'meta' => ['title' => 'Reseñas'],
+    ], 'admin/layout');
+});
+
+$router->post('/admin/resenas/lote/', function () use ($reviewBack) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', input_array('ids')), fn ($i) => $i > 0))), 0, 200);
+    $action = (string) input('accion');
+    $map = ['aprobar' => 'aprobada', 'rechazar' => 'rechazada', 'pendiente' => 'pendiente'];
+    if (!$ids || (!isset($map[$action]) && $action !== 'eliminar')) {
+        flash('error', !$ids ? 'Selecciona al menos una reseña.' : 'Elige una acción válida.');
+        $reviewBack();
+    }
+    $n = 0;
+    foreach ($ids as $id) {
+        $ok = $action === 'eliminar' ? Reviews::delete($id) : Reviews::setStatus($id, $map[$action]);
+        $n += $ok ? 1 : 0;
+    }
+    $verbs = ['aprobar' => 'aprobada', 'rechazar' => 'rechazada', 'pendiente' => 'devuelta a pendientes', 'eliminar' => 'eliminada'];
+    $verb = $verbs[$action];
+    flash('success', $n === 1 ? "1 reseña $verb." : $n . ' reseñas ' . str_replace(['aprobada', 'rechazada', 'devuelta', 'eliminada'], ['aprobadas', 'rechazadas', 'devueltas', 'eliminadas'], $verb) . '.');
+    $reviewBack();
+});
+
+$router->post('/admin/resenas/{id}/estado/', function ($p) use ($reviewBack) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $status = (string) input('estado');
+    if (!Reviews::setStatus((int) $p['id'], $status)) {
+        flash('error', 'No se encontró la reseña o el estado no es válido.');
+    } else {
+        flash('success', 'Reseña ' . mb_strtolower(Reviews::STATUSES[$status]) . '.');
+    }
+    $reviewBack();
+});
+
+$router->post('/admin/resenas/{id}/responder/', function ($p) use ($reviewBack) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $id = (int) $p['id'];
+    if (!db()->fetchColumn('SELECT COUNT(*) FROM product_reviews WHERE id = ?', [$id])) {
+        abort(404);
+    }
+    $text = trim((string) input('respuesta'));
+    if (mb_strlen($text) > 2000) {
+        flash('error', 'La respuesta admite máximo 2.000 caracteres.');
+        $reviewBack();
+    }
+    Reviews::reply($id, $text);
+    flash('success', $text === '' ? 'Respuesta quitada.' : 'Respuesta publicada debajo de la reseña.');
+    $reviewBack();
+});
+
+$router->post('/admin/resenas/{id}/eliminar/', function ($p) use ($reviewBack) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $ok = Reviews::delete((int) $p['id']);
+    flash($ok ? 'success' : 'error', $ok ? 'Reseña eliminada.' : 'No se encontró la reseña.');
+    $reviewBack();
+});
+
+// ------------------------------------------------------------------ Ofertas (productos y servicios rebajados)
+$router->get('/admin/ofertas/', function () {
+    Auth::requireAdmin();
+    $rows = db()->fetchAll(
+        'SELECT id, product_type, name, sku, image, price, sale_price, sale_starts_at, sale_ends_at, is_active FROM products
+         WHERE sale_price IS NOT NULL ORDER BY (sale_ends_at IS NULL), sale_ends_at, name'
+    );
+    $groups = ['vigente' => [], 'programada' => [], 'vencida' => [], 'ninguna' => []];
+    foreach ($rows as $r) {
+        $groups[AdminCrud::offerState($r)][] = $r;
+    }
+    return view('admin/offers', ['groups' => $groups, 'meta' => ['title' => 'Ofertas']], 'admin/layout');
+});
+
+$router->post('/admin/ofertas/{id}/quitar/', function ($p) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $row = db()->fetch('SELECT id, name FROM products WHERE id = ?', [(int) $p['id']]);
+    if (!$row) {
+        abort(404);
+    }
+    db()->update('products', ['sale_price' => null, 'sale_starts_at' => null, 'sale_ends_at' => null, 'updated_at' => now()], 'id = :id', ['id' => (int) $row['id']]);
+    flash('success', 'Oferta quitada de “' . $row['name'] . '”.');
+    redirect('/admin/ofertas/');
+});
+
 // ------------------------------------------------------------------ Secciones genéricas (productos, tratamientos, etc.)
 $router->get('/admin/{resource}/', function ($p) {
     Auth::requireAdmin();
@@ -397,6 +1335,12 @@ $router->post('/admin/{resource}/nuevo/', function ($p) {
     Auth::requireAdmin();
     Auth::verifyCsrf();
     AdminCrud::make($p['resource'])->save();
+});
+// Acciones en lote: mostrar, ocultar o eliminar los registros seleccionados
+$router->post('/admin/{resource}/lote/', function ($p) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    AdminCrud::make($p['resource'])->bulk((string) input('accion'), input_array('ids'));
 });
 $router->get('/admin/{resource}/{id}/editar/', function ($p) {
     Auth::requireAdmin();
@@ -412,40 +1356,15 @@ $router->post('/admin/{resource}/{id}/eliminar/', function ($p) {
     Auth::verifyCsrf();
     AdminCrud::make($p['resource'])->destroy((int) $p['id']);
 });
-// Duplicar un registro (útil para crear productos parecidos)
+// Interruptor sí/no desde el listado (visible, destacado…); responde JSON si la petición es con JS
+$router->post('/admin/{resource}/{id}/alternar/', function ($p) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    AdminCrud::make($p['resource'])->toggle((int) $p['id'], (string) input('campo'));
+});
+// Duplicar un registro (copia oculta con URL y referencia nuevas)
 $router->post('/admin/{resource}/{id}/duplicar/', function ($p) {
     Auth::requireAdmin();
     Auth::verifyCsrf();
-    $crud = AdminCrud::make($p['resource']);
-    $row = $crud->find((int) $p['id']);
-    if (!$row || !in_array($p['resource'], ['productos', 'servicios', 'tratamientos', 'cupones'], true)) {
-        abort(404);
-    }
-    unset($row['id']);
-    $cfg = $crud->config();
-    foreach ($cfg['fields'] as $name => $field) {
-        if ($field['type'] === 'slug') {
-            $row[$name] = $row[$name] . '-copia-' . substr(random_token(2), 0, 4);
-        }
-        if (!empty($field['unique'])) {
-            $row[$name] = $row[$name] . '-COPIA';
-        }
-    }
-    foreach (['name', 'title'] as $col) {
-        if (isset($row[$col])) {
-            $row[$col] .= ' (copia)';
-        }
-    }
-    if (isset($row['is_active'])) {
-        $row['is_active'] = 0;
-    }
-    if (array_key_exists('created_at', $row)) {
-        $row['created_at'] = now();
-    }
-    if (array_key_exists('used_count', $row)) {
-        $row['used_count'] = 0;
-    }
-    $id = db()->insert($cfg['table'], $row);
-    flash('success', 'Copia creada (oculta). Revisa los datos y actívala cuando esté lista.');
-    redirect('/admin/' . $p['resource'] . '/' . $id . '/editar/');
+    AdminCrud::make($p['resource'])->duplicate((int) $p['id']);
 });

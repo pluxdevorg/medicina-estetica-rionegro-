@@ -90,7 +90,7 @@ $waText = __('¡Hola! Quiero más información sobre {tratamiento}.', ['tratamie
 <section class="section">
   <div class="container">
     <div class="section-head reveal"><h2><?= e(__('También te puede interesar')) ?></h2></div>
-    <div class="treatment-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div class="treatment-grid is-related">
       <?php foreach ($related as $r): ?><?php partial('treatment-card', ['t' => $r]); ?><?php endforeach; ?>
     </div>
     <nav class="post-nav" aria-label="<?= e(__('Más tratamientos')) ?>">

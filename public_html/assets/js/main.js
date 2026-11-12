@@ -102,6 +102,15 @@
   }
   $$('[data-nav-open]').forEach(function (b) { b.addEventListener('click', function () { toggleNav(true); }); });
   $$('[data-nav-close]').forEach(function (b) { b.addEventListener('click', function () { toggleNav(false); }); });
+  // Submenú de servicios en el menú móvil: plegado por defecto (el menú quedaba muy largo)
+  $$('[data-submenu-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var li = b.closest('li');
+      var open = !li.classList.contains('is-open');
+      li.classList.toggle('is-open', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
 
   /* ------------------------------------------------------------ Buscador */
   var searchPanel = $('[data-search-panel]');
@@ -283,36 +292,8 @@
   window.APP.toast = toast;
   window.APP.updateCartCount = updateCartCount;
 
-  // Delegado: sigue funcionando en tarjetas insertadas por AJAX (filtros de la tienda)
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-add-to-cart] [data-buy-now]');
-    if (b) { b.closest('[data-add-to-cart]').setAttribute('data-buying', '1'); }
-  });
-  // Si la validación nativa bloquea el envío ("invalid" no burbujea: captura), limpiar la marca de compra directa
-  document.addEventListener('invalid', function (e) {
-    var f = e.target && e.target.form;
-    if (f && f.hasAttribute('data-buying')) { f.removeAttribute('data-buying'); }
-  }, true);
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
-    if (!form.matches || !form.matches('[data-add-to-cart]')) { return; }
-    var buyNow = form.hasAttribute('data-buying');
-    form.removeAttribute('data-buying');
-    if (e.defaultPrevented) { return; }
-    if (buyNow || !window.fetch || !window.FormData) { return; }
-    e.preventDefault();
-    var btn = $('button[type=submit]:not([data-buy-now])', form);
-    if (btn) { btn.classList.add('is-loading'); }
-    postForm(form).then(function (res) {
-      toast(res.message || (res.ok ? t('added', 'Producto agregado.') : t('addError', 'No se pudo agregar.')), res.ok ? 'success' : 'error');
-      if (typeof res.count !== 'undefined') { updateCartCount(res.count); }
-      if (res.ok && typeof window.fbq === 'function') { window.fbq('track', 'AddToCart'); }
-    }).catch(function () {
-      form.submit();
-    }).finally(function () {
-      if (btn) { btn.classList.remove('is-loading'); }
-    });
-  });
+  // "Agregar al carrito" ([data-add-to-cart]), el mini-carrito y los favoritos: assets/js/shop-core.js
+  // (lo carga el layout en todas las páginas). Sin JS el formulario hace POST normal.
 
   // Botones +/- de cantidad
   document.addEventListener('click', function (e) {
@@ -328,158 +309,15 @@
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
 
-  // En el carrito, actualizar automáticamente al cambiar cantidades
-  var cartForm = $('[data-cart-form]');
-  if (cartForm) {
-    var cartTimer;
-    cartForm.addEventListener('change', function (e) {
-      if (!e.target.matches('[data-cart-qty]')) { return; }
-      clearTimeout(cartTimer);
-      cartTimer = setTimeout(function () { cartForm.submit(); }, 700);
-    });
-  }
-
-  /* ------------------------------------------------------------ Checkout */
-  var checkout = $('[data-checkout]');
-  if (checkout) {
-    var addressFields = $('[data-address-fields]');
-    var shipLabel = $('[data-shipping-label]');
-    var totalLabel = $('[data-total-label]');
-    var submitBtn = $('[data-checkout-submit]');
-
-    var refreshDelivery = function () {
-      var checked = $('[data-delivery]:checked', checkout);
-      var pickup = checked && checked.value === 'recoger';
-      if (addressFields) {
-        addressFields.hidden = pickup;
-        $$('input, select', addressFields).forEach(function (f) { f.required = !pickup; });
-      }
-      if (shipLabel) { shipLabel.textContent = shipLabel.getAttribute(pickup ? 'data-pickup' : 'data-ship'); }
-      if (totalLabel) { totalLabel.textContent = totalLabel.getAttribute(pickup ? 'data-pickup' : 'data-ship'); }
-    };
-    var refreshPayment = function () {
-      var checked = $('[data-payment]:checked', checkout);
-      if (!submitBtn || !checked) { return; }
-      submitBtn.textContent = {
-        wompi: t('payWompi', 'Ir a pagar de forma segura'),
-        whatsapp: t('payWhatsapp', 'Confirmar y enviar por WhatsApp')
-      }[checked.value] || t('confirm', 'Confirmar pedido');
-    };
-    $$('[data-delivery]', checkout).forEach(function (r) { r.addEventListener('change', refreshDelivery); });
-    $$('[data-payment]', checkout).forEach(function (r) { r.addEventListener('change', refreshPayment); });
-    refreshDelivery();
-    refreshPayment();
-
-    checkout.addEventListener('submit', function (e) {
-      var invalid = $$('input[required], select[required]', checkout).filter(function (f) {
-        if (f.type === 'checkbox') { return !f.checked; }
-        return !f.value.trim();
-      });
-      if (invalid.length) {
-        e.preventDefault();
-        invalid[0].focus();
-        toast(invalid[0].type === 'checkbox' ? t('acceptTerms', 'Debes aceptar los términos y condiciones.') : t('required', 'Completa los campos obligatorios marcados con *.'), 'error');
-        return;
-      }
-      if (submitBtn) { submitBtn.classList.add('is-loading'); submitBtn.textContent = t('processing', 'Procesando…'); }
-      if (typeof window.fbq === 'function') { window.fbq('track', 'InitiateCheckout'); }
-    });
-  }
-
-  /* ------------------------------------------------------------ Galería de producto */
-  $$('[data-gallery]').forEach(function (gallery) {
-    var main = $('[data-gallery-main]', gallery);
-    $$('[data-gallery-thumb]', gallery).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        main.src = btn.getAttribute('data-gallery-thumb');
-        $$('[data-gallery-thumb]', gallery).forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-      });
-    });
-  });
+  // Carrito, checkout, galería de producto y filtros del catálogo: assets/js/shop.js (solo páginas de tienda).
 
   /* ------------------------------------------------------------ Varios */
-  // Select de orden: delegado (la tienda lo reemplaza por AJAX). Dentro de la tienda filtra sin recargar.
+  // Select que envía su formulario al cambiar (filtros de listados)
   document.addEventListener('change', function (e) {
     var sel = e.target;
     if (!sel.matches || !sel.matches('[data-autosubmit]') || !sel.form) { return; }
-    if (shopEnabled && shopArea().contains(sel)) {
-      shopLoad(formUrl(sel.form), true);
-    } else {
-      sel.form.submit();
-    }
+    sel.form.submit();
   });
-
-  /* ------------------------------------------------------------ Tienda: filtros sin recargar */
-  function shopArea() { return $('[data-shop-results]'); }
-  var shopEnabled = !!(window.fetch && window.DOMParser && window.URL && window.history && history.pushState && shopArea());
-  function formUrl(form) {
-    var u = new URL(form.getAttribute('action') || location.href, location.href);
-    u.search = '';
-    new FormData(form).forEach(function (v, k) { if (typeof v === 'string' && v !== '') { u.searchParams.append(k, v); } });
-    return u.href;
-  }
-  var shopReq = 0;
-  function shopLoad(url, push) {
-    var area = shopArea();
-    if (!area) { window.location.href = url; return; }
-    var id = ++shopReq;
-    area.setAttribute('aria-busy', 'true');
-    area.classList.add('is-loading');
-    fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } }).then(function (res) {
-      if (!res.ok) { throw new Error('http ' + res.status); }
-      return res.text();
-    }).then(function (html) {
-      if (id !== shopReq) { return; }
-      var doc = new DOMParser().parseFromString(html, 'text/html');
-      var fresh = $('[data-shop-results]', doc);
-      if (!fresh) { throw new Error('no results area'); }
-      area.innerHTML = fresh.innerHTML;
-      if (doc.title) { document.title = doc.title; }
-      // Hero (h1, subtítulo, migas, imagen), selector de idioma y metadatos de la página nueva
-      var oldHero = $('.page-hero'), newHero = $('.page-hero', doc);
-      if (oldHero && newHero) { oldHero.replaceWith(document.importNode(newHero, true)); }
-      $$('.lang-switch a[hreflang]').forEach(function (a) {
-        var src = $$('.lang-switch a[hreflang="' + a.getAttribute('hreflang') + '"]', doc).filter(function (x) {
-          return x.closest('.lang-switch-mobile') ? a.closest('.lang-switch-mobile') : !a.closest('.lang-switch-mobile');
-        })[0];
-        if (src) { a.setAttribute('href', src.getAttribute('href')); }
-      });
-      $$('link[rel="canonical"], link[rel="alternate"][hreflang], meta[property="og:url"]').forEach(function (el) {
-        var sel = el.tagName === 'META' ? 'meta[property="og:url"]' : (el.rel === 'canonical' ? 'link[rel="canonical"]' : 'link[rel="alternate"][hreflang="' + el.getAttribute('hreflang') + '"]');
-        var src = $(sel, doc), attr = el.tagName === 'META' ? 'content' : 'href';
-        if (src) { el.setAttribute(attr, src.getAttribute(attr)); }
-      });
-      if (push) { history.pushState({ shop: true }, '', url); }
-      area.removeAttribute('aria-busy');
-      area.classList.remove('is-loading');
-      initAnimations(area);
-      // Las tarjetas nuevas ya están a la vista: no esperar al observador
-      $$('.reveal', area).forEach(function (el) { el.classList.add('is-visible'); });
-      var bar = $('.shop-types', area);
-      if (bar && bar.getBoundingClientRect().top < 0) { bar.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    }).catch(function () {
-      if (id === shopReq) { window.location.href = url; }
-    });
-  }
-  if (shopEnabled) {
-    try { history.replaceState({ shop: true }, '', location.href); } catch (err) {}
-    document.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
-      var a = e.target.closest('[data-shop-results] .shop-type, [data-shop-results] .cat-list a, [data-shop-results] .pagination a');
-      if (!a || a.target === '_blank' || !a.href) { return; }
-      var u = new URL(a.href, location.href);
-      if (u.origin !== location.origin) { return; }
-      e.preventDefault();
-      shopLoad(u.href, true);
-    });
-    document.addEventListener('submit', function (e) {
-      var form = e.target;
-      if (e.defaultPrevented || !form.closest || !form.closest('[data-shop-results]') || (form.method || 'get').toLowerCase() !== 'get') { return; }
-      e.preventDefault();
-      shopLoad(formUrl(form), true);
-    });
-    window.addEventListener('popstate', function () { shopLoad(location.href, false); });
-  }
 
   $$('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {

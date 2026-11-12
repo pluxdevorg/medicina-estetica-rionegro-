@@ -172,22 +172,98 @@ final class Content
         );
     }
 
+    /**
+     * Precio efectivo de un producto (regla de oro: TODA fila de producto que llega a la tienda pasa por aquí).
+     * Deja 'price' = precio a cobrar, 'compare_price' = precio tachado a mostrar (o null) y agrega
+     * 'base_price' (precio normal), 'on_sale' (oferta programada activa) y 'sale_ends_at' (solo si está activa).
+     * Es idempotente: una fila ya procesada se devuelve igual.
+     */
+    public static function priced(array $row): array
+    {
+        if (!array_key_exists('price', $row) || array_key_exists('base_price', $row)) {
+            return $row;
+        }
+        $base = (float) $row['price'];
+        $sale = $row['sale_price'] ?? null;
+        $now = now();
+        $active = $sale !== null && $sale !== ''
+            && (float) $sale >= 0 && (float) $sale < $base
+            && (empty($row['sale_starts_at']) || $row['sale_starts_at'] <= $now)
+            && (empty($row['sale_ends_at']) || $row['sale_ends_at'] >= $now);
+        $compare = isset($row['compare_price']) && $row['compare_price'] !== '' ? (float) $row['compare_price'] : null;
+
+        $row['base_price'] = $base;
+        $row['on_sale'] = $active;
+        if ($active) {
+            $row['price'] = (float) $sale;
+            // Se tacha el mayor entre el precio normal y el "precio antes" permanente
+            $row['compare_price'] = max($base, (float) $compare);
+            $row['sale_ends_at'] = $row['sale_ends_at'] ?: null;
+        } else {
+            $row['price'] = $base;
+            $row['compare_price'] = ($compare !== null && $compare > $base) ? $compare : null;
+            $row['sale_ends_at'] = null;
+        }
+        return $row;
+    }
+
+    /** Aplica priced() a una lista de filas. */
+    public static function pricedAll(array $rows): array
+    {
+        return array_map([self::class, 'priced'], $rows);
+    }
+
+    /** Condición SQL "la oferta programada está activa ahora" (alias de tabla configurable). */
+    public static function saleActiveSql(string $a = 'p'): string
+    {
+        $now = db()->pdo()->quote(now());
+        return "($a.sale_price IS NOT NULL AND $a.sale_price < $a.price"
+            . " AND ($a.sale_starts_at IS NULL OR $a.sale_starts_at <= $now)"
+            . " AND ($a.sale_ends_at IS NULL OR $a.sale_ends_at >= $now))";
+    }
+
+    /** Expresión SQL del precio efectivo (para ordenar y filtrar por precio). */
+    public static function effectivePriceSql(string $a = 'p'): string
+    {
+        return '(CASE WHEN ' . self::saleActiveSql($a) . " THEN $a.sale_price ELSE $a.price END)";
+    }
+
+    /**
+     * Productos activos con precio efectivo.
+     * Filtros: category_id, type ('servicio'|'fisico'), q, featured, exclude (id o lista), ids (lista),
+     * on_sale, in_stock, brand, price_min, price_max (sobre el precio efectivo).
+     * sort: precio-asc | precio-desc | nuevos | nombre | vendidos | valorados | ofertas | (vacío = destacados)
+     */
     public static function products(array $filters = [], int $limit = 24, int $offset = 0): array
     {
         [$where, $params] = self::productFilters($filters);
-        $order = match ($filters['sort'] ?? '') {
-            'precio-asc'  => 'p.price ASC',
-            'precio-desc' => 'p.price DESC',
-            'nuevos'      => 'p.created_at DESC',
+        $price = self::effectivePriceSql('p');
+        $sort = (string) ($filters['sort'] ?? '');
+        $order = match ($sort) {
+            'precio-asc'  => "$price ASC, p.id DESC",
+            'precio-desc' => "$price DESC, p.id DESC",
+            'nuevos'      => 'p.created_at DESC, p.id DESC',
             'nombre'      => 'p.name ASC',
+            'vendidos'    => 'sold DESC, p.is_featured DESC, p.sort_order ASC',
+            'valorados'   => 'p.rating_avg DESC, p.rating_count DESC, p.sort_order ASC',
+            'ofertas'     => "on_sale_now DESC, (p.price - $price) / GREATEST(p.price, 1) DESC, p.sort_order ASC",
             default       => 'p.is_featured DESC, p.sort_order ASC, p.created_at DESC',
         };
-        return db()->fetchAll(
-            'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug
+        $extra = '';
+        if ($sort === 'vendidos') {
+            // Unidades vendidas en pedidos que no se cancelaron ni tuvieron el pago rechazado
+            $extra = ", (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                        WHERE oi.product_id = p.id AND o.status <> 'cancelado' AND o.payment_status <> 'rechazado') AS sold";
+        } elseif ($sort === 'ofertas') {
+            $extra = ', ' . self::saleActiveSql('p') . ' AS on_sale_now';
+        }
+        $rows = db()->fetchAll(
+            'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug' . $extra . '
              FROM products p LEFT JOIN product_categories c ON c.id = p.category_id
              WHERE ' . $where . ' ORDER BY ' . $order . ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
             $params
         );
+        return self::pricedAll($rows);
     }
 
     public static function countProducts(array $filters = []): int
@@ -225,17 +301,103 @@ final class Content
             }
             $where[] = 'p.id NOT IN (' . implode(', ', $names) . ')';
         }
+        if (array_key_exists('ids', $filters) && $filters['ids'] !== null) {
+            $ids = array_values(array_unique(array_filter(array_map('intval', (array) $filters['ids']))));
+            if (!$ids) {
+                $where[] = '1 = 0'; // lista vacía: ningún producto
+            } else {
+                $names = [];
+                foreach ($ids as $i => $id) {
+                    $names[] = ':id' . $i;
+                    $params['id' . $i] = $id;
+                }
+                $where[] = 'p.id IN (' . implode(', ', $names) . ')';
+            }
+        }
+        if (!empty($filters['on_sale'])) {
+            $where[] = self::saleActiveSql('p');
+        }
+        if (!empty($filters['in_stock'])) {
+            $where[] = '(p.manage_stock = 0 OR p.stock > 0)';
+        }
+        if (isset($filters['brand']) && trim((string) $filters['brand']) !== '') {
+            $where[] = 'p.brand = :brand';
+            $params['brand'] = trim((string) $filters['brand']);
+        }
+        if (isset($filters['price_min']) && is_numeric($filters['price_min'])) {
+            $where[] = self::effectivePriceSql('p') . ' >= :pmin';
+            $params['pmin'] = (float) $filters['price_min'];
+        }
+        if (isset($filters['price_max']) && is_numeric($filters['price_max'])) {
+            $where[] = self::effectivePriceSql('p') . ' <= :pmax';
+            $params['pmax'] = (float) $filters['price_max'];
+        }
         return [implode(' AND ', $where), $params];
     }
 
     public static function productBySlug(string $slug): ?array
     {
-        return db()->fetch(
+        $row = db()->fetch(
             'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug
              FROM products p LEFT JOIN product_categories c ON c.id = p.category_id
              WHERE p.slug = ? AND p.is_active = 1',
             [$slug]
         );
+        return $row ? self::priced($row) : null;
+    }
+
+    /** Un producto activo por id (con precio efectivo) o null. */
+    public static function productById(int $id): ?array
+    {
+        $row = db()->fetch('SELECT * FROM products WHERE id = ? AND is_active = 1', [$id]);
+        return $row ? self::priced($row) : null;
+    }
+
+    /** Productos vinculados a un tratamiento (para su página), con precio efectivo. */
+    public static function productsForTreatment(int $treatmentId, int $limit = 4): array
+    {
+        return self::pricedAll(db()->fetchAll(
+            'SELECT * FROM products WHERE is_active = 1 AND treatment_id = ? ORDER BY sort_order LIMIT ' . (int) $limit,
+            [$treatmentId]
+        ));
+    }
+
+    /** Marcas con productos activos (opcionalmente de un tipo: 'servicio' | 'fisico'). */
+    public static function productBrands(?string $type = null): array
+    {
+        $sql = "SELECT DISTINCT brand FROM products WHERE is_active = 1 AND brand IS NOT NULL AND brand <> ''";
+        $params = [];
+        if (in_array($type, ['servicio', 'fisico'], true)) {
+            $sql .= ' AND product_type = ?';
+            $params[] = $type;
+        }
+        return array_column(db()->fetchAll($sql . ' ORDER BY brand', $params), 'brand');
+    }
+
+    /** Precio efectivo mínimo y máximo con esos filtros (sin contar los de precio): ['min' => float, 'max' => float]. */
+    public static function priceRange(array $filters = []): array
+    {
+        unset($filters['price_min'], $filters['price_max']);
+        [$where, $params] = self::productFilters($filters);
+        $price = self::effectivePriceSql('p');
+        $row = db()->fetch("SELECT MIN($price) AS min_price, MAX($price) AS max_price FROM products p WHERE $where", $params);
+        return ['min' => (float) ($row['min_price'] ?? 0), 'max' => (float) ($row['max_price'] ?? 0)];
+    }
+
+    /** ¿Producto nuevo? (creado hace menos de 30 días) */
+    public static function isNew(array $product): bool
+    {
+        return !empty($product['created_at']) && strtotime((string) $product['created_at']) > time() - 30 * 86400;
+    }
+
+    /** ¿Quedan pocas unidades? (maneja inventario, hay existencias y están dentro del umbral de Ajustes) */
+    public static function lowStock(array $product): bool
+    {
+        if (!(int) ($product['manage_stock'] ?? 0)) {
+            return false;
+        }
+        $stock = (int) ($product['stock'] ?? 0);
+        return $stock > 0 && $stock <= max(1, (int) setting('low_stock_threshold', 3));
     }
 
     public static function productImages(array $product): array

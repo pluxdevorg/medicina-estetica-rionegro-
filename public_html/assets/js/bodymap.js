@@ -655,7 +655,11 @@
         if (ok > 0) {
           if (ultimo && window.APP && window.APP.updateCartCount) { window.APP.updateCartCount(ultimo.count); }
           if (typeof window.fbq === 'function') { window.fbq('track', 'AddToCart'); }
-          if (cartPage) { window.location.href = cartPage; }
+          // Con el mini-carrito (shop-core.js) se muestra el panel lateral; si no, se va al carrito
+          var mini = window.APP && window.APP.miniCart;
+          if (mini) {
+            mini.load().then(function () { mini.open(buy); }).catch(function () { if (cartPage) { window.location.href = cartPage; } });
+          } else if (cartPage) { window.location.href = cartPage; }
         } else if (window.APP && window.APP.toast) {
           window.APP.toast(tx('buyError', 'No se pudieron agregar los paquetes. Intenta de nuevo.'), 'error');
         }

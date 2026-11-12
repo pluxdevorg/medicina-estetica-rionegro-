@@ -356,7 +356,7 @@ $router->get('/{slug}/', function ($p) use ($legacy) {
         return view('pages/tratamiento', [
             'treatment' => $treatment,
             'related' => Content::relatedTreatments($treatment),
-            'relatedProducts' => db()->fetchAll('SELECT * FROM products WHERE is_active = 1 AND treatment_id = ? ORDER BY sort_order LIMIT 4', [(int) $treatment['id']]),
+            'relatedProducts' => Content::productsForTreatment((int) $treatment['id'], 4),
             'posts' => Content::postsForTreatment((int) $treatment['id']),
             'prev' => $prev,
             'next' => $next,

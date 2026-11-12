@@ -32,7 +32,11 @@ CREATE TABLE users (
   address        VARCHAR(255) NULL,
   city           VARCHAR(100) NULL,
   department     VARCHAR(100) NULL,
-  password_hash  VARCHAR(255) NOT NULL,
+  password_hash  VARCHAR(255) NOT NULL,           -- '' = sin contraseña (cuenta creada con código o Google)
+  google_sub     VARCHAR(40)  NULL,
+  email_verified_at DATETIME  NULL,
+  marketing_opt_in TINYINT(1) NOT NULL DEFAULT 0, -- consentimiento de ofertas por correo (desmarcado por defecto)
+  marketing_opt_in_at DATETIME NULL,
   role           VARCHAR(20)  NOT NULL DEFAULT 'customer',
   reset_token    VARCHAR(100) NULL,
   reset_expires  DATETIME     NULL,
@@ -40,7 +44,25 @@ CREATE TABLE users (
   created_at     DATETIME     NOT NULL,
   updated_at     DATETIME     NULL,
   UNIQUE KEY uq_users_email (email),
+  UNIQUE KEY uq_users_google_sub (google_sub),
   KEY idx_users_role (role)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Códigos de un solo uso para "Entrar con código" (solo se guarda el hash)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS login_codes;
+CREATE TABLE login_codes (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  email       VARCHAR(190) NOT NULL,
+  salt        CHAR(32)     NOT NULL,
+  code_hash   CHAR(64)     NOT NULL,
+  attempts    TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  ip          VARCHAR(45)  NULL,
+  expires_at  DATETIME     NOT NULL,
+  used_at     DATETIME     NULL,
+  created_at  DATETIME     NOT NULL,
+  KEY idx_login_codes_email (email, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -220,7 +242,13 @@ CREATE TABLE products (
   description_html   MEDIUMTEXT NULL,
   description_html_en MEDIUMTEXT NULL,
   price              DECIMAL(12,2) NOT NULL DEFAULT 0,
-  compare_price      DECIMAL(12,2) NULL,
+  compare_price      DECIMAL(12,2) NULL,              -- "precio antes" permanente (tachado)
+  sale_price         DECIMAL(12,2) NULL,              -- oferta programada: precio rebajado...
+  sale_starts_at     DATETIME NULL,                   -- ...desde (NULL = ya)
+  sale_ends_at       DATETIME NULL,                   -- ...hasta (NULL = sin fecha de fin)
+  weight_grams       INT NOT NULL DEFAULT 0,          -- peso para calcular el envío (0 = no suma kilos)
+  rating_avg         DECIMAL(3,2) NOT NULL DEFAULT 0, -- promedio de reseñas aprobadas (lo recalcula Reviews)
+  rating_count       INT NOT NULL DEFAULT 0,
   manage_stock       TINYINT(1) NOT NULL DEFAULT 1,
   stock              INT NOT NULL DEFAULT 0,
   image              VARCHAR(255) NULL,
@@ -236,7 +264,8 @@ CREATE TABLE products (
   UNIQUE KEY uq_products_slug (slug),
   KEY idx_products_category (category_id),
   KEY idx_products_active (is_active, sort_order),
-  KEY idx_products_featured (is_featured)
+  KEY idx_products_featured (is_featured),
+  KEY idx_products_sale (sale_ends_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS product_images;
@@ -257,17 +286,96 @@ CREATE TABLE coupons (
   id                INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   code              VARCHAR(50)  NOT NULL,
   description       VARCHAR(255) NULL,
-  discount_type     VARCHAR(10)  NOT NULL DEFAULT 'percent',
+  discount_type     VARCHAR(20)  NOT NULL DEFAULT 'percent', -- 'percent' | 'fixed' | 'free_shipping'
   discount_value    DECIMAL(12,2) NOT NULL DEFAULT 0,
+  max_discount      DECIMAL(12,2) NULL,                      -- tope del descuento en porcentajes (NULL = sin tope)
   min_subtotal      DECIMAL(12,2) NOT NULL DEFAULT 0,
   max_uses          INT NULL,
+  max_uses_per_customer INT NULL,                            -- usos por cliente (mismo correo normalizado)
   used_count        INT NOT NULL DEFAULT 0,
+  applies_to        VARCHAR(20)  NOT NULL DEFAULT 'all',     -- 'all' | 'fisico' | 'servicio' | 'categories' | 'products'
+  applies_ids       VARCHAR(255) NULL,                       -- ids separados por coma (categorías o productos)
+  exclude_sale_items TINYINT(1) NOT NULL DEFAULT 0,          -- no descuenta productos que ya están en oferta
   first_order_only  TINYINT(1) NOT NULL DEFAULT 0,
   starts_at         DATETIME NULL,
   expires_at        DATETIME NULL,
   is_active         TINYINT(1) NOT NULL DEFAULT 1,
   created_at        DATETIME NOT NULL,
   UNIQUE KEY uq_coupons_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Favoritos de los clientes (los invitados los guardan en la sesión)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS wishlist_items;
+CREATE TABLE wishlist_items (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  product_id  INT UNSIGNED NOT NULL,
+  created_at  DATETIME NOT NULL,
+  UNIQUE KEY uq_wishlist_user_product (user_id, product_id),
+  KEY idx_wishlist_product (product_id),
+  CONSTRAINT fk_wishlist_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_wishlist_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Reseñas de productos (moderadas: 'pendiente' | 'aprobada' | 'rechazada')
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS product_reviews;
+CREATE TABLE product_reviews (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  product_id   INT UNSIGNED NOT NULL,
+  user_id      INT UNSIGNED NULL,
+  author_name  VARCHAR(150) NOT NULL,
+  rating       TINYINT UNSIGNED NOT NULL,
+  title        VARCHAR(150) NULL,
+  comment      TEXT NOT NULL,
+  status       VARCHAR(20) NOT NULL DEFAULT 'pendiente',
+  is_verified  TINYINT(1) NOT NULL DEFAULT 0,           -- compró el producto (pedido con pago aprobado)
+  admin_reply  TEXT NULL,
+  ip           VARCHAR(45) NULL,
+  created_at   DATETIME NOT NULL,
+  approved_at  DATETIME NULL,
+  UNIQUE KEY uq_reviews_product_user (product_id, user_id),
+  KEY idx_reviews_product_status (product_id, status, created_at),
+  KEY idx_reviews_status (status, created_at),
+  CONSTRAINT fk_reviews_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+  CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Envíos por zonas de Colombia (códigos DANE)
+-- Coincidencia: municipio exacto → departamento completo → zona por defecto
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS shipping_zones;
+CREATE TABLE shipping_zones (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(120) NOT NULL,
+  description   VARCHAR(255) NULL,
+  carrier       VARCHAR(80)  NULL,
+  base_cost     DECIMAL(12,2) NOT NULL DEFAULT 0,
+  extra_per_kg  DECIMAL(12,2) NOT NULL DEFAULT 0,       -- por cada kg o fracción adicional al primero
+  free_mode     VARCHAR(10)  NOT NULL DEFAULT 'global', -- 'global' (umbral de Ajustes) | 'custom' (free_from) | 'never'
+  free_from     DECIMAL(12,2) NULL,
+  eta_min_days  TINYINT UNSIGNED NOT NULL DEFAULT 2,
+  eta_max_days  TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  cod_available TINYINT(1) NOT NULL DEFAULT 1,          -- admite pago contra entrega
+  is_default    TINYINT(1) NOT NULL DEFAULT 0,          -- zona "resto del país"
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order    INT NOT NULL DEFAULT 0,
+  KEY idx_shipping_zones_active (is_active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS shipping_zone_places;
+CREATE TABLE shipping_zone_places (
+  id                 INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  zone_id            INT UNSIGNED NOT NULL,
+  department_code    CHAR(2) NOT NULL,
+  municipality_code  CHAR(5) NULL,                      -- NULL = todo el departamento
+  UNIQUE KEY uq_zone_places_place (department_code, municipality_code),
+  KEY idx_zone_places_zone (zone_id),
+  CONSTRAINT fk_zone_places_zone FOREIGN KEY (zone_id) REFERENCES shipping_zones (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -295,6 +403,11 @@ CREATE TABLE orders (
   shipping                DECIMAL(12,2) NOT NULL DEFAULT 0,
   total                   DECIMAL(12,2) NOT NULL DEFAULT 0,
   coupon_code             VARCHAR(50)  NULL,
+  shipping_zone           VARCHAR(120) NULL,
+  shipping_carrier        VARCHAR(80)  NULL,
+  tracking_number         VARCHAR(80)  NULL,
+  tracking_url            VARCHAR(255) NULL,
+  shipped_at              DATETIME     NULL,
   payment_method          VARCHAR(30)  NOT NULL,
   payment_status          VARCHAR(20)  NOT NULL DEFAULT 'pendiente',
   status                  VARCHAR(20)  NOT NULL DEFAULT 'nuevo',

@@ -22,8 +22,21 @@ $shopIndex = function (array $p = []) {
         'tipo' => $tipo,
         'type' => ['servicios' => 'servicio', 'productos' => 'fisico'][$tipo] ?? null,
         'q' => mb_substr(trim((string) input('q')), 0, 80),
-        'sort' => (string) input('orden'),
+        'sort' => in_array((string) input('orden'), ['precio-asc', 'precio-desc', 'nuevos', 'nombre', 'vendidos', 'valorados', 'ofertas'], true) ? (string) input('orden') : '',
     ];
+    // Filtros extra (viven en la URL: ?marca=&precio_min=&precio_max=&oferta=1&disponible=1)
+    $brands = Content::productBrands($filters['type']);
+    $brand = mb_substr(trim((string) input('marca')), 0, 120);
+    $filters['brand'] = in_array($brand, $brands, true) ? $brand : '';
+    $filters['on_sale'] = (string) input('oferta') === '1';
+    $filters['in_stock'] = (string) input('disponible') === '1';
+    $priceMin = preg_replace('/\D+/', '', (string) input('precio_min'));
+    $priceMax = preg_replace('/\D+/', '', (string) input('precio_max'));
+    $filters['price_min'] = $priceMin !== '' ? (int) $priceMin : null;
+    $filters['price_max'] = $priceMax !== '' ? (int) $priceMax : null;
+    if ($filters['price_min'] !== null && $filters['price_max'] !== null && $filters['price_min'] > $filters['price_max']) {
+        [$filters['price_min'], $filters['price_max']] = [$filters['price_max'], $filters['price_min']];
+    }
     $perPage = 12;
     $total = Content::countProducts($filters);
     $pages = max(1, (int) ceil($total / $perPage));
@@ -34,13 +47,16 @@ $shopIndex = function (array $p = []) {
         'categories' => Content::productCategories(true, $filters['type']),
         'products' => Content::products($filters, $perPage, ($page - 1) * $perPage),
         'filters' => $filters,
+        'brands' => $brands,
+        'priceRange' => Content::priceRange(['category_id' => $filters['category_id'], 'type' => $filters['type']]),
         'total' => $total,
         'page' => $page,
         'pages' => $pages,
         'meta' => [
             'title' => $category ? tr($category, 'name') . ' · ' . __('Tienda') : __('Tienda'),
             'description' => ($category ? tr($category, 'description') : '') ?: __('Compra en línea productos y paquetes de tratamientos de la Dra. Natalia Elejalde, Medicina Estética Rionegro. Envíos a toda Colombia.'),
-            'robots' => ($filters['q'] !== '' || $filters['sort'] !== '' || $page > 1) ? 'noindex, follow' : null,
+            'robots' => ($filters['q'] !== '' || $filters['sort'] !== '' || $page > 1 || $filters['brand'] !== '' || $filters['on_sale']
+                || $filters['in_stock'] || $filters['price_min'] !== null || $filters['price_max'] !== null) ? 'noindex, follow' : null,
         ],
         'transparentHeader' => true,
     ]);
@@ -65,11 +81,19 @@ $router->get('/producto/{slug}/', function ($p) {
     $treatment = $product['treatment_id']
         ? db()->fetch('SELECT slug, title, title_en FROM treatments WHERE id = ? AND is_active = 1', [(int) $product['treatment_id']])
         : null;
+    $user = auth_user();
     return view('shop/product', [
         'product' => $product,
         'images' => Content::productImages($product),
         'treatment' => $treatment,
         'related' => $related,
+        // Favoritos y reseñas (los usa la ficha rediseñada en la fase 2)
+        'inWishlist' => Wishlist::has((int) $product['id']),
+        'reviewsEnabled' => Reviews::enabled(),
+        'reviews' => Reviews::enabled() ? Reviews::forProduct((int) $product['id'], 10) : [],
+        'reviewSummary' => Reviews::summary($product),
+        'canReview' => Reviews::canReview($user, (int) $product['id']),
+        'userReview' => $user ? Reviews::userReview((int) $user['id'], (int) $product['id']) : null,
         'meta' => [
             'title' => tr($product, 'seo_title') ?: tr($product, 'name'),
             'description' => tr($product, 'meta_description') ?: excerpt(tr($product, 'short_description') ?: tr($product, 'description_html'), 158),
@@ -88,16 +112,82 @@ $router->get('/carrito/', function () {
     ]);
 });
 
-$cartJson = function (string $message, bool $ok = true) {
+/**
+ * Carrito en JSON (mini-carrito, cotizador y respuestas AJAX). Montos formateados con money()
+ * y también en número (*_value) para cálculos en el navegador.
+ */
+$cartPayload = function (array $s): array {
+    $q = $s['shipping_quote'];
+    $p = $s['free_shipping_progress'];
+    $shippingLabel = !$s['needs_shipping'] || $s['delivery'] === 'recoger'
+        ? __('Gratis')
+        : (!$s['shipping_known'] ? __('Se calcula al elegir tu ciudad') : ($s['shipping'] > 0 ? money($s['shipping']) : __('Gratis')));
+    return [
+        'count' => $s['count'],
+        'lines' => array_map(fn ($l) => [
+            'id' => (int) $l['product']['id'],
+            'name' => tr($l['product'], 'name'),
+            'url' => url('/producto/' . $l['product']['slug'] . '/'),
+            'image' => media($l['product']['image'], 'img/producto.svg'),
+            'type' => $l['product']['product_type'],
+            'quantity' => (int) $l['quantity'],
+            'max' => Cart::maxQuantity($l['product']),
+            'price' => money($l['product']['price']),
+            'price_value' => (float) $l['product']['price'],
+            'compare_price' => $l['product']['compare_price'] !== null ? money($l['product']['compare_price']) : null,
+            'on_sale' => (bool) $l['product']['on_sale'],
+            'line_total' => money($l['line_total']),
+            'line_total_value' => (float) $l['line_total'],
+        ], $s['lines']),
+        'subtotal' => money($s['subtotal']),
+        'subtotal_value' => (float) $s['subtotal'],
+        'discount' => money($s['discount']),
+        'discount_value' => (float) $s['discount'],
+        'coupon' => $s['coupon']['code'] ?? null,
+        'free_shipping_coupon' => $s['free_shipping_coupon'],
+        'savings' => money($s['savings']),
+        'savings_value' => (float) $s['savings'],
+        'needs_shipping' => $s['needs_shipping'],
+        'delivery' => $s['delivery'],
+        'shipping' => money($s['shipping']),
+        'shipping_value' => (float) $s['shipping'],
+        'shipping_known' => $s['shipping_known'],
+        'shipping_label' => $shippingLabel,
+        'shipping_zone' => isset($q['zone']['name']) ? __($q['zone']['name']) : null,
+        'shipping_eta' => $q && $q['known'] ? $q['eta'] : null,
+        'cod_available' => $q ? (bool) $q['cod'] : true,
+        'destination' => $s['destination'] ? ['department' => $s['destination']['department'], 'city' => $s['destination']['city']] : null,
+        'free_shipping' => $p ? [
+            'threshold' => money($p['threshold']),
+            'threshold_value' => (float) $p['threshold'],
+            'missing' => money($p['missing']),
+            'missing_value' => (float) $p['missing'],
+            'percent' => $p['percent'],
+            'message' => $p['missing'] > 0
+                ? __('Te faltan {monto} para el envío gratis.', ['monto' => money($p['missing'])])
+                : __('¡Tu pedido tiene envío gratis!'),
+        ] : null,
+        'total' => money($s['total']),
+        'total_value' => (float) $s['total'],
+    ];
+};
+
+$cartJson = function (string $message, bool $ok = true) use ($cartPayload) {
     $summary = Cart::summary('envio');
     json_response([
         'ok' => $ok,
         'message' => $message,
+        // Claves de siempre (main.js) + el carrito completo
         'count' => $summary['count'],
         'subtotal' => money($summary['subtotal']),
         'total' => money($summary['total']),
+        'cart' => $cartPayload($summary),
     ], $ok ? 200 : 422);
 };
+
+$router->get('/carrito/resumen/', function () use ($cartPayload) {
+    json_response(['ok' => true, 'cart' => $cartPayload(Cart::summary('envio'))]);
+});
 
 $router->post('/carrito/agregar/', function () use ($cartJson) {
     Auth::verifyCsrf();
@@ -145,9 +235,18 @@ $router->post('/carrito/cupon/', function () {
         flash('success', __('Cupón retirado.'));
         redirect($target);
     }
-    $code = mb_strtoupper(trim((string) input('cupon')));
+    $code = mb_strtoupper(mb_substr(trim((string) input('cupon')), 0, 50));
     $summary = Cart::summary('envio');
-    [$coupon, $error] = Coupons::validate($code, $summary['subtotal'], auth_user()['email'] ?? (string) input('email') ?: null, auth_user()['phone'] ?? ((string) input('telefono') ?: null));
+    if (!$summary['lines']) {
+        flash('info', __('Tu carrito está vacío.'));
+        redirect($target);
+    }
+    // Límite de intentos por conexión: evita adivinar códigos por fuerza bruta
+    if (!Auth::throttle('cup', 15, 15)) {
+        flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
+        redirect($target);
+    }
+    [$coupon, $error] = Coupons::validate($code, $summary['subtotal'], auth_user()['email'] ?? (string) input('email') ?: null, auth_user()['phone'] ?? ((string) input('telefono') ?: null), $summary['lines']);
     if ($coupon) {
         $_SESSION['coupon'] = $coupon['code'];
         flash('success', __('Cupón “{code}” aplicado.', ['code' => $coupon['code']]));
@@ -161,17 +260,22 @@ $router->post('/carrito/cupon/', function () {
 $router->get('/finalizar-compra/', function () {
     Orders::expireStaleLazy();
     $delivery = (string) old('entrega', 'envio') === 'recoger' ? 'recoger' : 'envio';
-    $summary = Cart::summary($delivery);
+    // Destino: el que se acaba de escribir (si hubo error), el del cotizador o el del perfil
+    $destination = old('departamento') !== '' || old('ciudad') !== ''
+        ? ['department' => (string) old('departamento'), 'city' => (string) old('ciudad')]
+        : Shipping::destination();
+    $summary = Cart::summary($delivery, $destination);
     if (!$summary['lines']) {
         flash('info', __('Tu carrito está vacío.'));
         redirect('/tienda/');
     }
-    $summaryShip = Cart::summary('envio');
-    $summaryPickup = Cart::summary('recoger');
+    $summaryShip = Cart::summary('envio', $destination);
+    $summaryPickup = Cart::summary('recoger', $destination);
     return view('shop/checkout', [
         'summary' => $summary,
         'summaryShip' => $summaryShip,
         'summaryPickup' => $summaryPickup,
+        'destination' => $summaryShip['destination'],
         // Pago en línea solo si algún tipo de entrega deja un total mayor a $0
         'methods' => Orders::paymentMethods(max($summaryShip['total'], $summaryPickup['total']) > 0),
         'user' => auth_user(),
@@ -183,11 +287,6 @@ $router->post('/finalizar-compra/', function () {
     Auth::verifyCsrf();
     Orders::expireStaleLazy();
     $delivery = (string) input('entrega') === 'recoger' && setting('pickup_enabled', '1') === '1' ? 'recoger' : 'envio';
-    $summary = Cart::summary($delivery);
-    if (!$summary['lines']) {
-        flash('info', __('Tu carrito está vacío.'));
-        redirect('/tienda/');
-    }
     $customer = [
         'name'       => mb_substr(trim((string) input('nombre')), 0, 150),
         'email'      => mb_substr(trim((string) input('email')), 0, 190),
@@ -202,6 +301,40 @@ $router->post('/finalizar-compra/', function () {
     $methods = Orders::paymentMethods();
 
     $errors = [];
+    $notices = [];
+    // El destino del formulario manda: se valida y se pasa a los nombres oficiales (DANE)
+    $previous = Shipping::destination();
+    $needsShipping = Cart::summary('recoger', [])['needs_shipping'];
+    if ($needsShipping && $delivery === 'envio' && $customer['department'] !== '' && $customer['city'] !== '') {
+        [$deptCode, $cityCode] = Shipping::resolve($customer['department'], $customer['city']);
+        if ($deptCode === null) {
+            $errors[] = __('Elige el departamento de la lista.');
+        } elseif ($cityCode === null) {
+            $errors[] = __('No encontramos el municipio “{ciudad}” en {departamento}. Escribe el nombre del municipio (el barrio o la vereda van en la dirección).', [
+                'ciudad' => $customer['city'], 'departamento' => Shipping::departmentName($deptCode),
+            ]);
+        } else {
+            $customer['department'] = Shipping::departmentName($deptCode);
+            $customer['city'] = Shipping::cityName($cityCode);
+            Shipping::setDestination($deptCode, $cityCode);
+            if (($previous['city_code'] ?? null) !== $cityCode) {
+                // Se mostró otro destino (o ninguno): el costo pudo cambiar, se pide revisar antes de cobrar
+                $notices[] = $cityCode;
+            }
+        }
+    }
+    $summary = Cart::summary($delivery, ['department' => $customer['department'], 'city' => $customer['city']]);
+    if (!$summary['lines']) {
+        flash('info', __('Tu carrito está vacío.'));
+        redirect('/tienda/');
+    }
+    if ($summary['needs_shipping'] && $delivery === 'envio' && !empty($summary['shipping_quote']['unavailable'])) {
+        $errors[] = __('Por ahora no tenemos envíos a {ciudad}. Escríbenos por WhatsApp y lo coordinamos.', ['ciudad' => $customer['city']]);
+    }
+    if ($summary['needs_shipping'] && $delivery === 'envio' && $method === 'contraentrega'
+        && $summary['shipping_known'] && !$summary['shipping_quote']['cod']) {
+        $errors[] = __('El pago contra entrega no está disponible para envíos a {ciudad}. Elige otro método de pago.', ['ciudad' => $customer['city']]);
+    }
     if (mb_strlen($customer['name']) < 3) {
         $errors[] = __('Escribe tu nombre completo.');
     }
@@ -224,9 +357,9 @@ $router->post('/finalizar-compra/', function () {
     if (empty($_POST['terminos'])) {
         $errors[] = __('Debes aceptar los términos y condiciones y la política de datos.');
     }
-    // El cupón de "primera compra" se valida también contra el correo escrito
-    if (!empty($summary['coupon']) && (int) $summary['coupon']['first_order_only']) {
-        [, $couponError] = Coupons::validate($summary['coupon']['code'], $summary['subtotal'], $customer['email'], $customer['phone']);
+    // El cupón se valida también contra el correo y celular escritos (primera compra, usos por cliente)
+    if (!empty($summary['coupon'])) {
+        [, $couponError] = Coupons::validate($summary['coupon']['code'], $summary['subtotal'], $customer['email'], $customer['phone'], $summary['lines']);
         if ($couponError) {
             unset($_SESSION['coupon']);
             $errors[] = $couponError . ' ' . __('Lo retiramos de tu pedido.');
@@ -240,6 +373,14 @@ $router->post('/finalizar-compra/', function () {
         }
         redirect('/finalizar-compra/');
     }
+    if ($notices) {
+        // La página mostraba otro destino: se muestra el envío real y se pide confirmar (nunca se cobra algo no visto)
+        remember_input();
+        flash('info', $summary['shipping'] > 0
+            ? __('Calculamos el envío a {ciudad}: {costo}. Revisa el total y confirma tu pedido.', ['ciudad' => $customer['city'], 'costo' => money($summary['shipping'])])
+            : __('El envío a {ciudad} es gratis. Revisa el total y confirma tu pedido.', ['ciudad' => $customer['city']]));
+        redirect('/finalizar-compra/');
+    }
 
     try {
         Orders::assertCanOrder($customer['email']);
@@ -249,7 +390,7 @@ $router->post('/finalizar-compra/', function () {
         redirect('/finalizar-compra/');
     }
     try {
-        $order = Orders::createFromCart($customer, $method, $delivery);
+        $order = Orders::createFromCart($customer, $method, $delivery, ['department' => $customer['department'], 'city' => $customer['city']]);
     } catch (UserFacingException $e) {
         remember_input();
         flash('error', $e->getMessage());
@@ -342,6 +483,174 @@ $router->post('/pedido/{number}/pagar/', function ($p) use ($findOrder) {
     redirect_external(Wompi::checkoutUrl($order));
 });
 
+// "Volver a comprar": pone en el carrito lo que siga disponible del pedido
+$router->post('/pedido/{number}/repetir/', function ($p) use ($findOrder, $cartPayload) {
+    Auth::verifyCsrf();
+    $order = $findOrder($p['number']);
+    $result = Orders::reorder($order);
+    $messages = [];
+    if ($result['added'] > 0) {
+        $messages[] = $result['added'] === 1
+            ? __('Agregamos 1 producto de tu pedido al carrito.')
+            : __('Agregamos {n} productos de tu pedido al carrito.', ['n' => $result['added']]);
+    }
+    if ($result['adjusted']) {
+        $messages[] = __('Algunos productos tienen menos unidades disponibles y ajustamos la cantidad: {lista}.', ['lista' => implode(', ', $result['adjusted'])]);
+    }
+    if ($result['skipped']) {
+        $messages[] = __('Ya no están disponibles: {lista}.', ['lista' => implode(', ', $result['skipped'])]);
+    }
+    $ok = $result['added'] > 0;
+    if (wants_json()) {
+        json_response(['ok' => $ok, 'message' => implode(' ', $messages), 'added' => $result['added'], 'skipped' => $result['skipped'],
+            'adjusted' => $result['adjusted'], 'cart' => $cartPayload(Cart::summary('envio'))], $ok ? 200 : 422);
+    }
+    foreach ($messages as $i => $m) {
+        flash($ok && $i === 0 ? 'success' : ($ok ? 'info' : 'error'), $m);
+    }
+    redirect($ok ? '/carrito/' : Orders::publicUrl($order));
+});
+
+// ================================================================== Favoritos
+$router->get('/favoritos/', function () {
+    return view('shop/wishlist', [
+        'products' => Wishlist::products(),
+        'meta' => ['title' => __('Mis favoritos'), 'robots' => 'noindex'],
+    ]);
+});
+
+$router->post('/favoritos/alternar/', function () {
+    Auth::verifyCsrf();
+    $productId = (int) input('producto');
+    try {
+        $active = Wishlist::toggle($productId);
+        $ok = true;
+        $message = $active ? __('Guardado en tus favoritos.') : __('Quitado de tus favoritos.');
+    } catch (UserFacingException $e) {
+        $ok = false;
+        $active = Wishlist::has($productId);
+        $message = $e->getMessage();
+    }
+    if (wants_json()) {
+        json_response(['ok' => $ok, 'active' => $active, 'count' => Wishlist::count(), 'message' => $message], $ok ? 200 : 422);
+    }
+    flash($ok ? 'success' : 'error', $message);
+    back('/favoritos/');
+});
+
+// ================================================================== Envíos
+$router->get('/envios/', function () {
+    $destination = Shipping::destination();
+    $summary = Cart::summary('envio', $destination);
+    return view('shop/shipping', [
+        'zones' => Shipping::zonesForDisplay(),
+        'departments' => Shipping::departments(),
+        'destination' => $destination,
+        'quote' => $destination ? Shipping::quote($destination['department'], $destination['city'], $summary['subtotal'] - $summary['discount'], $summary['weight']) : null,
+        'summary' => $summary,
+        'carriers' => Shipping::CARRIERS,
+        'meta' => [
+            'title' => __('Envíos y entregas'),
+            'description' => __('Costos y tiempos de envío a toda Colombia desde Rionegro, Antioquia. Calcula el envío a tu ciudad.'),
+        ],
+    ]);
+});
+
+$router->post('/envios/cotizar/', function () use ($cartPayload) {
+    Auth::verifyCsrf();
+    $dept = mb_substr(trim((string) input('departamento')), 0, 100);
+    $city = mb_substr(trim((string) input('ciudad')), 0, 100);
+    $delivery = (string) input('entrega') === 'recoger' ? 'recoger' : 'envio';
+    [$deptCode, $cityCode] = Shipping::resolve($dept, $city);
+    $ok = $deptCode !== null && $cityCode !== null;
+    $message = $ok ? '' : ($deptCode === null
+        ? __('Elige el departamento de la lista.')
+        : __('No encontramos el municipio “{ciudad}” en {departamento}.', ['ciudad' => $city, 'departamento' => Shipping::departmentName($deptCode)]));
+    // Se guarda lo escrito aunque no se reconozca (para volver a llenar el formulario)
+    $destination = Shipping::setDestination($dept, $city);
+    $ship = Cart::summary('envio', $destination);
+    $pickup = Cart::summary('recoger', $destination);
+    $quote = Shipping::quote($destination['department'], $destination['city'], $ship['subtotal'] - $ship['discount'], $ship['weight']);
+    if ($ship['free_shipping_coupon'] && $quote['known'] && !$quote['never_free']) {
+        $quote['cost'] = 0.0;
+        $quote['free'] = true;
+        $quote['missing_for_free'] = 0.0;
+    }
+    if ($ok && !$quote['known']) {
+        // El municipio existe pero ninguna zona activa lo atiende
+        $ok = false;
+        $message = __('Por ahora no tenemos envíos a {ciudad}. Escríbenos por WhatsApp y lo coordinamos.', ['ciudad' => $destination['city']]);
+    } elseif ($ok) {
+        $message = $quote['free']
+            ? __('Envío gratis a {ciudad} · {eta}.', ['ciudad' => $destination['city'], 'eta' => $quote['eta']])
+            : __('Envío a {ciudad}: {costo} · {eta}.', ['ciudad' => $destination['city'], 'costo' => money($quote['cost']), 'eta' => $quote['eta']]);
+        if ($ship['free_shipping_blocked']) {
+            $message .= ' ' . __('El cupón de envío gratis no aplica para esta zona.');
+        }
+    }
+    $payload = [
+        'ok' => $ok,
+        'message' => $message,
+        'destination' => ['department' => $destination['department'], 'city' => $destination['city'],
+            'department_code' => $destination['department_code'], 'city_code' => $destination['city_code']],
+        'quote' => [
+            'known' => $quote['known'],
+            'zone' => isset($quote['zone']['name']) ? __($quote['zone']['name']) : null,
+            'cost' => money($quote['cost']),
+            'cost_value' => (float) $quote['cost'],
+            'free' => $quote['free'],
+            'free_from' => $quote['free_from'] !== null ? money($quote['free_from']) : null,
+            'free_from_value' => $quote['free_from'],
+            'missing_for_free' => money($quote['missing_for_free']),
+            'missing_for_free_value' => (float) $quote['missing_for_free'],
+            'eta' => $quote['eta'],
+            'carrier' => $quote['carrier'],
+            'cod' => $quote['cod'],
+        ],
+        'totals' => ['ship' => money($ship['total']), 'pickup' => money($pickup['total'])],
+        'cart' => $cartPayload($delivery === 'recoger' ? $pickup : $ship),
+    ];
+    if (wants_json()) {
+        json_response($payload, $ok ? 200 : 422);
+    }
+    flash($ok ? 'success' : 'error', $message);
+    back('/envios/');
+});
+
+// ================================================================== Reseñas
+$router->post('/producto/{slug}/resena/', function ($p) {
+    Auth::verifyCsrf();
+    $product = Content::productBySlug($p['slug']);
+    if (!$product) {
+        abort(404);
+    }
+    $back = '/producto/' . $product['slug'] . '/';
+    $user = auth_user();
+    if (!$user) {
+        if (wants_json()) {
+            json_response(['ok' => false, 'message' => __('Inicia sesión para dejar tu opinión.'), 'login' => url('/mi-cuenta/ingresar/?volver=' . $back)], 401);
+        }
+        $_SESSION['intended'] = $back;
+        flash('info', __('Inicia sesión para dejar tu opinión.'));
+        redirect('/mi-cuenta/ingresar/');
+    }
+    $result = Reviews::submit(
+        $user,
+        (int) $product['id'],
+        (int) input('calificacion'),
+        mb_substr((string) input('titulo'), 0, 300),
+        mb_substr((string) input('comentario'), 0, 4000)
+    );
+    if (wants_json()) {
+        json_response($result, $result['ok'] ? 200 : 422);
+    }
+    if (!$result['ok']) {
+        remember_input();
+    }
+    flash($result['ok'] ? 'success' : 'error', $result['message']);
+    redirect($back);
+});
+
 // ================================================================== Wompi
 $router->get('/pago/wompi/retorno/', function () {
     $txId = (string) input('id');
@@ -394,15 +703,58 @@ $router->post('/pago/wompi/eventos/', function () {
 });
 
 // ================================================================== Cuenta del cliente
-$router->get('/mi-cuenta/', function () {
+/** Pedidos de un cliente con resumen de artículos (para Resumen y Mis pedidos de la cuenta). */
+$accountOrders = function (int $userId, int $limit, int $offset = 0): array {
+    $orders = db()->fetchAll('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset, [$userId]);
+    $summary = [];
+    $packages = [];
+    if ($orders) {
+        $ids = array_map(fn ($o) => (int) $o['id'], $orders);
+        $rows = db()->fetchAll('SELECT order_id, product_name, product_type FROM order_items WHERE order_id IN (' . implode(',', $ids) . ') ORDER BY id');
+        foreach ($rows as $r) {
+            $summary[$r['order_id']][] = $r['product_name'];
+            if ($r['product_type'] === 'servicio') {
+                $packages[$r['order_id']] = true;
+            }
+        }
+    }
+    return ['orders' => $orders, 'summary' => $summary, 'packages' => $packages];
+};
+
+$router->get('/mi-cuenta/', function () use ($accountOrders) {
     $user = Auth::requireLogin();
-    return view('account/dashboard', [
+    $uid = (int) $user['id'];
+    $data = $accountOrders($uid, 1);
+    return view('account/dashboard', $data + [
         'user' => $user,
-        // Solo pedidos hechos con la sesión iniciada (el correo no se verifica al registrarse,
-        // así que no se muestran pedidos de invitado por coincidencia de correo)
-        'orders' => db()->fetchAll('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50', [(int) $user['id']]),
+        'last' => $data['orders'][0] ?? null,
+        'orderCount' => (int) db()->fetchColumn('SELECT COUNT(*) FROM orders WHERE user_id = ?', [$uid]),
+        'reviewCount' => (int) db()->fetchColumn('SELECT COUNT(*) FROM product_reviews WHERE user_id = ?', [$uid]),
         'meta' => ['title' => __('Mi cuenta'), 'robots' => 'noindex'],
     ]);
+});
+
+$router->get('/mi-cuenta/pedidos/', function () use ($accountOrders) {
+    $user = Auth::requireLogin();
+    $uid = (int) $user['id'];
+    $total = (int) db()->fetchColumn('SELECT COUNT(*) FROM orders WHERE user_id = ?', [$uid]);
+    $show = min(100, max(10, (int) input('mostrar') ?: 10));
+    $data = $accountOrders($uid, $show);
+    return view('account/orders', $data + [
+        'user' => $user,
+        'total' => $total,
+        'show' => $show,
+        'meta' => ['title' => __('Mis pedidos'), 'robots' => 'noindex'],
+    ]);
+});
+
+$router->get('/mi-cuenta/resenas/', function () {
+    $user = Auth::requireLogin();
+    $reviews = db()->fetchAll(
+        'SELECT r.*, p.name AS product_name, p.slug AS product_slug FROM product_reviews r JOIN products p ON p.id = r.product_id WHERE r.user_id = ? ORDER BY r.created_at DESC LIMIT 50',
+        [(int) $user['id']]
+    );
+    return view('account/reviews', ['user' => $user, 'reviews' => $reviews, 'meta' => ['title' => __('Mis reseñas'), 'robots' => 'noindex']]);
 });
 
 $router->get('/mi-cuenta/ingresar/', function () {
@@ -428,6 +780,183 @@ $router->post('/mi-cuenta/ingresar/', function () {
     $intended = $_SESSION['intended'] ?? ($result['role'] === 'admin' ? '/admin/' : '/mi-cuenta/');
     unset($_SESSION['intended']);
     redirect($intended);
+});
+
+// ---------------------------------------------------------------- Entrar con código (sin contraseña)
+/** Termina un ingreso exitoso: va a la página a la que quería entrar o a Mi cuenta. */
+$finishLogin = function (string $welcomeName = ''): never {
+    $intended = $_SESSION['intended'] ?? '/mi-cuenta/';
+    unset($_SESSION['intended']);
+    if ($welcomeName !== '') {
+        flash('success', __('¡Hola, {nombre}! Qué bueno verte.', ['nombre' => explode(' ', $welcomeName)[0]]));
+    }
+    redirect($intended);
+};
+
+$adminBlockedMessage = fn (): string => __('Esta cuenta es del equipo de la clínica. Ingresa por el acceso de administración con tu contraseña: /admin/ingresar/');
+
+$router->post('/mi-cuenta/ingresar/codigo/', function () use ($adminBlockedMessage) {
+    Auth::verifyCsrf();
+    if (Auth::check()) {
+        redirect('/mi-cuenta/');
+    }
+    $email = mb_strtolower(mb_substr(trim((string) input('email')), 0, 190));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        remember_input();
+        flash('error', __('Escribe un correo electrónico válido.'));
+        redirect('/mi-cuenta/ingresar/');
+    }
+    if (!Auth::throttle('lcs', 10, 60)) {
+        remember_input();
+        flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
+        redirect('/mi-cuenta/ingresar/');
+    }
+    $existing = db()->fetch('SELECT role FROM users WHERE email = ?', [$email]);
+    if ($existing && $existing['role'] === 'admin') {
+        // Las cuentas administrativas solo entran con su contraseña por /admin/ingresar/
+        remember_input();
+        flash('error', $adminBlockedMessage());
+        redirect('/mi-cuenta/ingresar/');
+    }
+    $result = LoginCode::issue($email);
+    if ($result === 'limit') {
+        remember_input();
+        flash('error', __('Ya enviamos varios códigos a este correo. Espera un rato antes de pedir otro.'));
+        redirect('/mi-cuenta/ingresar/');
+    }
+    $_SESSION['login_code'] = ['email' => $email, 'optin' => !empty($_POST['ofertas'])];
+    flash($result === 'sent' ? 'success' : 'info', $result === 'sent'
+        ? __('Si el correo es válido, te enviamos un código de 6 dígitos. Revisa también la carpeta de spam.')
+        : __('Ya te enviamos un código hace un momento. Revisa tu correo (y la carpeta de spam).'));
+    redirect('/mi-cuenta/ingresar/codigo/');
+});
+
+$router->get('/mi-cuenta/ingresar/codigo/', function () {
+    if (Auth::check()) {
+        redirect('/mi-cuenta/');
+    }
+    $pending = $_SESSION['login_code'] ?? null;
+    if (!$pending) {
+        redirect('/mi-cuenta/ingresar/');
+    }
+    return view('account/login-code', [
+        'email' => $pending['email'],
+        'cooldown' => LoginCode::cooldown($pending['email']),
+        'meta' => ['title' => __('Escribe tu código'), 'robots' => 'noindex'],
+    ]);
+});
+
+$router->post('/mi-cuenta/ingresar/codigo/reenviar/', function () {
+    Auth::verifyCsrf();
+    $pending = $_SESSION['login_code'] ?? null;
+    if (!$pending) {
+        redirect('/mi-cuenta/ingresar/');
+    }
+    if (!Auth::throttle('lcs', 10, 60)) {
+        flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
+        redirect('/mi-cuenta/ingresar/codigo/');
+    }
+    $result = LoginCode::issue($pending['email']);
+    if ($result === 'sent') {
+        flash('success', __('Te enviamos un código nuevo. El anterior ya no sirve.'));
+    } elseif ($result === 'cooldown') {
+        flash('info', __('Espera un momento antes de pedir otro código.'));
+    } else {
+        flash('error', __('Ya enviamos varios códigos a este correo. Espera un rato antes de pedir otro.'));
+    }
+    redirect('/mi-cuenta/ingresar/codigo/');
+});
+
+$router->post('/mi-cuenta/ingresar/codigo/verificar/', function () use ($finishLogin, $adminBlockedMessage) {
+    Auth::verifyCsrf();
+    $pending = $_SESSION['login_code'] ?? null;
+    if (!$pending) {
+        redirect('/mi-cuenta/ingresar/');
+    }
+    $email = $pending['email'];
+    if (!Auth::throttle('lcv', 20, 60)) {
+        flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
+        redirect('/mi-cuenta/ingresar/codigo/');
+    }
+    $code = preg_replace('/\D+/', '', (string) input('codigo'));
+    $result = strlen($code) === 6 ? LoginCode::verify($email, $code) : -1;
+    if ($result !== true) {
+        if ($result === -1) {
+            flash('error', __('Escribe los 6 dígitos del código.'));
+        } elseif ($result === 0) {
+            flash('error', __('El código no es válido o ya venció. Solicita uno nuevo.'));
+        } else {
+            flash('error', __('Código incorrecto. Te quedan {n} intentos.', ['n' => $result]));
+        }
+        redirect('/mi-cuenta/ingresar/codigo/');
+    }
+
+    $user = db()->fetch('SELECT * FROM users WHERE email = ?', [$email]);
+    if ($user && $user['role'] === 'admin') {
+        unset($_SESSION['login_code']);
+        flash('error', $adminBlockedMessage());
+        redirect('/mi-cuenta/ingresar/');
+    }
+    $name = mb_substr(trim((string) input('nombre')), 0, 150);
+    $optin = !empty($pending['optin']);
+    unset($_SESSION['login_code']);
+    if ($user) {
+        Auth::loginVerified($user, $optin);
+        $finishLogin($user['name']);
+    }
+    $user = Auth::createVerifiedCustomer($email, $name, null, $optin);
+    Auth::loginVerified($user);
+    if (mb_strlen($name) < 3) {
+        flash('info', __('Completa tu nombre en Mis datos para que tus pedidos salgan a tu nombre.'));
+    }
+    $finishLogin($user['name']);
+});
+
+// ---------------------------------------------------------------- Continuar con Google
+$router->post('/mi-cuenta/ingresar/google/', function () {
+    Auth::verifyCsrf();
+    if (Auth::check()) {
+        redirect('/mi-cuenta/');
+    }
+    if (!GoogleLogin::configured()) {
+        flash('error', __('El ingreso con Google no está disponible por ahora. Usa un código por correo.'));
+        redirect('/mi-cuenta/ingresar/');
+    }
+    if (!Auth::throttle('ggl', 20, 60)) {
+        flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
+        redirect('/mi-cuenta/ingresar/');
+    }
+    redirect_external(GoogleLogin::authorizationUrl(!empty($_POST['ofertas'])));
+});
+
+$router->get('/mi-cuenta/ingresar/google/callback/', function () use ($finishLogin, $adminBlockedMessage) {
+    $result = GoogleLogin::handleCallback($_GET);
+    if (is_string($result)) {
+        flash('error', $result);
+        redirect('/mi-cuenta/ingresar/');
+    }
+    $user = db()->fetch('SELECT * FROM users WHERE google_sub = ?', [$result['sub']])
+        ?: db()->fetch('SELECT * FROM users WHERE email = ?', [$result['email']]);
+    if ($user && $user['role'] === 'admin') {
+        flash('error', $adminBlockedMessage());
+        redirect('/mi-cuenta/ingresar/');
+    }
+    if ($user && $user['google_sub'] !== null && $user['google_sub'] !== $result['sub']) {
+        // Ese correo ya está vinculado a OTRA cuenta de Google
+        flash('error', __('Ese correo está vinculado a otra cuenta de Google. Usa un código por correo.'));
+        redirect('/mi-cuenta/ingresar/');
+    }
+    if ($user) {
+        if ($user['google_sub'] === null) {
+            db()->update('users', ['google_sub' => $result['sub']], 'id = :id', ['id' => $user['id']]);
+            $user['google_sub'] = $result['sub'];
+        }
+        Auth::loginVerified($user, $result['optin']);
+        $finishLogin($user['name']);
+    }
+    $user = Auth::createVerifiedCustomer($result['email'], $result['name'], $result['sub'], $result['optin']);
+    Auth::loginVerified($user);
+    $finishLogin($user['name']);
 });
 
 $router->get('/mi-cuenta/registro/', function () {
@@ -477,6 +1006,8 @@ $router->post('/mi-cuenta/registro/', function () {
         'email' => $email,
         'phone' => $phone ?: null,
         'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+        'marketing_opt_in' => !empty($_POST['ofertas']) ? 1 : 0,
+        'marketing_opt_in_at' => !empty($_POST['ofertas']) ? now() : null,
         'role' => 'customer',
         'created_at' => now(),
     ]);
@@ -517,8 +1048,14 @@ $router->post('/mi-cuenta/datos/', function () {
         redirect('/mi-cuenta/datos/');
     }
     $new = (string) ($_POST['password_nueva'] ?? '');
+    $wantsOptIn = !empty($_POST['ofertas']);
+    if ($wantsOptIn !== !empty($user['marketing_opt_in'])) {
+        $data['marketing_opt_in'] = $wantsOptIn ? 1 : 0;
+        $data['marketing_opt_in_at'] = $wantsOptIn ? now() : null;
+    }
     if ($new !== '') {
-        if (!password_verify((string) ($_POST['password_actual'] ?? ''), $user['password_hash'])) {
+        // Las cuentas creadas con código o Google no tienen contraseña: pueden crear una sin la actual
+        if ($user['password_hash'] !== '' && !password_verify((string) ($_POST['password_actual'] ?? ''), $user['password_hash'])) {
             flash('error', __('La contraseña actual no es correcta.'));
             redirect('/mi-cuenta/datos/');
         }
@@ -602,9 +1139,10 @@ $router->post('/mi-cuenta/restablecer/', function () use ($resetUser) {
         'password_hash' => password_hash($password, PASSWORD_DEFAULT),
         'reset_token' => null,
         'reset_expires' => null,
+        'email_verified_at' => $user['email_verified_at'] ?: now(), // recibió el enlace en su correo
         'updated_at' => now(),
     ], 'id = :id', ['id' => $user['id']]);
-    Auth::login($user);
+    Auth::login(db()->fetch('SELECT * FROM users WHERE id = ?', [$user['id']]));
     flash('success', __('Tu contraseña se actualizó.'));
     redirect($user['role'] === 'admin' ? '/admin/' : '/mi-cuenta/');
 });

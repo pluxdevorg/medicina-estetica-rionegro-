@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Tienda · núcleo (se carga en TODAS las páginas desde el layout, ~14 KB):
+   corazón de favoritos, estrellas, etiquetas, tarjeta de producto, botón
+   cargando y mini-carrito. El resto de la tienda está en shop.css.
+   ========================================================================== */
+
+/* 1. Piezas comunes ------------------------------------------------------- */
+/* "hidden" siempre oculta (algunas clases como .summary-row fijan display y lo anulaban) */
+[hidden] { display: none !important; }
+.no-js-only { display: none; }
+html:not(.js) .no-js-only { display: inline-flex; }
+
+/* Corazón de favoritos (SVG en línea; relleno según aria-pressed) */
+.wish-form { margin: 0; }
+.wish-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: var(--rosa-hover); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(84,31,92,.12); transition: transform .2s ease, background .2s ease;
+}
+.wish-btn:hover { background: #fff; transform: scale(1.06); }
+.wish-btn:focus-visible { outline: 3px solid var(--morado); outline-offset: 2px; }
+.heart-ico { width: 22px; height: 22px; fill: transparent; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; transition: fill .2s ease; }
+.wish-btn[aria-pressed="true"] .heart-ico { fill: var(--rosa); stroke: var(--rosa-hover); }
+.wish-btn.is-busy { opacity: .6; pointer-events: none; }
+.wish-btn.pop .heart-ico { animation: heart-pop .35s ease; }
+@keyframes heart-pop { 50% { transform: scale(1.3); } }
+
+/* Estrellas (base gris + relleno recortado) */
+.stars { position: relative; display: inline-flex; vertical-align: middle; line-height: 0; }
+.stars svg { width: 14px; height: 14px; flex: none; }
+.stars-base, .stars-fill { display: inline-flex; gap: 1px; }
+.stars-base svg { fill: #e6dbe0; }
+.stars-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; white-space: nowrap; }
+.stars-fill svg { fill: #e8a33d; }
+.stars-lg svg { width: 22px; height: 22px; }
+
+/* Etiquetas de producto */
+.pc-label { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.3; padding: 4px 10px; border-radius: 20px; letter-spacing: .01em; }
+.pc-label-sale { background: #c4456f; color: #fff; }
+.pc-label-new { background: var(--menta); color: #1f4f4b; }
+.pc-label-low { background: #fff3db; color: #7a5200; }
+.pc-label-out { background: #5c6670; color: #fff; }
+
+/* Cantidad compacta */
+.qty-sm button { width: 40px; height: 44px; }
+.qty-sm input { width: 38px; }
+
+
+/* Botón cargando (spinner sin texto nuevo) */
+.btn.is-loading { position: relative; color: transparent !important; }
+.btn.is-loading > * { visibility: hidden; }
+.btn.is-loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); border-top-color: #fff; animation: spin .7s linear infinite; }
+.btn-outline.is-loading::after { border-color: rgba(231,130,160,.35); border-top-color: var(--rosa); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 2. Tarjeta de producto -------------------------------------------------- */
+/* Dos columnas en todo celular (también a 360 px), 3 en tablet para cols-4 y 3/4 en escritorio */
+.product-grid, .product-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.product-grid { gap: 12px; }
+@media (max-width: 760px) { .product-grid.cols-4 { gap: 14px; } }
+.pc { border-radius: 16px; }
+.pc .media { aspect-ratio: 1; }
+.pc .labels { top: 8px; left: 8px; gap: 5px; }
+.pc .wish-form { position: absolute; top: 6px; right: 6px; z-index: 3; }
+.pc-wish { width: 40px; height: 40px; }
+.pc-wish::before { content: ""; position: absolute; inset: -2px; } /* área táctil ≥ 44 px */
+.pc-wish { position: relative; }
+.pc-type { position: absolute; left: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; background: rgba(255,255,255,.92); color: var(--morado); font-size: 10.5px; font-weight: 500; }
+.pc-type .icon { width: 11px; height: 11px; color: var(--rosa-hover); }
+.pc .body { padding: 12px 12px 14px; gap: 6px; }
+.pc .cat { font-size: 10.5px; letter-spacing: .08em; color: #b5476d; overflow-wrap: anywhere; }
+.pc h3 { font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; hyphens: auto; }
+.pc-rating { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gris); }
+.pc .price { gap: 2px 8px; }
+.pc .price .now { font-size: 15.5px; }
+.pc .price .before { font-size: 12.5px; color: var(--gris); }
+.pc .add-form { margin-top: 4px; }
+.pc-add { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 12.5px; gap: 6px; }
+.pc-add .icon { width: 15px; height: 15px; }
+.pc.is-out .media img { filter: grayscale(.55); opacity: .75; }
+.pc.is-removing { opacity: 0; transform: scale(.96); transition: opacity .3s ease, transform .3s ease; }
+@media (min-width: 761px) {
+  .product-grid { gap: 22px; }
+  .pc .body { padding: 16px 18px 20px; }
+  .pc h3 { font-size: 15px; }
+  .pc .price .now { font-size: 17px; }
+  .pc .cat { font-size: 11.5px; letter-spacing: .12em; }
+  .pc .labels { top: 12px; left: 12px; }
+  .pc .wish-form { top: 10px; right: 10px; }
+  .pc-type { left: 12px; bottom: 12px; font-size: 11.5px; }
+  .pc-add { padding: 10px 8px; font-size: 13px; }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  .product-grid.cols-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1025px) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  .product-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Estado del pedido: chips y guía (compartidos por "Mis pedidos" y la página del pedido) */
+.order-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.order-chip { display: inline-flex; align-items: center; gap: 4px; }
+.order-chip .chip-label { font-size: 12px; color: var(--gris); margin-right: 4px; }
+.order-track { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; background: var(--crema); border-radius: var(--radio-sm); font-size: 13.5px; color: var(--morado); }
+.order-track > .icon { width: 20px; height: 20px; color: var(--rosa); flex-shrink: 0; }
+.order-track .guide { overflow-wrap: anywhere; flex: 1 1 160px; }
+.order-track .guide small { display: block; color: var(--gris); font-size: 12px; }
+.order-track .guide strong { letter-spacing: .03em; }
+.order-track a { font-weight: 500; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+
+/* 6. Mini-carrito --------------------------------------------------------- */
+.mc-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(84,31,92,.42); opacity: 0; transition: opacity .25s ease; }
+.mc-backdrop.is-open { opacity: 1; }
+.mc {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 310; width: min(420px, 100vw); background: #fff; display: flex; flex-direction: column;
+  box-shadow: -14px 0 44px rgba(84,31,92,.2); transform: translateX(105%); transition: transform .3s ease;
+}
+.mc.is-open { transform: none; }
+.mc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--borde); }
+.mc-head h2 { font-size: 1.35rem; margin: 0; }
+.mc-head h2 small { font-family: var(--font-texto); font-size: 13px; color: var(--gris); margin-left: 6px; }
+.mc-free { padding: 12px 20px; background: var(--crema); font-size: 13px; color: var(--morado); }
+.mc-free p { margin: 0 0 6px; }
+.free-ship-bar { height: 8px; border-radius: 4px; background: #eedde4; overflow: hidden; }
+.free-ship-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--rosa), var(--lila)); transition: width .4s ease; }
+.mc-body { flex: 1; overflow-y: auto; padding: 6px 20px; overscroll-behavior: contain; }
+.mc-body[aria-busy="true"] { opacity: .55; }
+.mc-lines { list-style: none; margin: 0; padding: 0; }
+.mc-line { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--borde); }
+.mc-line img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: var(--crema); }
+.mc-line-info { display: grid; gap: 4px; min-width: 0; }
+.mc-line-name { color: var(--morado); font-weight: 500; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.mc-line-price { font-size: 13px; color: var(--gris); }
+.mc-line-price s { margin-left: 6px; }
+.mc-line-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.mc-line-total { font-weight: 600; color: var(--morado); font-size: 14px; }
+.mc-remove { width: 44px; height: 44px; border: 0; background: none; color: var(--gris); cursor: pointer; border-radius: 50%; display: inline-grid; place-items: center; }
+.mc-remove:hover { color: var(--error); background: #fdf0ee; }
+.mc-foot { padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borde); display: grid; gap: 10px; }
+.mc-foot .summary-row { padding: 0; font-size: 15px; }
+.mc-foot .summary-row strong { color: var(--morado); font-size: 17px; }
+.mc-note { font-size: 12px; color: var(--gris); margin: 0; }
+.mc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mc-actions .btn { padding: 13px 10px; }
+.mc-loading { text-align: center; padding: 48px 0; color: var(--gris); font-size: 14px; }
+.mc-empty { text-align: center; padding: 50px 10px; }
+.mc-empty .icon { font-size: 44px; color: var(--rosa); display: block; margin: 0 auto 12px; }
+.mc-empty h3 { font-size: 1.4rem; }
+.mc-msg { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: #fde9e7; color: #8f2a1f; }
+.mc-msg.is-ok { background: #e3f5ec; color: #1f7a50; }
+
+/* Movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .wish-btn, .heart-ico, .mc, .mc-backdrop, .free-ship-bar span, .pc.is-removing { transition: none !important; animation: none !important; }
+  .btn.is-loading::after { animation-duration: 1.6s; }
+  .wish-btn:hover { transform: none; }
+}

@@ -2,6 +2,8 @@
 /**
  * Campos de la pantalla /admin/ajustes/ agrupados por pestaña.
  * Tipos: text, textarea, email, number, money, checkbox, secret, image.
+ * 'page' => 'envios' : el grupo no es una pestaña de Ajustes; se edita en esa pantalla (/admin/envios/).
+ * 'intro'            : texto de ayuda al inicio de la pestaña (con 'intro_link' => [texto, ruta]).
  */
 $wompiWarning = '';
 try {
@@ -46,16 +48,25 @@ return [
         ],
     ],
     'tienda' => [
-        'title' => 'Tienda y envíos',
+        'title' => 'Tienda',
+        'intro' => 'Las tarifas de envío por zonas, el envío gratis y la opción de recoger en el consultorio están en Envíos.',
+        'intro_link' => ['Ir a Envíos', '/admin/envios/'],
         'fields' => [
             'shop_enabled'            => ['label' => 'Mostrar la tienda en el menú', 'type' => 'checkbox', 'default' => '1'],
             'shop_notice'             => ['label' => 'Aviso en la tienda (opcional)', 'help' => 'Ej: Envíos gratis por compras superiores a $200.000'],
-            'shipping_cost'           => ['label' => 'Costo de envío nacional (COP)', 'type' => 'money', 'default' => '15000'],
-            'free_shipping_threshold' => ['label' => 'Envío gratis desde (COP, 0 = nunca)', 'type' => 'money', 'default' => '0'],
-            'pickup_enabled'          => ['label' => 'Permitir recoger en el consultorio', 'type' => 'checkbox', 'default' => '1'],
             'low_stock_threshold'     => ['label' => 'Alerta de inventario bajo (unidades)', 'type' => 'number', 'default' => '3'],
             'pending_order_hours'     => ['label' => 'Cancelar pagos en línea no completados después de (horas)', 'type' => 'number', 'default' => '48'],
             'pending_manual_order_hours' => ['label' => 'Cancelar pedidos sin pago (transferencia, WhatsApp, contra entrega) después de (horas)', 'type' => 'number', 'default' => '72', 'help' => '0 = nunca. Libera el inventario reservado.'],
+        ],
+    ],
+    // Ajustes generales de envío: se editan en /admin/envios/ (junto a las zonas)
+    'envios' => [
+        'title' => 'Ajustes generales de envío',
+        'page' => 'envios',
+        'fields' => [
+            'free_shipping_threshold' => ['label' => 'Envío gratis desde (umbral general)', 'type' => 'money', 'default' => '0', 'help' => 'Compras desde este valor no pagan envío en las zonas configuradas con “umbral general”. 0 = nunca.'],
+            'pickup_enabled'          => ['label' => 'Permitir recoger en el consultorio', 'type' => 'checkbox', 'default' => '1', 'help' => 'El cliente puede elegir recoger su pedido sin costo de envío.'],
+            'shipping_cost'           => ['label' => 'Tarifa fija de respaldo', 'type' => 'money', 'default' => '15000', 'help' => 'Solo se usa si NO hay ninguna zona activa. Con zonas activas, el costo sale de la zona.'],
         ],
     ],
     'pagos' => [
@@ -86,6 +97,23 @@ return [
             'google_places_api_key'        => ['label' => 'Llave de API de Google', 'type' => 'secret', 'help' => 'De Google Cloud, con la "Places API (New)" activada.'],
             'google_place_id'              => ['label' => 'ID del lugar (Place ID)', 'help' => 'Suele empezar por "ChIJ". Búscalo en el Place ID Finder de Google (enlace arriba).'],
             'google_reviews_monthly_limit' => ['label' => 'Máximo de consultas a Google por mes', 'type' => 'number', 'default' => '900', 'help' => 'Google regala 1.000 al mes. Al llegar a este número se muestran los testimonios del panel hasta el mes siguiente, así nunca hay cobro.'],
+        ],
+    ],
+    'resenas-tienda' => [
+        'title' => 'Reseñas de productos',
+        'intro' => 'Opiniones que dejan los clientes en la ficha de cada producto. Se moderan en Ventas → Reseñas.',
+        'intro_link' => ['Ir a Reseñas', '/admin/resenas/'],
+        'fields' => [
+            'reviews_enabled'          => ['label' => 'Permitir reseñas en los productos', 'type' => 'checkbox', 'default' => '1', 'help' => 'Si lo desactivas se ocultan las estrellas y el formulario en toda la tienda.'],
+            'reviews_require_purchase' => ['label' => 'Solo pueden opinar quienes compraron el producto', 'type' => 'checkbox', 'default' => '1', 'help' => 'Recomendado: evita opiniones falsas. Las de compradores se marcan como “compra verificada”.'],
+            'reviews_auto_approve'     => ['label' => 'Publicar las reseñas sin revisarlas', 'type' => 'checkbox', 'default' => '0', 'help' => 'Si lo dejas apagado, cada reseña queda “pendiente” hasta que la apruebes.'],
+        ],
+    ],
+    'google' => [
+        'title' => 'Inicio de sesión con Google',
+        'fields' => [
+            'google_client_id'     => ['label' => 'Google · ID de cliente', 'help' => 'Termina en .apps.googleusercontent.com.'],
+            'google_client_secret' => ['label' => 'Google · Secreto de cliente', 'type' => 'secret', 'help' => 'Se guarda en el servidor y no se vuelve a mostrar. Escribe uno nuevo solo si quieres reemplazarlo.'],
         ],
     ],
     'ingles' => [
