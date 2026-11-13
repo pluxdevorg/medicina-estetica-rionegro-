@@ -5,7 +5,7 @@
 <?php if ($o['status'] === 'enviado'): ?><p><?= e(__('Tu pedido va en camino. Si tienes dudas sobre la entrega, escríbenos por WhatsApp.')) ?></p><?php endif; ?>
 <?php if (!empty($o['tracking_number']) && in_array($o['status'], ['enviado', 'completado'], true)): ?>
   <p style="background:#fcf6f4;padding:14px 18px;border-radius:10px;color:#541f5c">
-    <strong><?= e(__('Transportadora:')) ?></strong> <?= e($o['shipping_carrier']) ?><br>
+    <strong><?= e(__('Transportadora:')) ?></strong> <?= e(Shipping::carrierName($o['shipping_carrier'])) ?><br>
     <strong><?= e(__('Número de guía:')) ?></strong> <?= e($o['tracking_number']) ?>
     <?php if (!empty($o['tracking_url'])): ?><br><a href="<?= e($o['tracking_url']) ?>" style="color:#e782a0;font-weight:bold"><?= e(__('Rastrear mi envío')) ?></a><?php if (!str_contains((string) $o['tracking_url'], rawurlencode((string) $o['tracking_number']))): ?> <span style="font-size:13px">(<?= e(__('escribe tu número de guía en la página de la transportadora')) ?>)</span><?php endif; ?><?php endif; ?>
   </p>

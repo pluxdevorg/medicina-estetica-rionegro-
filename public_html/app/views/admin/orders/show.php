@@ -147,7 +147,7 @@ $deliveryText = match ($o['delivery_method']) {
         <dl class="dl">
           <dt>Zona</dt><dd><?= e($o['shipping_zone'] ?: 'Sin zona (tarifa fija)') ?> · <?= (float) $o['shipping'] > 0 ? money($o['shipping']) : 'envío gratis' ?></dd>
           <?php if ($o['tracking_number']): ?>
-            <dt>Transportadora</dt><dd><?= e($o['shipping_carrier']) ?></dd>
+            <dt>Transportadora</dt><dd><?= e(Shipping::carrierName($o['shipping_carrier'])) ?></dd>
             <dt>Guía</dt><dd><code><?= e($o['tracking_number']) ?></code></dd>
             <?php if ($o['tracking_url']): ?><dt>Rastreo</dt><dd><a href="<?= e($o['tracking_url']) ?>" target="_blank" rel="noopener noreferrer"><?= icon('external') ?> Abrir rastreo</a></dd><?php endif; ?>
             <?php if ($o['shipped_at']): ?><dt>Enviado el</dt><dd><?= e(format_date($o['shipped_at'], true)) ?></dd><?php endif; ?>
