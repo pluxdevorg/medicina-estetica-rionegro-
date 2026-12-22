@@ -7,8 +7,8 @@
  */
 $wompiWarning = '';
 try {
-    if (setting('wompi_enabled', '0') === '1' && ($missing = Wompi::missingKeys())) {
-        $wompiWarning = 'ATENCIÓN: Wompi está activado pero falta: ' . implode(', ', $missing) . '. Mientras tanto no se ofrecerá el pago en línea.';
+    if (setting('wompi_enabled', '0') === '1' && ($problems = Wompi::problems())) {
+        $wompiWarning = 'ATENCIÓN: Wompi está activado pero ' . implode('; ', $problems) . '. Mientras tanto no se ofrecerá el pago en línea.';
     }
 } catch (Throwable) {
 }
@@ -55,7 +55,7 @@ return [
             'shop_enabled'            => ['label' => 'Mostrar la tienda en el menú', 'type' => 'checkbox', 'default' => '1'],
             'shop_notice'             => ['label' => 'Aviso en la tienda (opcional)', 'help' => 'Ej: Envíos gratis por compras superiores a $200.000'],
             'low_stock_threshold'     => ['label' => 'Alerta de inventario bajo (unidades)', 'type' => 'number', 'default' => '3'],
-            'pending_order_hours'     => ['label' => 'Cancelar pagos en línea no completados después de (horas)', 'type' => 'number', 'default' => '48'],
+            'pending_order_hours'     => ['label' => 'Vigencia del pago en línea (horas)', 'type' => 'number', 'default' => '48', 'help' => 'Tiempo que el cliente tiene para pagar con Wompi, también con el enlace que envías por WhatsApp. Después se cancela el pedido en línea sin pagar y se libera el inventario.'],
             'pending_manual_order_hours' => ['label' => 'Cancelar pedidos sin pago (transferencia, WhatsApp, contra entrega) después de (horas)', 'type' => 'number', 'default' => '72', 'help' => '0 = nunca. Libera el inventario reservado.'],
         ],
     ],
@@ -72,7 +72,7 @@ return [
     'pagos' => [
         'title' => 'Métodos de pago',
         'fields' => [
-            'wompi_enabled'          => ['label' => 'Activar pagos en línea con Wompi', 'type' => 'checkbox', 'default' => '0', 'help' => trim($wompiWarning . ' Las llaves de pruebas y de producción son distintas: al pasar de un ambiente a otro reemplaza las TRES (llave pública, secreto de integridad y secreto de eventos).')],
+            'wompi_enabled'          => ['label' => 'Activar pagos en línea con Wompi', 'type' => 'checkbox', 'default' => '0', 'help' => trim($wompiWarning . ' Las llaves de pruebas y de producción son distintas: al pasar de un ambiente a otro reemplaza las CUATRO.')],
             'wompi_public_key'       => ['label' => 'Wompi · Llave pública', 'help' => 'Empieza por pub_test_ (pruebas, sin cobro real) o pub_prod_ (producción).'],
             'wompi_integrity_secret' => ['label' => 'Wompi · Secreto de integridad', 'type' => 'secret', 'help' => 'En Wompi: Desarrolladores → Secretos para integración técnica. Empieza por test_integrity_ o prod_integrity_.'],
             'wompi_events_secret'    => ['label' => 'Wompi · Secreto de eventos', 'type' => 'secret', 'help' => 'Empieza por test_events_ o prod_events_. La URL de eventos (https://TU-DOMINIO/pago/wompi/eventos/) se registra en Wompi por separado para Pruebas y para Producción.'],

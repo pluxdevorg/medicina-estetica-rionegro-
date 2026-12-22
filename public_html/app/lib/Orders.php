@@ -61,6 +61,105 @@ final class Orders
         ][$method] ?? $method;
     }
 
+    /** Cómo se pagó realmente: puede ser distinto del método elegido al comprar (p. ej. WhatsApp pagado con Wompi). */
+    public static function paidWithLabel(array $order): string
+    {
+        return self::paymentLabel(($order['paid_with'] ?? null) === 'wompi' ? 'wompi' : $order['payment_method']);
+    }
+
+    /** Horas que dura disponible el pago en línea de un pedido. */
+    public static function payWindowHours(): int
+    {
+        return max(1, (int) setting('pending_order_hours', 48));
+    }
+
+    private static function payDeadline(): string
+    {
+        return date('Y-m-d H:i:s', time() + self::payWindowHours() * 3600);
+    }
+
+    /**
+     * ¿Por qué no se puede pagar este pedido en línea? null = sí se puede.
+     * 'proceso' = hay un pago sin resolver (evita cobrar dos veces); 'vencido' = pasó el plazo;
+     * 'inactivo' = contra entrega sin enlace activado por el consultorio.
+     */
+    public static function payBlock(array $order): ?string
+    {
+        return match (true) {
+            !Wompi::enabled() => 'desactivado',
+            in_array($order['payment_status'], ['aprobado', 'reembolsado'], true) => 'pagado',
+            $order['status'] === 'cancelado' => 'cancelado',
+            (float) $order['total'] <= 0 => 'sin_valor',
+            Wompi::hasPending((int) $order['id']) => 'proceso',
+            $order['pay_expires_at'] === null => $order['payment_method'] === 'contraentrega' ? 'inactivo' : null,
+            strtotime($order['pay_expires_at']) <= time() => 'vencido',
+            default => null,
+        };
+    }
+
+    /** Activa (o renueva) el enlace de pago en línea de un pedido. Lo usa el panel. */
+    public static function activatePayLink(array $order, string $by): array
+    {
+        $block = self::payBlock($order);
+        if ($block !== null && !in_array($block, ['vencido', 'inactivo'], true)) {
+            throw new UserFacingException([
+                'desactivado' => 'El pago en línea con Wompi no está activo. Revísalo en Ajustes → Métodos de pago.',
+                'pagado' => 'Este pedido ya fue pagado o reembolsado.',
+                'cancelado' => 'El pedido está cancelado. Cámbialo a “Nuevo” para volver a cobrarlo.',
+                'sin_valor' => 'El pedido no tiene valor a pagar.',
+                'proceso' => 'Hay un pago en proceso. Espera el resultado para no cobrar dos veces.',
+            ][$block]);
+        }
+        $until = self::payDeadline();
+        db()->update('orders', ['pay_expires_at' => $until, 'updated_at' => now()], 'id = :id', ['id' => (int) $order['id']]);
+        self::history((int) $order['id'], 'Enlace de pago activo hasta el ' . format_date($until, true), $by);
+        return db()->fetch('SELECT * FROM orders WHERE id = ?', [(int) $order['id']]);
+    }
+
+    /** Celular del cliente en formato internacional para wa.me ('' si no es válido). */
+    public static function customerWhatsapp(array $order): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $order['customer_phone']);
+        $digits = strlen($digits) === 10 ? '57' . $digits : $digits;
+        return strlen($digits) >= 10 ? $digits : '';
+    }
+
+    /**
+     * Mensaje de WhatsApp para el cliente según el estado REAL del pedido y del pago, en su idioma.
+     * Solo se prepara el texto: lo envía una persona del consultorio.
+     */
+    public static function customerMessage(array $order): string
+    {
+        return (string) I18n::with($order['lang'] ?? 'es', function () use ($order) {
+            $n = ['n' => $order['order_number'], 'total' => money($order['total'])];
+            $lines = [__('Hola {nombre}, te escribimos de Medicina Estética Rionegro sobre tu pedido {n}.', $n + ['nombre' => explode(' ', trim($order['customer_name']))[0]])];
+            $link = absolute_url(self::orderUrl($order));
+            $paid = $order['payment_status'] === 'aprobado';
+            if ($order['status'] === 'cancelado') {
+                $lines[] = __('El pedido está cancelado. Si aún te interesa, con gusto te ayudamos a retomarlo.');
+            } elseif ($order['payment_status'] === 'reembolsado') {
+                $lines[] = __('Registramos el reembolso de {total}.', $n);
+            } elseif (in_array($order['status'], ['enviado', 'completado'], true) && $order['tracking_number']) {
+                $lines[] = __('Va en camino con {transportadora}, guía {guia}.', ['transportadora' => Shipping::carrierName($order['shipping_carrier']), 'guia' => $order['tracking_number']]);
+                $lines[] = __('Consulta el estado aquí:') . ' ' . $link;
+            } elseif ($order['status'] === 'listo') {
+                $lines[] = __('Ya está listo para recoger en el consultorio.');
+            } elseif ($paid) {
+                $lines[] = __('Confirmamos tu pago de {total}. ¡Gracias por tu compra!', $n);
+                $lines[] = __('Consulta el estado aquí:') . ' ' . $link;
+            } elseif (Wompi::hasPending((int) $order['id'])) {
+                $lines[] = __('Tu pago de {total} está en proceso. Te avisaremos en cuanto se confirme; no necesitas pagar de nuevo.', $n);
+            } elseif (self::payBlock($order) === null && $order['pay_expires_at'] !== null) {
+                $lines[] = $order['payment_status'] === 'rechazado'
+                    ? __('El último intento de pago no fue aprobado, pero puedes intentarlo de nuevo.')
+                    : __('El total es {total}.', $n);
+                $lines[] = __('Paga de forma segura con tarjeta, PSE o Nequi aquí:') . ' ' . $link;
+                $lines[] = __('El enlace está disponible hasta el {fecha}.', ['fecha' => format_date($order['pay_expires_at'], true)]);
+            }
+            return implode("\n", $lines);
+        });
+    }
+
     /**
      * Límite de pedidos para que nadie bloquee el inventario con pedidos falsos:
      * máximo 5 pedidos por hora por IP y 3 pedidos pendientes por correo.
@@ -147,6 +246,7 @@ final class Orders
                 'shipping_zone'     => $deliveryMethod === 'envio' && $summary['needs_shipping'] ? mb_substr((string) ($summary['shipping_quote']['zone']['name'] ?? ''), 0, 120) ?: null : null,
                 'payment_method'    => $paymentMethod,
                 'payment_status'    => 'pendiente',
+                'pay_expires_at'    => $paymentMethod === 'wompi' ? self::payDeadline() : null,
                 'status'            => 'nuevo',
                 'created_at'        => $now,
                 'updated_at'        => $now,
@@ -207,26 +307,30 @@ final class Orders
     /**
      * Marca el pedido como pagado. Es atómico: si el webhook de Wompi y el
      * regreso del cliente llegan al mismo tiempo, solo uno de los dos lo
-     * procesa (y se envía un solo correo).
+     * procesa (y se envía un solo correo). Devuelve true si esta llamada fue la que lo marcó.
+     * $paidWith: 'wompi' = confirmado por la pasarela; 'manual' = aprobado por una persona en el panel.
      */
-    public static function markPaid(array $order, string $transactionId, string $note, ?string $details = null): void
+    public static function markPaid(array $order, string $transactionId, string $note, ?string $details = null, string $paidWith = 'manual', bool $isTest = false): bool
     {
         $now = now();
         $won = db()->query(
             "UPDATE orders SET payment_status = 'aprobado',
                 status = CASE WHEN status IN ('nuevo', 'cancelado') THEN 'procesando' ELSE status END,
-                payment_transaction_id = :tx, payment_details = :details, paid_at = :paid, updated_at = :upd
+                payment_transaction_id = :tx, payment_details = :details, paid_at = :paid, updated_at = :upd,
+                paid_with = :with, is_test_payment = :test
              WHERE id = :id AND payment_status <> 'aprobado'",
             [
                 'tx' => $transactionId !== '' ? $transactionId : $order['payment_transaction_id'],
                 'details' => $details ?? $order['payment_details'],
                 'paid' => $now,
                 'upd' => $now,
+                'with' => $paidWith,
+                'test' => $isTest ? 1 : 0,
                 'id' => (int) $order['id'],
             ]
         )->rowCount() === 1;
         if (!$won) {
-            return;
+            return false;
         }
         // Si el pedido se había cancelado (y liberado inventario/cupón), se vuelve a reservar.
         // El dinero ya se recibió, así que no se bloquea aunque el inventario quede negativo.
@@ -234,6 +338,21 @@ final class Orders
         self::history((int) $order['id'], $note, 'Sistema');
         $fresh = db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]);
         self::notify($fresh, 'paid');
+        return true;
+    }
+
+    /** Hay un pago en proceso (p. ej. PSE). Si el pedido figuraba rechazado, vuelve a pendiente y reserva de nuevo. */
+    public static function markPending(array $order, string $transactionId, string $details): void
+    {
+        db()->query(
+            "UPDATE orders SET payment_status = 'pendiente', payment_transaction_id = ?, payment_details = ?, updated_at = ?
+             WHERE id = ? AND payment_status IN ('pendiente', 'rechazado')",
+            [$transactionId, $details, now(), (int) $order['id']]
+        );
+        if ($order['payment_status'] === 'rechazado' && $order['status'] !== 'cancelado') {
+            self::reserveAgain($order, false);
+            self::history((int) $order['id'], 'Nuevo pago en proceso en Wompi', 'Sistema');
+        }
     }
 
     public static function markRejected(array $order, string $transactionId, string $note, ?string $details = null): void
@@ -335,9 +454,16 @@ final class Orders
      * desde la última actividad del pedido (updated_at: creación, reintento de
      * pago o evento de la pasarela), no desde created_at. No se envía correo al
      * cliente (igual que antes con Wompi).
+     *
+     * Con pago en línea manda pay_expires_at (más una hora de margen). Nunca se cancela un pedido
+     * con un pago en proceso y, antes de cancelar, se le pregunta a Wompi si alguien pagó.
      */
     public static function expireStale(): void
     {
+        $grace = date('Y-m-d H:i:s', time() - 3600);
+        $noPending = "NOT EXISTS (SELECT 1 FROM payment_transactions t WHERE t.order_id = orders.id AND t.status = 'PENDING')";
+        $checks = 0;
+        $gatewayDown = false;
         $groups = [
             ['hours' => max(1, (int) setting('pending_order_hours', 48)), 'methods' => ['wompi'], 'label' => 'pago no completado'],
             ['hours' => max(0, (int) setting('pending_manual_order_hours', 72)), 'methods' => ['transferencia', 'whatsapp', 'contraentrega'], 'label' => 'pedido sin pago ni confirmación'],
@@ -348,14 +474,30 @@ final class Orders
             }
             $limit = date('Y-m-d H:i:s', time() - $g['hours'] * 3600);
             $in = implode(',', array_fill(0, count($g['methods']), '?'));
+            // En línea: vence en pay_expires_at. Manual: por inactividad, y nunca con un enlace de pago vigente
+            $expired = $g['methods'] === ['wompi']
+                ? '(pay_expires_at < ? OR (pay_expires_at IS NULL AND COALESCE(updated_at, created_at) < ?))'
+                : '((pay_expires_at IS NULL OR pay_expires_at < ?) AND COALESCE(updated_at, created_at) < ?)';
+            $where = "status = 'nuevo' AND payment_status = 'pendiente' AND $expired AND $noPending";
             $stale = db()->fetchAll(
-                "SELECT * FROM orders WHERE payment_method IN ($in) AND payment_status = 'pendiente' AND status = 'nuevo' AND COALESCE(updated_at, created_at) < ?",
-                array_merge($g['methods'], [$limit])
+                "SELECT * FROM orders WHERE payment_method IN ($in) AND $where",
+                array_merge($g['methods'], [$grace, $limit])
             );
             foreach ($stale as $order) {
+                // Pudo pagarse sin que llegara la notificación. Si Wompi no responde se deja para después (máximo un día)
+                if ($order['pay_expires_at'] !== null && Wompi::enabled() && strtotime($order['pay_expires_at']) > time() - 86400) {
+                    if ($gatewayDown || ++$checks > 10) {
+                        continue;
+                    }
+                    $found = Wompi::syncOrder($order, 5);
+                    if ($found === null) {
+                        $gatewayDown = true;
+                        continue;
+                    }
+                }
                 $cancelled = db()->query(
-                    "UPDATE orders SET status = 'cancelado', updated_at = ? WHERE id = ? AND status = 'nuevo' AND payment_status = 'pendiente' AND COALESCE(updated_at, created_at) < ?",
-                    [now(), (int) $order['id'], $limit]
+                    "UPDATE orders SET status = 'cancelado', updated_at = ? WHERE id = ? AND $where",
+                    [now(), (int) $order['id'], $grace, $limit]
                 )->rowCount() === 1;
                 if (!$cancelled) {
                     continue;
@@ -378,7 +520,20 @@ final class Orders
                 return;
             }
             save_setting('last_expire_check', (string) time());
-            self::expireStale();
+            // Puede consultar a Wompi: se hace después de entregar la página para no hacer esperar al cliente
+            register_shutdown_function(static function (): void {
+                session_write_close();
+                if (function_exists('litespeed_finish_request')) {
+                    litespeed_finish_request();
+                } elseif (function_exists('fastcgi_finish_request')) {
+                    fastcgi_finish_request();
+                }
+                try {
+                    self::expireStale();
+                } catch (Throwable $e) {
+                    log_error('expireStaleLazy: ' . $e->getMessage());
+                }
+            });
         } catch (Throwable $e) {
             log_error('expireStaleLazy: ' . $e->getMessage());
         }

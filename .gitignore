@@ -1,6 +1,9 @@
 # Configuración con contraseñas (cada servidor tiene la suya)
 public_html/app/config.php
 
+# Variables de entorno con credenciales (la plantilla .env.example sí se versiona)
+.env
+
 # Registros y archivos generados
 public_html/storage/logs/
 public_html/storage/*.sqlite

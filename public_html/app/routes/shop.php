@@ -414,6 +414,7 @@ $router->post('/finalizar-compra/', function () {
     Orders::grantAccess($order);
 
     if ($method === 'wompi') {
+        $_SESSION['paying_order'] = $order['order_number'];
         redirect_external(Wompi::checkoutUrl($order));
     }
     Orders::notify($order, 'created');
@@ -450,25 +451,59 @@ $findOrder = function (string $number, bool $isGet = false): array {
 
 $router->get('/pedido/{number}/', function ($p) use ($findOrder) {
     $order = $findOrder($p['number'], true);
+    // Pago en proceso (p. ej. PSE): al recargar la página se le pregunta a Wompi, máximo cada 30 segundos
+    $checked = Wompi::enabled()
+        ? db()->fetchColumn("SELECT MAX(COALESCE(checked_at, created_at)) FROM payment_transactions WHERE order_id = ? AND status = 'PENDING'", [(int) $order['id']])
+        : null;
+    if ($checked && strtotime($checked) < time() - 30) {
+        Wompi::syncOrder($order, 4);
+        $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [(int) $order['id']]);
+    }
     return view('shop/order', [
         'order' => $order,
+        'payBlock' => Orders::payBlock($order),
         'items' => Orders::items((int) $order['id']),
         'justPlaced' => ($_SESSION['last_order'] ?? '') === $order['order_number'],
         'meta' => ['title' => __('Pedido') . ' ' . $order['order_number'], 'robots' => 'noindex'],
     ]);
 });
 
-// Reintentar el pago en línea de un pedido pendiente o rechazado
+// Pagar en línea un pedido ya creado: primer pago desde el enlace que envía el consultorio o reintento
 $router->post('/pedido/{number}/pagar/', function ($p) use ($findOrder) {
     Auth::verifyCsrf();
     $order = $findOrder($p['number']);
-    if ($order['payment_method'] !== 'wompi' || $order['payment_status'] === 'aprobado' || $order['status'] === 'cancelado' || (float) $order['total'] <= 0 || !Wompi::enabled()) {
+    $id = (int) $order['id'];
+    $reload = fn () => db()->fetch('SELECT * FROM orders WHERE id = ?', [$id]);
+    $messages = [
+        'proceso' => __('Tu pago anterior todavía está en proceso. Espera la confirmación antes de intentar de nuevo.'),
+        'vencido' => __('El plazo para pagar en línea este pedido terminó. Escríbenos por WhatsApp y te enviamos un enlace nuevo.'),
+        'pagado' => __('Este pedido ya está pagado. ¡Gracias!'),
+    ];
+    $stop = function (?string $block) use ($messages, $order): void {
+        if ($block !== null) {
+            flash('info', $messages[$block] ?? __('Este pedido no se puede pagar en línea en este momento. Escríbenos por WhatsApp y te ayudamos.'));
+            redirect(Orders::publicUrl($order));
+        }
+    };
+
+    $block = Orders::payBlock($order);
+    if ($block !== 'proceso') {
+        $stop($block);
+    }
+    $attempts = (int) db()->fetchColumn(
+        "SELECT COUNT(*) FROM order_history WHERE order_id = ? AND message LIKE 'El cliente % pago en línea%' AND created_at > ?",
+        [$id, date('Y-m-d H:i:s', time() - 3600)]
+    );
+    if ($attempts >= 8) {
+        flash('error', __('Hiciste muchos intentos de pago seguidos. Espera un momento o escríbenos por WhatsApp y te ayudamos.'));
         redirect(Orders::publicUrl($order));
     }
-    if (Orders::gatewayStatus($order) === 'PENDING') {
-        flash('info', __('Tu pago anterior todavía está en proceso. Espera la confirmación antes de intentar de nuevo.'));
-        redirect(Orders::publicUrl($order));
-    }
+
+    // Antes de abrir otro cobro se le pregunta a Wompi si ya hay un pago del que no nos enteramos
+    $known = Wompi::syncOrder($order, 6);
+    $order = $reload();
+    $stop(Orders::payBlock($order));
+
     // Si el inventario se liberó al rechazarse el pago, se vuelve a reservar
     try {
         Orders::reserveAgain($order);
@@ -476,10 +511,21 @@ $router->post('/pedido/{number}/pagar/', function ($p) use ($findOrder) {
         flash('error', $e->getMessage());
         redirect(Orders::publicUrl($order));
     }
-    $reference = $order['order_number'] . '-' . strtoupper(substr(random_token(3), 0, 5));
-    db()->update('orders', ['payment_reference' => $reference, 'payment_status' => 'pendiente', 'updated_at' => now()], 'id = :id', ['id' => $order['id']]);
-    Orders::history((int) $order['id'], 'El cliente reintentó el pago en línea', $order['customer_name']);
-    $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]);
+    // Wompi no acepta dos veces la misma referencia: solo se conserva si confirma que nadie la ha usado
+    // (así, dos pestañas abiertas no pueden terminar en dos cobros)
+    $used = $known !== false || (int) db()->fetchColumn('SELECT COUNT(*) FROM payment_transactions WHERE reference = ?', [(string) $order['payment_reference']]);
+    $reference = $used ? $order['order_number'] . '-' . strtoupper(substr(random_token(3), 0, 5)) : $order['payment_reference'];
+    db()->update('orders', [
+        'payment_reference' => $reference,
+        'payment_status' => 'pendiente',
+        'pay_expires_at' => $order['pay_expires_at'] ?? date('Y-m-d H:i:s', time() + Orders::payWindowHours() * 3600),
+        'updated_at' => now(),
+    ], "id = :id AND payment_status IN ('pendiente', 'rechazado')", ['id' => $id]);
+    $first = $order['payment_status'] !== 'rechazado' && !Wompi::transactions($id);
+    Orders::history($id, $first ? 'El cliente inició el pago en línea' : 'El cliente reintentó el pago en línea', $order['customer_name']);
+    $order = $reload();
+    $stop(Orders::payBlock($order));
+    $_SESSION['paying_order'] = $order['order_number'];
     redirect_external(Wompi::checkoutUrl($order));
 });
 
@@ -654,14 +700,14 @@ $router->post('/producto/{slug}/resena/', function ($p) {
 // ================================================================== Wompi
 $router->get('/pago/wompi/retorno/', function () {
     $txId = (string) input('id');
-    $tx = $txId !== '' ? Wompi::fetchTransaction($txId) : null;
+    $tx = $txId !== '' && Wompi::enabled() ? Wompi::fetchTransaction($txId, 8) : null;
     if (!$tx) {
         flash('info', __('Estamos confirmando tu pago. Te avisaremos por correo cuando se apruebe.'));
-        $last = $_SESSION['last_order'] ?? null;
+        $last = $_SESSION['paying_order'] ?? $_SESSION['last_order'] ?? null;
         $order = $last ? db()->fetch('SELECT * FROM orders WHERE order_number = ?', [$last]) : null;
         redirect($order ? Orders::publicUrl($order) : '/');
     }
-    $order = Wompi::applyTransaction($tx);
+    $order = Wompi::applyTransaction($tx, 'retorno');
     if (!$order) {
         abort(404);
     }
@@ -670,10 +716,11 @@ $router->get('/pago/wompi/retorno/', function () {
         flash('info', __('Recibimos la respuesta del pago. Revisa tu correo para ver el estado de tu pedido.'));
         redirect('/');
     }
+    // El mensaje sale del estado guardado en el pedido, no de lo que diga la URL
     $status = strtoupper((string) $tx['status']);
-    if ($status === 'APPROVED') {
+    if ($order['payment_status'] === 'aprobado') {
         flash('success', __('¡Pago aprobado! Gracias por tu compra.'));
-    } elseif ($status === 'PENDING') {
+    } elseif ($status === 'PENDING' || $status === 'APPROVED') {
         flash('info', __('Tu pago está en proceso. Te avisaremos por correo cuando se confirme.'));
     } else {
         flash('error', __('El pago no fue aprobado. Puedes intentarlo de nuevo con otro medio de pago.'));
@@ -688,17 +735,7 @@ $router->post('/pago/wompi/eventos/', function () {
         log_error('Wompi: evento con firma inválida');
         json_response(['ok' => false], 401);
     }
-    // Eventos de otro ambiente (pruebas vs. producción): se ignoran con 200 para que Wompi no reintente
-    if (isset($payload['environment']) && (strtolower((string) $payload['environment']) === 'test') !== Wompi::isSandbox()) {
-        log_error('Wompi: evento de otro ambiente ignorado', ['environment' => $payload['environment']]);
-        json_response(['ok' => true, 'ignored' => 'environment']);
-    }
-    if (($payload['event'] ?? '') === 'transaction.updated' && isset($payload['data']['transaction'])) {
-        // Por seguridad se consulta la transacción directamente a Wompi (fuente oficial);
-        // si la API no responde se usan los datos firmados del evento.
-        $tx = Wompi::fetchTransaction((string) ($payload['data']['transaction']['id'] ?? '')) ?? $payload['data']['transaction'];
-        Wompi::applyTransaction($tx);
-    }
+    Wompi::handleEvent($payload);
     json_response(['ok' => true]);
 });
 

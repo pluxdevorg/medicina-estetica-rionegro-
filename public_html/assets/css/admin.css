@@ -633,3 +633,25 @@ details.form-section[open] > summary { margin-bottom: 18px; padding-bottom: 12px
 .filters select { min-width: 130px; }
 .dash-main { min-width: 0; }
 @media (max-width: 860px) { .picker-whole .field-label { display: none; } }
+
+/* Pagos con Wompi: enlace de pago, intentos y consulta (detalle del pedido) */
+.pay-link { margin-top: 14px; padding: 14px; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo); display: grid; gap: 8px; }
+.pay-link-row { display: flex; gap: 8px; }
+.pay-link-row input { flex: 1; min-width: 0; font-size: 12.5px; background: #fff; }
+.pay-link-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pay-sub { margin: 18px 0 4px; font-size: 13px; font-weight: 600; color: var(--morado); }
+.tx-list { list-style: none; margin: 0; padding: 0; }
+.tx-list li { display: grid; gap: 4px; justify-items: start; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.tx-list li:last-child { border-bottom: 0; }
+.tx-top { display: flex; align-items: center; gap: 6px; width: 100%; }
+.tx-top strong { margin-left: auto; }
+.tx-issue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--error); }
+.tx-issue.is-done { color: var(--gris); }
+.pay-check { margin-top: 14px; display: grid; gap: 10px; }
+.pay-check summary { cursor: pointer; font-size: 12.5px; color: var(--gris); }
+.pay-check input { width: 100%; margin-top: 8px; }
+.list-note { padding: 0 18px; }
+.tx-note { display: block; margin-top: 3px; font-size: 12px; color: var(--gris); }
+.tx-note.is-warn { color: #8a5d00; font-weight: 500; }
+input:disabled { background: var(--fondo); color: var(--gris); cursor: not-allowed; }
+@media (max-width: 760px) { .table-cards td[data-label="Estado"] > div { text-align: right; } }

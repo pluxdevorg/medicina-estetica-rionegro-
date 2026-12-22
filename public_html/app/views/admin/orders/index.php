@@ -8,7 +8,7 @@
  * @var int $perPage
  */
 $estado = (string) input('estado');
-$params = array_filter(['estado' => $estado, 'pago' => input('pago'), 'guia' => input('guia') === 'pendiente' ? 'pendiente' : '', 'q' => input('q'), 'desde' => input('desde'), 'hasta' => input('hasta')], fn ($v) => $v !== '');
+$params = array_filter(['estado' => $estado, 'pago' => input('pago'), 'metodo' => input('metodo'), 'guia' => input('guia') === 'pendiente' ? 'pendiente' : '', 'q' => input('q'), 'desde' => input('desde'), 'hasta' => input('hasta')], fn ($v) => $v !== '');
 $withoutStatus = array_diff_key($params, ['estado' => 1]);
 $tabUrl = fn (string $s) => url('/admin/pedidos/') . (($p = array_filter($withoutStatus + ['estado' => $s], fn ($v) => $v !== '')) ? '?' . http_build_query($p) : '');
 $allCount = array_sum($counts);
@@ -17,7 +17,7 @@ foreach (Orders::STATUSES as $k => $v) {
     $tabs[$k] = [$v, $counts[$k] ?? 0];
 }
 $delivery = ['envio' => 'Envío', 'recoger' => 'Recoge', 'no_aplica' => 'Consultorio'];
-$moreOpen = input('pago') !== '' || input('desde') !== '' || input('hasta') !== '';
+$moreOpen = input('pago') !== '' || input('metodo') !== '' || input('desde') !== '' || input('hasta') !== '';
 ?>
 <?php if (isset($params['guia'])): ?><p class="page-note muted small"><?= icon('truck') ?><span>Mostrando pedidos pagados con envío a domicilio que aún no tienen guía. <a href="<?= e(url('/admin/pedidos/')) ?>">Ver todos</a></span></p><?php endif; ?>
 <nav class="status-tabs" aria-label="Filtrar por estado">
@@ -38,6 +38,12 @@ $moreOpen = input('pago') !== '' || input('desde') !== '' || input('hasta') !== 
           <select name="pago">
             <option value="">Todos</option>
             <?php foreach (Orders::PAYMENT_STATUSES as $k => $v): ?><option value="<?= e($k) ?>" <?= input('pago') === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
+          </select>
+        </label>
+        <label><span>Método</span>
+          <select name="metodo">
+            <option value="">Todos</option>
+            <?php foreach (['wompi' => 'Wompi', 'transferencia' => 'Transferencia', 'contraentrega' => 'Contra entrega', 'whatsapp' => 'WhatsApp'] as $k => $v): ?><option value="<?= e($k) ?>" <?= input('metodo') === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
           </select>
         </label>
         <label><span>Desde</span><input type="date" name="desde" value="<?= e(input('desde')) ?>"></label>
@@ -67,8 +73,8 @@ $moreOpen = input('pago') !== '' || input('desde') !== '' || input('hasta') !== 
                 <?php if ($o['tracking_number']): ?><small class="row-sub track"><?= icon('truck') ?> <?= $o['tracking_url'] ? '<a href="' . e($o['tracking_url']) . '" target="_blank" rel="noopener noreferrer" title="Rastrear en ' . e($o['shipping_carrier']) . '">' . e($o['tracking_number']) . '</a>' : e($o['tracking_number']) ?></small>
                 <?php elseif ($o['delivery_method'] === 'envio' && $o['payment_status'] === 'aprobado' && !in_array($o['status'], ['cancelado', 'completado'], true)): ?><small class="row-sub warn">Sin guía</small><?php endif; ?>
               </td>
-              <td class="num" data-label="Total"><strong><?= money($o['total']) ?></strong><small class="row-sub"><?= e(Orders::paymentLabel($o['payment_method'])) ?></small></td>
-              <td data-label="Pago"><?= Orders::paymentBadge($o['payment_status']) ?></td>
+              <td class="num" data-label="Total"><strong><?= money($o['total']) ?></strong><small class="row-sub"><?= e(Orders::paidWithLabel($o)) ?></small></td>
+              <td data-label="Pago"><?= Orders::paymentBadge($o['payment_status']) ?><?= (int) $o['is_test_payment'] ? '<small class="row-sub warn">Prueba</small>' : '' ?></td>
               <td data-label="Estado"><?= Orders::statusBadge($o['status']) ?></td>
             </tr>
           <?php endforeach; ?>

@@ -94,7 +94,7 @@ $router->any('/admin/configuracion-inicial/', function () {
 $router->get('/admin/', function () {
     Auth::requireAdmin();
     Orders::expireStale();
-    $paid = "payment_status = 'aprobado'";
+    $paid = "payment_status = 'aprobado' AND is_test_payment = 0"; // Los pagos de prueba no son ventas
     $paidAt = 'COALESCE(paid_at, created_at)';
     $today = date('Y-m-d 00:00:00');
     $week = date('Y-m-d 00:00:00', strtotime('-6 days'));
@@ -124,7 +124,15 @@ $router->get('/admin/', function () {
             'text' => 'Tienen referencia “DEMO-”. Cambia precios y fotos u ocúltalos antes de anunciar la tienda.',
             'links' => [['Servicios', '/admin/servicios/?q=DEMO-'], ['Productos', '/admin/productos/?q=DEMO-']]];
     }
-    if (!Wompi::enabled()) {
+    if (setting('wompi_enabled', '0') === '1' && ($problems = Wompi::problems())) {
+        $setup[] = ['icon' => 'credit-card', 'level' => 'warning', 'title' => 'Wompi está activado, pero no puede cobrar',
+            'text' => ucfirst(implode('; ', $problems)) . '.',
+            'links' => [['Ver cómo corregirlo', '/admin/ajustes/#pagos']]];
+    } elseif (Wompi::enabled() && Wompi::isSandbox()) {
+        $setup[] = ['icon' => 'credit-card', 'level' => 'warning', 'title' => 'Wompi está en modo pruebas',
+            'text' => 'Los clientes pueden terminar una compra sin que se cobre dinero real. Cambia a las llaves de producción antes de vender.',
+            'links' => [['Configurar Wompi', '/admin/ajustes/#pagos']]];
+    } elseif (!Wompi::enabled()) {
         $setup[] = ['icon' => 'credit-card', 'level' => 'info', 'title' => 'Pagos en línea desactivados',
             'text' => 'Activa Wompi para recibir tarjetas, PSE y Nequi. Mientras tanto se acepta transferencia y WhatsApp.',
             'links' => [['Configurar Wompi', '/admin/ajustes/#pagos']]];
@@ -165,6 +173,8 @@ $router->get('/admin/', function () {
             'customers' => (int) db()->fetchColumn("SELECT COUNT(*) FROM users WHERE role = 'customer'"),
             'messages' => (int) db()->fetchColumn('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0'),
             'reviews_pending' => Reviews::pendingCount(),
+            'payment_issues' => (int) db()->fetchColumn('SELECT COUNT(*) FROM payment_transactions WHERE issue IS NOT NULL AND issue_resolved_at IS NULL'),
+            'payments_pending' => (int) db()->fetchColumn("SELECT COUNT(*) FROM payment_transactions WHERE status = 'PENDING'"),
             'paid_no_guide' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE delivery_method = 'envio' AND payment_status = 'aprobado' AND tracking_number IS NULL AND status NOT IN ('cancelado', 'completado')"),
         ],
         'salesByDay' => $byDay,
@@ -174,7 +184,7 @@ $router->get('/admin/', function () {
         'topProducts' => db()->fetchAll(
             "SELECT oi.product_name, SUM(oi.quantity) AS qty, SUM(oi.line_total) AS revenue
              FROM order_items oi JOIN orders o ON o.id = oi.order_id
-             WHERE o.payment_status = 'aprobado' AND o.created_at >= ?
+             WHERE o.payment_status = 'aprobado' AND o.is_test_payment = 0 AND o.created_at >= ?
              GROUP BY oi.product_name ORDER BY qty DESC LIMIT 5",
             [date('Y-m-d 00:00:00', strtotime('-90 days'))]
         ),
@@ -201,6 +211,13 @@ $orderFilters = function (bool $withStatus = true): array {
     if (isset(Orders::PAYMENT_STATUSES[$pay])) {
         $where[] = 'payment_status = :pay';
         $params['pay'] = $pay;
+    }
+    $method = (string) input('metodo');
+    if ($method === 'wompi') {
+        $where[] = "(payment_method = 'wompi' OR paid_with = 'wompi')";
+    } elseif (in_array($method, ['transferencia', 'contraentrega', 'whatsapp'], true)) {
+        $where[] = "payment_method = :method AND (paid_with IS NULL OR paid_with <> 'wompi')";
+        $params['method'] = $method;
     }
     $q = trim((string) input('q'));
     if ($q !== '') {
@@ -256,7 +273,7 @@ $router->get('/admin/pedidos/exportar/', function () use ($orderFilters) {
     header('Content-Disposition: attachment; filename="pedidos-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF"); // BOM para que Excel lea las tildes
-    fputcsv($out, ['Pedido', 'Fecha', 'Cliente', 'Correo', 'Celular', 'Documento', 'Entrega', 'Dirección', 'Ciudad', 'Departamento', 'Subtotal', 'Descuento', 'Envío', 'Total', 'Cupón', 'Método de pago', 'Estado del pago', 'Estado', 'Productos'], ';');
+    fputcsv($out, ['Pedido', 'Fecha', 'Cliente', 'Correo', 'Celular', 'Documento', 'Entrega', 'Dirección', 'Ciudad', 'Departamento', 'Subtotal', 'Descuento', 'Envío', 'Total', 'Cupón', 'Método de pago', 'Pagado con', 'Transacción', 'Pago de prueba', 'Estado del pago', 'Estado', 'Productos'], ';');
     // Anti inyección de fórmulas: una celda de texto que empiece por = + - @ tab o CR se antepone con apóstrofo
     $safe = fn ($v) => is_string($v) && $v !== '' && strpbrk($v[0], "=+-@\t\r") !== false ? "'" . $v : $v;
     foreach ($orders as $o) {
@@ -265,7 +282,7 @@ $router->get('/admin/pedidos/exportar/', function () use ($orderFilters) {
             $o['order_number'], $o['created_at'], $o['customer_name'], $o['customer_email'], $o['customer_phone'], $o['customer_document'],
             $o['delivery_method'], $o['address'], $o['city'], $o['department'],
             (int) $o['subtotal'], (int) $o['discount'], (int) $o['shipping'], (int) $o['total'], $o['coupon_code'],
-            Orders::paymentLabel($o['payment_method']), Orders::PAYMENT_STATUSES[$o['payment_status']] ?? $o['payment_status'],
+            Orders::paymentLabel($o['payment_method']), ['wompi' => 'Wompi', 'manual' => 'Aprobado a mano'][$o['paid_with']] ?? '', $o['payment_transaction_id'], (int) $o['is_test_payment'] ? 'Sí' : '', Orders::PAYMENT_STATUSES[$o['payment_status']] ?? $o['payment_status'],
             Orders::STATUSES[$o['status']] ?? $o['status'], $items,
         ]), ';');
     }
@@ -308,6 +325,8 @@ $router->get('/admin/pedidos/{id}/', function ($p) use ($orderData) {
         'items' => $items,
         'customer' => $customer,
         'customerOrders' => (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE customer_email = ? AND status <> 'cancelado'", [$order['customer_email']]),
+        'transactions' => Wompi::transactions((int) $order['id']),
+        'payBlock' => Orders::payBlock($order),
         'history' => db()->fetchAll('SELECT * FROM order_history WHERE order_id = ? ORDER BY created_at DESC, id DESC', [(int) $order['id']]),
         'shipOld' => (function () {
             $old = ($_SESSION['_old']['_form'] ?? '') === 'envio' ? $_SESSION['_old'] : [];
@@ -371,6 +390,159 @@ $router->post('/admin/pedidos/{id}/', function ($p) {
     redirect('/admin/pedidos/' . $order['id'] . '/');
 });
 
+// ------------------------------------------------------------------ Pagos con Wompi
+$payOrder = function (int $id): array {
+    $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [$id]);
+    if (!$order) {
+        abort(404);
+    }
+    return $order;
+};
+
+// Activa el enlace de pago (48 h) y, si se pide, abre WhatsApp con el mensaje escrito
+$router->post('/admin/pedidos/{id}/enlace-pago/', function ($p) use ($payOrder) {
+    $admin = Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $order = $payOrder((int) $p['id']);
+    $back = '/admin/pedidos/' . $order['id'] . '/#pago';
+    try {
+        $order = Orders::activatePayLink($order, $admin['name']);
+    } catch (UserFacingException $e) {
+        flash('error', $e->getMessage());
+        redirect($back);
+    }
+    $phone = Orders::customerWhatsapp($order);
+    if (input('accion') === 'whatsapp' && $phone !== '') {
+        redirect_external('https://wa.me/' . $phone . '?text=' . rawurlencode(Orders::customerMessage($order)));
+    }
+    flash('success', 'Enlace de pago activo hasta el ' . format_date($order['pay_expires_at'], true) . '.');
+    redirect($back);
+});
+
+// Consulta el pago directamente en Wompi (opcional: con el ID que da el cliente o el panel de Wompi)
+$router->post('/admin/pedidos/{id}/consultar-pago/', function ($p) use ($payOrder) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $order = $payOrder((int) $p['id']);
+    $back = '/admin/pedidos/' . $order['id'] . '/#pago';
+    if (!Wompi::enabled()) {
+        flash('error', 'Wompi no está activo. Revísalo en Ajustes → Métodos de pago.');
+        redirect($back);
+    }
+    $txId = trim((string) input('transaccion'));
+    if ($txId !== '') {
+        $tx = Wompi::fetchTransaction($txId);
+        $target = $tx ? Wompi::applyTransaction($tx, 'consulta') : null;
+        if (!$tx) {
+            flash('error', 'Wompi no encontró esa transacción o no respondió. Revisa el ID e intenta de nuevo.');
+        } elseif (!$target) {
+            flash('error', 'Esa transacción no corresponde a ningún pedido de la tienda.');
+        } elseif ((int) $target['id'] !== (int) $order['id']) {
+            flash('error', 'Esa transacción es del pedido ' . $target['order_number'] . '. Se actualizó ese pedido.');
+        } else {
+            flash('success', 'Transacción consultada. Pago del pedido: ' . Orders::PAYMENT_STATUSES[$target['payment_status']] . '.');
+        }
+        redirect($back);
+    }
+    $found = Wompi::syncOrder($order);
+    $now = $payOrder((int) $order['id']);
+    match ($found) {
+        true => flash('success', 'Consulta hecha en Wompi. Pago del pedido: ' . Orders::PAYMENT_STATUSES[$now['payment_status']] . '.'),
+        false => flash('info', 'Wompi no tiene pagos nuevos para este pedido.'),
+        default => flash('error', 'Wompi no respondió la consulta. El pedido no cambió; intenta de nuevo en unos minutos o escribe el ID de la transacción.'),
+    };
+    redirect($back);
+});
+
+// Filtros del historial de transacciones
+$txFilters = function (): array {
+    $where = ['1 = 1'];
+    $params = [];
+    $status = (string) input('estado');
+    if ($status === 'revisar') {
+        $where[] = 't.issue IS NOT NULL AND t.issue_resolved_at IS NULL';
+    } elseif ($status === 'rechazadas') {
+        $where[] = "t.status IN ('DECLINED', 'ERROR')";
+    } elseif (isset(Wompi::STATUSES[$status])) {
+        $where[] = 't.status = :status';
+        $params['status'] = $status;
+    }
+    $env = (string) input('ambiente');
+    if ($env === 'test' || $env === 'prod') {
+        $where[] = 't.environment = :env';
+        $params['env'] = $env;
+    }
+    $q = trim((string) input('q'));
+    if ($q !== '') {
+        $where[] = '(t.transaction_id LIKE :q1 OR t.reference LIKE :q2 OR o.customer_name LIKE :q3 OR o.customer_email LIKE :q4)';
+        $params += ['q1' => "%$q%", 'q2' => "%$q%", 'q3' => "%$q%", 'q4' => "%$q%"];
+    }
+    foreach (['desde' => ['>=', '00:00:00'], 'hasta' => ['<=', '23:59:59']] as $key => [$op, $time]) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) input($key))) {
+            $where[] = "t.created_at $op :$key";
+            $params[$key] = input($key) . ' ' . $time;
+        }
+    }
+    return [implode(' AND ', $where), $params];
+};
+
+$router->get('/admin/transacciones/', function () use ($txFilters) {
+    Auth::requireAdmin();
+    [$where, $params] = $txFilters();
+    $from = "FROM payment_transactions t JOIN orders o ON o.id = t.order_id WHERE $where";
+    $sum = db()->fetch("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN t.status = 'APPROVED' AND t.environment = 'prod' THEN t.amount_in_cents ELSE 0 END), 0) AS approved $from", $params);
+    $perPage = 30;
+    $pages = max(1, (int) ceil($sum['n'] / $perPage));
+    $page = min($pages, max(1, (int) input('pagina', 1)));
+    return view('admin/transactions', [
+        'rows' => db()->fetchAll("SELECT t.*, o.order_number, o.customer_name, o.customer_email $from ORDER BY t.created_at DESC, t.id DESC LIMIT $perPage OFFSET " . (($page - 1) * $perPage), $params),
+        'toReview' => (int) db()->fetchColumn('SELECT COUNT(*) FROM payment_transactions WHERE issue IS NOT NULL AND issue_resolved_at IS NULL'),
+        'approved' => $sum['approved'] / 100,
+        'total' => (int) $sum['n'],
+        'page' => $page,
+        'pages' => $pages,
+        'perPage' => $perPage,
+        'meta' => ['title' => 'Transacciones'],
+    ], 'admin/layout');
+});
+
+$router->get('/admin/transacciones/exportar/', function () use ($txFilters) {
+    Auth::requireAdmin();
+    [$where, $params] = $txFilters();
+    $rows = db()->fetchAll("SELECT t.*, o.order_number, o.customer_name, o.customer_email FROM payment_transactions t JOIN orders o ON o.id = t.order_id WHERE $where ORDER BY t.created_at DESC, t.id DESC", $params);
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="transacciones-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF"); // BOM para que Excel lea las tildes
+    fputcsv($out, ['Fecha', 'Pedido', 'Cliente', 'Correo', 'Transacción', 'Referencia', 'Medio', 'Valor', 'Moneda', 'Estado', 'Mensaje', 'Aprobada el', 'Ambiente', 'Por revisar'], ';');
+    $safe = fn ($v) => is_string($v) && $v !== '' && strpbrk($v[0], "=+-@\t\r") !== false ? "'" . $v : $v;
+    foreach ($rows as $t) {
+        fputcsv($out, array_map($safe, [
+            $t['created_at'], $t['order_number'], $t['customer_name'], $t['customer_email'], $t['transaction_id'], $t['reference'],
+            Wompi::methodLabel($t['payment_method_type']), $t['amount_in_cents'] / 100, $t['currency'], Wompi::STATUSES[$t['status']] ?? $t['status'],
+            $t['status_message'], $t['approved_at'], $t['environment'] === 'test' ? 'Pruebas' : 'Producción',
+            $t['issue'] && !$t['issue_resolved_at'] ? Wompi::ISSUES[$t['issue']] ?? $t['issue'] : '',
+        ]), ';');
+    }
+    fclose($out);
+    exit;
+});
+
+$router->post('/admin/transacciones/{id}/revisada/', function ($p) {
+    $admin = Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $tx = db()->fetch('SELECT * FROM payment_transactions WHERE id = ?', [(int) $p['id']]);
+    if (!$tx) {
+        abort(404);
+    }
+    if ($tx['issue'] && !$tx['issue_resolved_at']) {
+        db()->update('payment_transactions', ['issue_resolved_at' => now(), 'issue_resolved_by' => mb_substr($admin['name'], 0, 150)], 'id = :id', ['id' => (int) $tx['id']]);
+        Orders::history((int) $tx['order_id'], 'Transacción ' . $tx['transaction_id'] . ' revisada (' . (Wompi::ISSUES[$tx['issue']] ?? $tx['issue']) . ')', $admin['name']);
+        flash('success', 'Transacción marcada como revisada.');
+    }
+    redirect(input('volver') === 'pedido' ? '/admin/pedidos/' . $tx['order_id'] . '/#pago' : '/admin/transacciones/');
+});
+
 // ------------------------------------------------------------------ Clientes (rol customer)
 // Pedidos de un cliente: los de su cuenta y los que hizo como invitado con el mismo correo.
 $customerOrdersJoin = '(o.user_id = u.id OR (o.user_id IS NULL AND o.customer_email = u.email))';
@@ -400,7 +572,7 @@ $customerQuery = function (string $where, string $orderBy = 'u.created_at DESC',
             LEFT JOIN (
                 SELECT u2.id AS uid,
                        SUM(CASE WHEN o.status <> 'cancelado' THEN 1 ELSE 0 END) AS orders_count,
-                       SUM(CASE WHEN o.payment_status = 'aprobado' THEN o.total ELSE 0 END) AS spent,
+                       SUM(CASE WHEN o.payment_status = 'aprobado' AND o.is_test_payment = 0 THEN o.total ELSE 0 END) AS spent,
                        MAX(o.created_at) AS last_order
                 FROM users u2 JOIN orders o ON " . str_replace('u.', 'u2.', $customerOrdersJoin) . "
                 WHERE u2.role = 'customer'
@@ -745,6 +917,9 @@ $saveSettings = function (?string $page = null) use ($settingsFields): void {
         }
         foreach ($group['fields'] as $key => $field) {
             $type = $field['type'] ?? 'text';
+            if (Wompi::envName($key)) {
+                continue; // Viene de una variable de entorno: el campo está bloqueado
+            }
             if ($type === 'checkbox') {
                 save_setting($key, !empty($_POST[$key]) ? '1' : '0');
                 continue;

@@ -6,9 +6,13 @@
  */
 $type = $f['type'] ?? 'text';
 $value = (string) setting($name, '');
+$envName = Wompi::envName($name); // definido como variable de entorno: no se edita aquí
 ?>
 <div class="field <?= $type === 'textarea' ? 'w-full' : 'w-half' ?>">
-  <?php if ($type === 'checkbox'): ?>
+  <?php if ($envName): ?>
+    <label for="s-<?= e($name) ?>"><?= e($f['label']) ?></label>
+    <input type="text" id="s-<?= e($name) ?>" value="Definido en la variable de entorno <?= e($envName) ?>" disabled>
+  <?php elseif ($type === 'checkbox'): ?>
     <label class="switch"><input type="checkbox" name="<?= e($name) ?>" value="1" <?= $value === '1' ? 'checked' : '' ?>><span></span><?= e($f['label']) ?></label>
   <?php elseif ($type === 'textarea'): ?>
     <label for="s-<?= e($name) ?>"><?= e($f['label']) ?></label>

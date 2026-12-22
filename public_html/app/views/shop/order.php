@@ -4,6 +4,7 @@
  * @var array $order
  * @var array $items
  * @var bool $justPlaced
+ * @var ?string $payBlock  motivo por el que no se puede pagar en línea (null = sí se puede)
  */
 require_once APP_PATH . '/views/shop/_ui.php';
 shop_assets();
@@ -11,7 +12,11 @@ $o = $order;
 $paid = $o['payment_status'] === 'aprobado';
 $failed = $o['payment_status'] === 'rechazado';
 $cancelled = $o['status'] === 'cancelado';
-$canRetry = $o['payment_method'] === 'wompi' && !$paid && !$cancelled && (float) $o['total'] > 0 && Wompi::enabled() && Orders::gatewayStatus($o) !== 'PENDING';
+$canPay = $payBlock === null;
+$processing = $payBlock === 'proceso';
+$linkExpired = $payBlock === 'vencido';
+// Quien eligió otro método paga en línea solo si quiere (salvo que el consultorio le haya enviado el enlace)
+$payFirst = $o['payment_method'] === 'wompi' || $o['pay_expires_at'] !== null;
 $hasServices = (bool) array_filter($items, fn ($i) => $i['product_type'] === 'servicio');
 
 if ($paid) {
@@ -20,12 +25,19 @@ if ($paid) {
 } elseif ($cancelled) {
     [$iconName, $iconClass, $headline] = ['close', 'is-failed', __('Pedido cancelado')];
     $text = __('Este pedido fue cancelado. Si tienes dudas, escríbenos por WhatsApp.');
+} elseif ($processing) {
+    [$iconName, $iconClass, $headline] = ['clock', 'is-pending', __('Tu pago está en proceso')];
+    $text = __('Algunos medios, como PSE, tardan unos minutos en confirmar. Te avisaremos por correo; no necesitas pagar de nuevo.');
+} elseif ($linkExpired) {
+    [$iconName, $iconClass, $headline] = ['clock', 'is-pending', __('El plazo para pagar en línea terminó')];
+    $text = __('Escríbenos por WhatsApp y te enviamos un enlace nuevo.');
 } elseif ($failed) {
     [$iconName, $iconClass, $headline] = ['alert', 'is-failed', __('El pago no fue aprobado')];
     $text = __('No te preocupes, tu pedido sigue guardado. Puedes intentar de nuevo con otro medio de pago.');
 } else {
     [$iconName, $iconClass, $headline] = ['clock', 'is-pending', __('¡Recibimos tu pedido!')];
-    $text = match ($o['payment_method']) {
+    $text = match ($canPay && $payFirst ? 'wompi_pendiente' : $o['payment_method']) {
+        'wompi_pendiente' => __('Para confirmarlo, completa el pago en línea de forma segura.'),
         'transferencia' => __('Para completarlo, realiza la transferencia con los datos de abajo y envíanos el comprobante por WhatsApp.'),
         'contraentrega' => __('Te contactaremos para coordinar la entrega. Pagas al recibir tu pedido.'),
         'whatsapp' => __('Envíanos el pedido por WhatsApp para coordinar el pago y la entrega.'),
@@ -64,7 +76,12 @@ foreach ($items as $it) {
     $waLines[] = '• ' . $it['quantity'] . ' x ' . $it['product_name'];
 }
 $waLines[] = __('Total:') . ' ' . money($o['total']);
-$waLines[] = __('Pago:') . ' ' . Orders::paymentLabel($o['payment_method']);
+$payState = match (true) {
+    $processing => __('en proceso'),
+    $failed => __('no aprobado'),
+    default => __('pendiente'),
+};
+$waLines[] = __('Pago:') . ' ' . Orders::paymentLabel($o['payment_method']) . ' (' . $payState . ')';
 $waMessage = implode("\n", $waLines);
 ?>
 <?= shop_texts() ?>
@@ -80,19 +97,24 @@ $waMessage = implode("\n", $waLines);
         <span class="order-chip"><span class="chip-label"><?= e(__('Pago')) ?></span><?= Orders::paymentBadge($o['payment_status']) ?></span>
       </div>
       <div class="btn-row od-actions">
-        <?php if ($canRetry): ?>
+        <?php if ($canPay): ?>
           <form action="<?= e(url('/pedido/' . $o['order_number'] . '/pagar/')) ?>" method="post">
             <?= csrf_field() ?>
-            <button class="btn btn-lg" type="submit" data-submit-loading><?= icon('credit-card') ?> <?= e($failed ? __('Intentar de nuevo') : __('Pagar ahora')) ?></button>
+            <button class="btn btn-lg<?= $payFirst ? '' : ' btn-outline' ?>" type="submit" data-submit-loading><?= icon('credit-card') ?> <?= e($failed ? __('Intentar de nuevo') : ($payFirst ? __('Pagar ahora') : __('Pagar en línea'))) ?></button>
           </form>
         <?php endif; ?>
-        <?php if (!$paid && !$cancelled && in_array($o['payment_method'], ['whatsapp', 'transferencia', 'contraentrega'], true)): ?>
-          <a class="btn btn-whatsapp btn-lg" href="<?= e(whatsapp_link($waMessage)) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e(__('Enviar pedido por WhatsApp')) ?></a>
+        <?php if ($processing): ?>
+          <a class="btn btn-outline btn-lg" href="<?= e(url(Orders::publicUrl($o))) ?>"><?= icon('clock') ?> <?= e(__('Actualizar estado')) ?></a>
+        <?php endif; ?>
+        <?php if (!$paid && !$cancelled && !$processing && ($linkExpired || in_array($o['payment_method'], ['whatsapp', 'transferencia', 'contraentrega'], true))): ?>
+          <a class="btn btn-whatsapp btn-lg" href="<?= e(whatsapp_link($linkExpired ? __('¡Hola! Quiero pagar mi pedido {n} y el enlace de pago ya venció.', ['n' => $o['order_number']]) : $waMessage)) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e($linkExpired ? __('Pedir un enlace nuevo') : __('Enviar pedido por WhatsApp')) ?></a>
         <?php endif; ?>
         <?php if ($paid && $hasServices): ?>
           <a class="btn btn-whatsapp btn-lg" href="<?= e(whatsapp_link(__('¡Hola! Compré el pedido {n} y quiero agendar mi valoración/sesiones.', ['n' => $o['order_number']]))) ?>" target="_blank" rel="noopener"><?= icon('calendar') ?> <?= e(__('Agendar mis sesiones')) ?></a>
         <?php endif; ?>
       </div>
+      <?php if ($canPay && $o['pay_expires_at']): ?><p class="small muted" style="margin-top:14px"><?= icon('lock') ?> <?= e(__('Pago seguro con Wompi. Disponible hasta el {fecha}.', ['fecha' => format_date($o['pay_expires_at'], true)])) ?></p><?php endif; ?>
+      <?php if ((int) $o['is_test_payment'] && $paid): ?><p class="small muted"><?= e(__('Pago de prueba: no se hizo ningún cobro real.')) ?></p><?php endif; ?>
     </div>
 
     <?php if (!$cancelled): ?>
@@ -156,7 +178,7 @@ $waMessage = implode("\n", $waLines);
       </div>
 
       <div class="od-col">
-        <?php if ($o['payment_method'] === 'transferencia' && !$paid && !$cancelled): ?>
+        <?php if ($o['payment_method'] === 'transferencia' && !$paid && !$cancelled && !$processing): ?>
           <div class="info-card od-bank">
             <h2 class="od-h2"><?= icon('store') ?> <?= e(__('Datos para la transferencia')) ?></h2>
             <div class="bank-box"><?= e(setting_l('bank_details')) ?></div>
@@ -173,7 +195,7 @@ $waMessage = implode("\n", $waLines);
           <h2 class="od-h2"><?= e(__('Información')) ?></h2>
           <dl class="od-dl">
             <dt><?= e(__('Fecha')) ?></dt><dd><?= e(format_date($o['created_at'], true)) ?></dd>
-            <dt><?= e(__('Medio de pago')) ?></dt><dd><?= e(Orders::paymentLabel($o['payment_method'])) ?></dd>
+            <dt><?= e(__('Medio de pago')) ?></dt><dd><?= e(Orders::paidWithLabel($o)) ?></dd>
             <dt><?= e(__('Cliente')) ?></dt><dd><?= e($o['customer_name']) ?></dd>
             <dt><?= e(__('Contacto')) ?></dt><dd><?= e($o['customer_email']) ?><br><?= e($o['customer_phone']) ?></dd>
             <dt><?= e(__('Entrega')) ?></dt>

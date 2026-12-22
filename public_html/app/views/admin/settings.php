@@ -16,10 +16,19 @@
       <?php endif; ?>
       <?php if ($key === 'pagos'): ?>
         <div class="notice"><?= icon('credit-card') ?><div>
-          <strong>Cómo activar Wompi:</strong> crea tu cuenta en <a href="https://comercios.wompi.co" target="_blank" rel="noopener">comercios.wompi.co</a>, ve a <em>Desarrolladores</em> y copia la llave pública, el secreto de integridad y el secreto de eventos.
-          En la sección de eventos registra esta URL: <code><?= e(absolute_url('/pago/wompi/eventos/')) ?></code>.
-          Usa primero las llaves de pruebas (<code>pub_test_…</code>) para hacer una compra de prueba.
-          <?php if (Wompi::enabled()): ?><br><span class="badge badge-success">Wompi activo · <?= Wompi::isSandbox() ? 'modo PRUEBAS' : 'modo PRODUCCIÓN' ?></span><?php endif; ?>
+          <strong>Cómo activar Wompi:</strong>
+          <ol style="margin:8px 0 8px 18px">
+            <li>En <a href="https://comercios.wompi.co" target="_blank" rel="noopener">comercios.wompi.co</a> → <em>Desarrolladores</em> copia la llave pública, la llave privada, el secreto de integridad y el secreto de eventos.</li>
+            <li>Escríbelos en el archivo <code>.env</code>, que está <strong>fuera</strong> de <code>public_html</code> (en Hostinger, junto a esa carpeta), en las variables <code>WOMPI_PUBLIC_KEY</code>, <code>WOMPI_PRIVATE_KEY</code>, <code>WOMPI_INTEGRITY_SECRET</code> y <code>WOMPI_EVENTS_SECRET</code>.</li>
+            <li>En Wompi registra esta URL de eventos: <code><?= e(absolute_url('/pago/wompi/eventos/')) ?></code> (una vez para Pruebas y otra para Producción).</li>
+            <li>Marca la casilla de abajo y guarda. Usa primero las llaves de pruebas.</li>
+          </ol>
+          <?php $wompiProblems = Wompi::problems(); ?>
+          <?php if (Wompi::enabled()): ?><span class="badge badge-success">Wompi activo · <?= Wompi::isSandbox() ? 'modo PRUEBAS' : 'modo PRODUCCIÓN' ?></span>
+          <?php elseif ($wompiProblems): ?><span class="badge badge-warning">Sin activar</span> <?= e(ucfirst(implode('; ', $wompiProblems))) ?>.
+          <?php else: ?><span class="badge badge-info">Credenciales completas · <?= Wompi::isSandbox() ? 'pruebas' : 'producción' ?></span> Falta marcar la casilla.<?php endif; ?>
+          <?php $lastCron = (string) setting('last_cron_run', ''); ?>
+          <br><small>Revisión automática de pagos pendientes: <?= $lastCron !== '' ? 'última vez el ' . e(format_date($lastCron, true)) : 'todavía no se ha ejecutado (tarea programada app/cron.php)' ?>.</small>
         </div></div>
       <?php endif; ?>
       <?php if ($key === 'google'): ?>

@@ -20,6 +20,7 @@ if (!is_file($configFile)) {
 $GLOBALS['__config'] = require $configFile;
 
 require APP_PATH . '/lib/helpers.php';
+require APP_PATH . '/lib/Env.php';
 require APP_PATH . '/lib/I18n.php';
 require APP_PATH . '/lib/Database.php';
 require APP_PATH . '/lib/Router.php';
@@ -77,7 +78,9 @@ set_exception_handler(function (Throwable $e) use ($debug) {
 });
 
 // ----------------------------------------------------------- Sesión
-if (session_status() !== PHP_SESSION_ACTIVE) {
+if (PHP_SAPI === 'cli') {
+    $_SESSION = []; // Tareas programadas (app/cron.php): no hay navegador
+} elseif (session_status() !== PHP_SESSION_ACTIVE) {
     session_name('ne_session');
     session_set_cookie_params([
         'lifetime' => 0,

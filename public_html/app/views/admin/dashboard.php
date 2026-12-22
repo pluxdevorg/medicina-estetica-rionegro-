@@ -92,6 +92,8 @@ $link = fn (string $path) => e(url($path));
 
   <div class="dash-side">
     <?php $todo = array_filter([
+        ['alert', $stats['payment_issues'], $stats['payment_issues'] === 1 ? 'pago por revisar en Wompi' : 'pagos por revisar en Wompi', '/admin/transacciones/?estado=revisar'],
+        ['credit-card', $stats['payments_pending'], $stats['payments_pending'] === 1 ? 'pago en línea en proceso' : 'pagos en línea en proceso', '/admin/transacciones/?estado=PENDING'],
         ['cart', $stats['new_orders'], $stats['new_orders'] === 1 ? 'pedido nuevo por revisar' : 'pedidos nuevos por revisar', '/admin/pedidos/?estado=nuevo'],
         ['truck', $stats['paid_no_guide'], $stats['paid_no_guide'] === 1 ? 'pedido pagado sin guía de envío' : 'pedidos pagados sin guía de envío', '/admin/pedidos/?guia=pendiente'],
         ['star', $stats['reviews_pending'], $stats['reviews_pending'] === 1 ? 'reseña por moderar' : 'reseñas por moderar', '/admin/resenas/'],

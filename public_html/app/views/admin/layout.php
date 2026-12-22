@@ -5,6 +5,7 @@ $path = request_path();
 
 // Contadores del menú
 $newOrders = (int) db()->fetchColumn("SELECT COUNT(*) FROM orders WHERE status = 'nuevo'");
+$paymentIssues = (int) db()->fetchColumn('SELECT COUNT(*) FROM payment_transactions WHERE issue IS NOT NULL AND issue_resolved_at IS NULL');
 $unread = (int) db()->fetchColumn('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0');
 $pendingReviews = Reviews::pendingCount();
 $lowStockCount = (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE is_active = 1 AND manage_stock = 1 AND stock <= ?', [(int) setting('low_stock_threshold', 3)]);
@@ -25,6 +26,7 @@ $groups = [
 $items = [
     ['group' => 'inicio', 'order' => 0, 'href' => '/admin/', 'label' => 'Escritorio', 'icon' => 'home'],
     ['group' => 'ventas', 'order' => 10, 'href' => '/admin/pedidos/', 'label' => 'Pedidos', 'icon' => 'cart', 'badge' => $newOrders, 'badge_title' => 'Pedidos nuevos'],
+    ['group' => 'ventas', 'order' => 15, 'href' => '/admin/transacciones/', 'label' => 'Transacciones', 'icon' => 'credit-card', 'badge' => $paymentIssues, 'badge_title' => 'Pagos por revisar', 'badge_class' => 'is-warning'],
     ['group' => 'ventas', 'order' => 20, 'href' => '/admin/clientes/', 'label' => 'Clientes', 'icon' => 'users'],
     ['group' => 'ventas', 'order' => 30, 'href' => '/admin/resenas/', 'label' => 'Reseñas', 'icon' => 'star', 'badge' => $pendingReviews, 'badge_title' => 'Reseñas por moderar'],
     ['group' => 'ventas', 'order' => 40, 'href' => '/admin/envios/', 'label' => 'Envíos', 'icon' => 'truck'],

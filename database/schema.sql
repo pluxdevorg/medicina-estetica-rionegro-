@@ -414,6 +414,9 @@ CREATE TABLE orders (
   payment_reference       VARCHAR(80)  NULL,
   payment_transaction_id  VARCHAR(80)  NULL,
   payment_details         TEXT NULL,
+  paid_with               VARCHAR(30)  NULL,              -- 'wompi' (confirmado por la pasarela) o 'manual' (aprobado en el panel)
+  is_test_payment         TINYINT(1)   NOT NULL DEFAULT 0, -- pagado con las llaves de pruebas: no cuenta como venta
+  pay_expires_at          DATETIME     NULL,              -- hasta cuándo se puede pagar en línea
   stock_restored          TINYINT(1) NOT NULL DEFAULT 0,
   admin_notes             TEXT NULL,
   paid_at                 DATETIME NULL,
@@ -453,6 +456,51 @@ CREATE TABLE order_history (
   created_at  DATETIME NOT NULL,
   KEY idx_order_history_order (order_id),
   CONSTRAINT fk_order_history_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Intentos de pago en Wompi: un pedido puede tener varios
+DROP TABLE IF EXISTS payment_transactions;
+CREATE TABLE payment_transactions (
+  id                   INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_id             INT UNSIGNED NOT NULL,
+  transaction_id       VARCHAR(80)  NOT NULL,             -- ID que asigna Wompi
+  reference            VARCHAR(80)  NOT NULL,
+  environment          VARCHAR(10)  NOT NULL,             -- 'test' | 'prod'
+  status               VARCHAR(20)  NOT NULL,             -- PENDING, APPROVED, DECLINED, VOIDED, ERROR
+  amount_in_cents      BIGINT       NOT NULL DEFAULT 0,
+  currency             VARCHAR(5)   NOT NULL DEFAULT 'COP',
+  payment_method_type  VARCHAR(40)  NULL,
+  status_message       VARCHAR(255) NULL,
+  issue                VARCHAR(20)  NULL,                 -- requiere revisión: monto, duplicado, anulado
+  issue_resolved_at    DATETIME     NULL,
+  issue_resolved_by    VARCHAR(150) NULL,
+  source               VARCHAR(20)  NOT NULL,             -- webhook, retorno, consulta
+  approved_at          DATETIME     NULL,
+  checked_at           DATETIME     NULL,                 -- última consulta a Wompi
+  created_at           DATETIME     NOT NULL,
+  updated_at           DATETIME     NOT NULL,
+  UNIQUE KEY uq_payment_tx (transaction_id),
+  KEY idx_payment_tx_order (order_id, status),
+  KEY idx_payment_tx_status (status, created_at),
+  KEY idx_payment_tx_issue (issue, issue_resolved_at),
+  CONSTRAINT fk_payment_tx_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Notificaciones recibidas de Wompi (auditoría; sin datos personales ni de tarjetas)
+DROP TABLE IF EXISTS payment_events;
+CREATE TABLE payment_events (
+  id              INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  fingerprint     CHAR(64)     NOT NULL,                  -- identifica la notificación: evita procesarla dos veces
+  event           VARCHAR(60)  NOT NULL,
+  environment     VARCHAR(10)  NOT NULL,
+  transaction_id  VARCHAR(80)  NULL,
+  status          VARCHAR(20)  NULL,
+  result          VARCHAR(40)  NULL,                      -- qué se hizo con ella
+  attempts        INT          NOT NULL DEFAULT 1,        -- veces que Wompi la envió
+  received_at     DATETIME     NOT NULL,
+  processed_at    DATETIME     NULL,
+  UNIQUE KEY uq_payment_events (fingerprint),
+  KEY idx_payment_events_tx (transaction_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

@@ -5,13 +5,14 @@
  * @var ?array $customer cliente registrado (id, name) o null
  * @var int $customerOrders
  * @var array $history
+ * @var array $transactions  intentos de pago en Wompi
+ * @var ?string $payBlock     motivo por el que no se puede cobrar en línea (null = sí se puede)
  * @var array $shipOld   datos de un intento fallido de registrar la guía
  */
 $o = $order;
-$details = $o['payment_details'] ? json_decode($o['payment_details'], true) : null;
-$phoneDigits = preg_replace('/\D+/', '', (string) $o['customer_phone']);
-$phoneDigits = strlen($phoneDigits) === 10 ? '57' . $phoneDigits : $phoneDigits;
-$waMsg = 'Hola ' . explode(' ', $o['customer_name'])[0] . ', te escribimos de Medicina Estética Rionegro sobre tu pedido ' . $o['order_number'] . '.';
+$phoneDigits = Orders::customerWhatsapp($o);
+$waMsg = Orders::customerMessage($o); // según el estado real del pedido y del pago
+$payLink = I18n::with($o['lang'] ?? 'es', fn () => absolute_url(Orders::orderUrl($o)));
 $action = url('/admin/pedidos/' . $o['id'] . '/');
 $units = array_sum(array_map(fn ($i) => (int) $i['quantity'], $items));
 
@@ -56,7 +57,7 @@ $deliveryText = match ($o['delivery_method']) {
   </div>
   <dl class="os-facts">
     <div><dt>Estado</dt><dd><?= Orders::statusBadge($o['status']) ?></dd></div>
-    <div><dt>Pago</dt><dd><?= Orders::paymentBadge($o['payment_status']) ?> <small class="muted"><?= e(Orders::paymentLabel($o['payment_method'])) ?></small></dd></div>
+    <div><dt>Pago</dt><dd><?= Orders::paymentBadge($o['payment_status']) ?> <small class="muted"><?= e(Orders::paidWithLabel($o)) ?></small></dd></div>
     <div><dt>Entrega</dt><dd><?= e($deliveryText) ?><?= $o['delivery_method'] === 'envio' && $o['city'] ? ' · ' . e($o['city']) : '' ?></dd></div>
   </dl>
   <?php if ($next || ($o['payment_status'] === 'pendiente' && $o['status'] !== 'cancelado' && $o['payment_method'] !== 'wompi')): ?>
@@ -193,7 +194,7 @@ $deliveryText = match ($o['delivery_method']) {
           <select name="payment_status">
             <?php foreach (Orders::PAYMENT_STATUSES as $k => $v): ?><option value="<?= e($k) ?>" <?= $o['payment_status'] === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
           </select>
-          <small class="help">Marca “Aprobado” cuando confirmes una transferencia o un pago en efectivo: el cliente recibirá un correo.</small>
+          <small class="help">Marca “Aprobado” solo cuando confirmes una transferencia o un pago en efectivo: el cliente recibirá un correo. Los pagos con Wompi se actualizan solos.</small>
         </label>
         <label class="switch"><input type="checkbox" name="notificar" value="1" checked><span></span>Avisar al cliente por correo si cambia el estado</label>
         <label class="field"><span>Notas internas</span><textarea name="admin_notes" rows="3" placeholder="Solo las ve el equipo. Ej: empacado por Laura, guía 123…"><?= e($o['admin_notes']) ?></textarea></label>
@@ -201,16 +202,74 @@ $deliveryText = match ($o['delivery_method']) {
       </form>
     </section>
 
-    <section class="panel">
-      <h2 class="panel-title">Pago</h2>
+    <section class="panel pay-panel" id="pago">
+      <div class="panel-head"><h2>Pago</h2><?= Orders::paymentBadge($o['payment_status']) ?></div>
+      <?php if ((int) $o['is_test_payment']): ?><div class="notice"><?= icon('alert') ?><div><strong>Pago de prueba.</strong> No se cobró dinero real y no cuenta en las ventas.</div></div><?php endif; ?>
       <dl class="dl">
-        <dt>Método</dt><dd><?= e(Orders::paymentLabel($o['payment_method'])) ?></dd>
-        <dt>Estado</dt><dd><?= Orders::paymentBadge($o['payment_status']) ?></dd>
-        <?php if ($o['payment_reference']): ?><dt>Referencia</dt><dd><code><?= e($o['payment_reference']) ?></code></dd><?php endif; ?>
-        <?php if ($o['payment_transaction_id']): ?><dt>Transacción</dt><dd><code><?= e($o['payment_transaction_id']) ?></code></dd><?php endif; ?>
-        <?php if (!empty($details['payment_method_type'])): ?><dt>Medio</dt><dd><?= e($details['payment_method_type']) ?></dd><?php endif; ?>
-        <?php if (!empty($details['status'])): ?><dt>Estado Wompi</dt><dd><?= e($details['status']) ?><?= !empty($details['status_message']) ? ' · ' . e($details['status_message']) : '' ?></dd><?php endif; ?>
+        <dt>Método elegido</dt><dd><?= e(Orders::paymentLabel($o['payment_method'])) ?></dd>
+        <?php if ($o['payment_status'] === 'aprobado' && $o['paid_with']): ?><dt>Confirmado por</dt><dd><?= $o['paid_with'] === 'wompi' ? 'Wompi' : 'Una persona en el panel <small class="muted">(no lo confirmó Wompi)</small>' ?></dd><?php endif; ?>
+        <?php if ($o['payment_reference'] && ($transactions || $o['payment_method'] === 'wompi')): ?><dt>Referencia</dt><dd><code><?= e($o['payment_reference']) ?></code></dd><?php endif; ?>
       </dl>
+
+      <?php if (in_array($payBlock, [null, 'vencido', 'inactivo'], true)): $linkOn = $payBlock === null && $o['pay_expires_at']; ?>
+        <div class="pay-link">
+          <strong>Enlace de pago</strong>
+          <?php if ($linkOn): ?>
+            <small class="muted">Activo hasta el <?= e(format_date($o['pay_expires_at'], true)) ?></small>
+            <div class="pay-link-row">
+              <input type="text" readonly value="<?= e($payLink) ?>" aria-label="Enlace de pago" data-copy-value>
+              <button class="btn btn-light btn-sm" type="button" data-copy-link><?= icon('copy') ?> Copiar</button>
+            </div>
+          <?php else: ?>
+            <small class="muted"><?= $payBlock === 'vencido' ? 'Venció el ' . e(format_date($o['pay_expires_at'], true)) . '. Actívalo de nuevo para que el cliente pueda pagar.' : 'El cliente paga con tarjeta, PSE o Nequi en la página segura de Wompi.' ?></small>
+          <?php endif; ?>
+          <div class="pay-link-actions">
+            <?php if ($phoneDigits): ?>
+              <form method="post" action="<?= e(url('/admin/pedidos/' . $o['id'] . '/enlace-pago/')) ?>" target="_blank" rel="noopener">
+                <?= csrf_field() ?><input type="hidden" name="accion" value="whatsapp">
+                <button class="btn btn-whatsapp btn-sm" type="submit" title="Abre WhatsApp con el mensaje escrito. Deja el enlace activo por <?= Orders::payWindowHours() ?> horas."><?= icon('whatsapp') ?> Enviar por WhatsApp</button>
+              </form>
+            <?php endif; ?>
+            <form method="post" action="<?= e(url('/admin/pedidos/' . $o['id'] . '/enlace-pago/')) ?>">
+              <?= csrf_field() ?>
+              <button class="btn btn-light btn-sm" type="submit"><?= icon('clock') ?> <?= $linkOn ? 'Renovar' : 'Activar' ?> por <?= Orders::payWindowHours() ?> h</button>
+            </form>
+          </div>
+        </div>
+      <?php elseif ($payBlock === 'desactivado' && $o['payment_status'] !== 'aprobado'): ?>
+        <p class="muted small">Para enviar un enlace de pago, activa Wompi en <a href="<?= e(url('/admin/ajustes/#pagos')) ?>">Ajustes → Métodos de pago</a>.</p>
+      <?php elseif ($payBlock === 'proceso'): ?>
+        <p class="small"><?= icon('clock') ?> Hay un pago en proceso. El enlace vuelve a estar disponible si no se aprueba.</p>
+      <?php endif; ?>
+
+      <?php if ($transactions): ?>
+        <h3 class="pay-sub">Intentos en Wompi</h3>
+        <ul class="tx-list">
+          <?php foreach ($transactions as $tx): ?>
+            <li>
+              <div class="tx-top"><?= Wompi::statusBadge($tx['status']) ?><?= $tx['environment'] === 'test' ? ' <span class="badge badge-muted">Prueba</span>' : '' ?><strong><?= money($tx['amount_in_cents'] / 100) ?></strong></div>
+              <small class="muted"><?= e(Wompi::methodLabel($tx['payment_method_type'])) ?> · <?= e(format_date($tx['created_at'], true)) ?></small>
+              <code><?= e($tx['transaction_id']) ?></code>
+              <?php if ($tx['status_message']): ?><small><?= e($tx['status_message']) ?></small><?php endif; ?>
+              <?php if ($tx['issue']): ?>
+                <div class="tx-issue<?= $tx['issue_resolved_at'] ? ' is-done' : '' ?>"><?= icon($tx['issue_resolved_at'] ? 'check-circle' : 'alert') ?><span><?= e(Wompi::ISSUES[$tx['issue']] ?? $tx['issue']) ?><?= $tx['issue_resolved_at'] ? ' · revisado por ' . e($tx['issue_resolved_by']) : '' ?></span>
+                  <?php if (!$tx['issue_resolved_at']): ?>
+                    <form method="post" action="<?= e(url('/admin/transacciones/' . $tx['id'] . '/revisada/')) ?>"><?= csrf_field() ?><input type="hidden" name="volver" value="pedido"><button class="btn-link small" type="submit">Marcar revisado</button></form>
+                  <?php endif; ?>
+                </div>
+              <?php endif; ?>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+
+      <?php if (Wompi::enabled() && ($transactions || $o['pay_expires_at'])): ?>
+        <form class="pay-check" method="post" action="<?= e(url('/admin/pedidos/' . $o['id'] . '/consultar-pago/')) ?>">
+          <?= csrf_field() ?>
+          <details><summary>Buscar por ID de transacción</summary><input type="text" name="transaccion" maxlength="80" placeholder="Ej: 1132-903100443-27458" aria-label="ID de la transacción en Wompi" autocomplete="off"></details>
+          <button class="btn btn-light btn-sm btn-block" type="submit"><?= icon('search') ?> Consultar estado en Wompi</button>
+        </form>
+      <?php endif; ?>
     </section>
 
     <section class="panel">

@@ -66,11 +66,13 @@ administrativo.
 
 ```
 Natalia Elejalde/
+├── .env.example          ← plantilla de las credenciales de Wompi (el .env real va fuera de public_html)
 ├── public_html/          ← TODO esto se sube a la carpeta public_html de Hostinger
 │   ├── index.php         ← punto de entrada (todas las URLs pasan por aquí)
 │   ├── .htaccess         ← URLs amigables, seguridad y caché
 │   ├── app/              ← código PHP (protegido, no accesible desde el navegador)
 │   │   ├── config.sample.php  ← plantilla de configuración (copiar como config.php)
+│   │   ├── cron.php      ← tarea programada: revisa pagos pendientes y pedidos vencidos (sección 4)
 │   │   ├── routes/       ← rutas del sitio, tienda y panel
 │   │   ├── lib/          ← lógica (base de datos, carrito, pedidos, envíos, cupones, reseñas, Wompi, correo…)
 │   │   ├── admin/        ← secciones del panel y campos de Ajustes
@@ -92,7 +94,8 @@ Natalia Elejalde/
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
     ├── actualizacion-cuentas.sql ← SOLO si ya habías importado schema.sql antes del ingreso con código/Google y el consentimiento de ofertas (ejecutar una vez)
     ├── actualizacion-pagos.sql ← SOLO si ya habías importado schema.sql antes del límite de pedidos por IP (obligatorio antes de subir esta versión)
-    └── actualizacion-tienda.sql ← SOLO si ya tenías la base instalada antes de las ofertas programadas, favoritos, reseñas, cupones avanzados, envíos por zonas y guías (ver sección 3.2)
+    ├── actualizacion-tienda.sql ← SOLO si ya tenías la base instalada antes de las ofertas programadas, favoritos, reseñas, cupones avanzados, envíos por zonas y guías (ver sección 3.2)
+    └── actualizacion-wompi.sql ← SOLO si ya tenías la base instalada antes del historial de transacciones de Wompi (ver sección 4)
 ```
 
 `colombia.php` y `colombia.json` salen de la lista oficial DIVIPOLA del DANE (datos abiertos en
@@ -128,7 +131,7 @@ Verifica que estén activas las extensiones `pdo_mysql`, `mbstring`, `curl`, `gd
 
 **Si ya tenías la base instalada** (de una versión anterior) y vas a subir esta versión, no vuelvas a
 importar `schema.sql` ni `seed.sql`: borrarías tus datos. Importa solo los archivos de actualización que
-te falten, en este orden (phpMyAdmin → tu base → **Importar**), y **`actualizacion-tienda.sql` siempre al final**:
+te falten, en este orden (phpMyAdmin → tu base → **Importar**), `actualizacion-tienda.sql` después de las anteriores y `actualizacion-wompi.sql` al final:
 
 1. `actualizacion-ingles.sql`, `correcciones-ortografia.sql`, `nuevos-servicios.sql`, `blog.sql`,
    `mapa-corporal.sql`: solo los que no hayas ejecutado antes (cada uno dice arriba cuándo se necesita).
@@ -136,6 +139,7 @@ te falten, en este orden (phpMyAdmin → tu base → **Importar**), y **`actuali
    código, ofertas por correo y límite de pedidos por IP).
 3. **`actualizacion-tienda.sql`**: agrega ofertas programadas, peso de los productos, favoritos, reseñas,
    los campos nuevos de cupones, las zonas de envío y los datos de la guía en los pedidos.
+4. **`actualizacion-wompi.sql`**: historial de transacciones y vencimiento de los pagos. Se puede repetir sin daño.
 
 `actualizacion-tienda.sql` se puede ejecutar de nuevo sin daño: revisa antes qué ya existe y no repite ni
 borra nada. Solo ten en cuenta que, si **no hay ninguna zona de envío**, vuelve a crear las seis zonas de
@@ -218,16 +222,43 @@ En cada producto físico llena **Peso con empaque (gramos)** (sección *Inventar
 ## 4. Activar pagos con Wompi
 
 1. Crea la cuenta de comercio en https://comercios.wompi.co (Bancolombia).
-2. En *Desarrolladores* copia: **llave pública** (`pub_test_...` / `pub_prod_...`), **secreto de
-   integridad** (`test_integrity_...` / `prod_integrity_...`) y **secreto de eventos**
-   (`test_events_...` / `prod_events_...`). La llave privada (`prv_...`) no se usa en este sitio.
-3. En *Desarrolladores → URL de eventos* registra la URL **por separado para cada ambiente**
-   (Pruebas y Producción). En producción: `https://medicinaesteticarionegro.com/pago/wompi/eventos/`
+2. En *Desarrolladores* copia las **cuatro** credenciales del ambiente (Pruebas o Producción):
+
+   | Variable | Valor de pruebas | Valor de producción |
+   |---|---|---|
+   | `WOMPI_PUBLIC_KEY` | `pub_test_…` | `pub_prod_…` |
+   | `WOMPI_PRIVATE_KEY` | `prv_test_…` | `prv_prod_…` |
+   | `WOMPI_INTEGRITY_SECRET` | `test_integrity_…` | `prod_integrity_…` |
+   | `WOMPI_EVENTS_SECRET` | `test_events_…` | `prod_events_…` |
+
+   La llave privada es obligatoria: Wompi la exige para consultar si una transacción se aprobó.
+3. Escríbelas en un archivo llamado `.env` **un nivel por encima de `public_html`** (nadie puede abrirlo
+   desde el navegador). En Hostinger: Administrador de archivos → `domains/TU-DOMINIO/.env`. La plantilla
+   es `.env.example`. **Nunca** lo pongas dentro de `public_html`, ni en Git, ni en un chat o correo.
+   Si el servidor permite variables de entorno reales, esas tienen prioridad.
+4. En *Desarrolladores → URL de eventos* registra la URL **por separado para cada ambiente**.
+   En producción: `https://medicinaesteticarionegro.com/pago/wompi/eventos/`
    (con https, sin `www`, y sin redirecciones: Wompi exige respuesta 200 directa).
-4. En `/admin/ajustes/` → *Métodos de pago*: activa Wompi y pega las tres llaves. Si falta alguna,
-   Ajustes lo avisa y no se ofrece el pago en línea.
-5. Prueba primero con las llaves de **pruebas** (sin cobro real); cuando funcione, reemplaza las
-   **tres** llaves por las de **producción** (son distintas) y registra la URL de eventos de producción.
+5. En `/admin/ajustes/` → *Métodos de pago* marca “Activar pagos en línea con Wompi”. Si falta una llave,
+   está en el campo equivocado o se mezclaron pruebas y producción, el panel dice cuál es el problema y
+   la tienda no ofrece el pago en línea (los demás métodos siguen funcionando).
+6. Crea la tarea programada (hPanel → Avanzado → Cron Jobs), cada 10 minutos:
+   `/usr/bin/php /home/USUARIO/domains/TU-DOMINIO/public_html/app/cron.php`
+   Vuelve a consultar los pagos sin resolver y cancela los pedidos vencidos. En Ajustes se ve la última ejecución.
+7. Prueba con las llaves de **pruebas**. Para vender de verdad, reemplaza las **cuatro** en `.env` por las de
+   **producción** y registra la URL de eventos de ese ambiente. Los pagos de prueba quedan marcados y no suman en las ventas.
+
+**Si el sitio ya estaba instalado** antes de esta versión, importa una vez `database/actualizacion-wompi.sql`
+en phpMyAdmin (haz antes una copia de la base). Se puede repetir sin riesgo y no borra datos.
+Hazlo **antes** de subir los archivos nuevos. En una instalación nueva no hace falta: ya está en `schema.sql`.
+
+**Vender por WhatsApp con enlace de pago:** abre el pedido en el panel → tarjeta *Pago* → **Enviar por WhatsApp**.
+Activa el enlace por 48 h (configurable) y abre WhatsApp con el mensaje escrito; tú lo envías. No usa la API
+de WhatsApp ni tiene costo. El texto cambia según el estado real: por pagar, en proceso, rechazado, pagado, enviado.
+
+**Panel → Transacciones:** cada intento de pago, con filtros y exportación. En *Por revisar* aparecen los casos que
+necesitan a una persona: un valor que no coincide, un posible doble cobro o un pago anulado después de aprobado.
+El sitio nunca reembolsa ni cancela solo en esos casos.
 
 **Datos de prueba (sandbox):**
 - Tarjeta aprobada `4242 4242 4242 4242`; rechazada `4111 1111 1111 1111` (cualquier fecha futura y CVC de 3 dígitos). Cualquier otra tarjeta termina en ERROR.
@@ -245,10 +276,10 @@ En cada producto físico llena **Peso con empaque (gramos)** (sección *Inventar
 4. PHP necesita un certificado raíz (`curl.cainfo` y `openssl.cafile` en `php.ini`, con `cacert.pem`
    de https://curl.se/ca/cacert.pem) para consultar la API de Wompi desde local.
 
-Cómo funciona: el cliente paga en la página segura de Wompi; al volver, el sitio consulta el
-estado directamente a Wompi y además recibe la confirmación por el webhook (firmada). Los pedidos
-con pago en línea que no se completan se cancelan solos a las 48 h (configurable) y el inventario
-se libera.
+Cómo funciona: el cliente paga en la página segura de Wompi (el sitio nunca ve los datos de la tarjeta). Un
+pedido solo pasa a “Aprobado” cuando el servidor lo confirma con Wompi, por consulta o por un evento firmado, y
+el valor coincide; volver a la página de confirmación no aprueba nada. Los pedidos en línea sin pagar se cancelan
+a las 48 h (configurable) y liberan el inventario, salvo que haya un pago en proceso.
 
 ---
 

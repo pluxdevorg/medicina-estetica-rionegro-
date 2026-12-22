@@ -49,6 +49,18 @@
     });
   });
 
+  // Copiar el enlace de pago de un pedido
+  $$('[data-copy-link]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = $('[data-copy-value]', btn.parentNode);
+      var done = function () { toast('Enlace copiado'); };
+      input.select();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(input.value).then(done, function () { toast('No se pudo copiar. Selecciona el enlace y cópialo.', true); });
+      } else if (document.execCommand('copy')) { done(); }
+    });
+  });
+
   // Filtros que se envían solos
   $$('[data-autosubmit]').forEach(function (el) {
     el.addEventListener('change', function () { el.form.submit(); });

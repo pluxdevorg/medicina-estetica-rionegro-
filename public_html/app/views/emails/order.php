@@ -11,7 +11,7 @@ $h = 'style="color:#541f5c;font-family:Georgia,serif;font-weight:normal;margin:0
 <?php if ($forAdmin): ?>
   <h1 <?= $h ?>><?= $event === 'paid' ? 'Pago aprobado' : 'Nuevo pedido' ?> <?= e($o['order_number']) ?></h1>
   <p><strong><?= e($o['customer_name']) ?></strong> · <?= e($o['customer_email']) ?> · <?= e($o['customer_phone']) ?><?= $o['customer_document'] ? ' · CC/NIT ' . e($o['customer_document']) : '' ?></p>
-  <p><?= e(__('Método de pago:')) ?> <strong><?= e(Orders::paymentLabel($o['payment_method'])) ?></strong> <?= e(__('· Estado del pago:')) ?> <strong><?= e(Orders::PAYMENT_STATUSES[$o['payment_status']] ?? $o['payment_status']) ?></strong></p>
+  <p><?= e(__('Método de pago:')) ?> <strong><?= e(Orders::paidWithLabel($o)) ?></strong><?= ($o['paid_with'] ?? '') === 'wompi' && $o['payment_method'] !== 'wompi' ? ' (eligió: ' . e(Orders::paymentLabel($o['payment_method'])) . ')' : '' ?><?= !empty($o['is_test_payment']) ? ' <strong>· PAGO DE PRUEBA, sin cobro real</strong>' : '' ?> <?= e(__('· Estado del pago:')) ?> <strong><?= e(Orders::PAYMENT_STATUSES[$o['payment_status']] ?? $o['payment_status']) ?></strong></p>
 <?php else: ?>
   <h1 <?= $h ?>><?= e($event === 'paid' ? __('¡Tu pago fue aprobado!') : __('¡Gracias por tu pedido!')) ?></h1>
   <p><?= e(__('Hola')) ?> <?= e(explode(' ', $o['customer_name'])[0]) ?>,</p>
