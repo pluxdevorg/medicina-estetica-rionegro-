@@ -23,15 +23,31 @@ final class Database
             return;
         }
 
-        $dsn = sprintf(
-            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
-            $cfg['host'],
-            (int) ($cfg['port'] ?? 3306),
-            $cfg['database'],
-            $cfg['charset'] ?? 'utf8mb4'
-        );
-        $this->pdo = new PDO($dsn, $cfg['username'], $cfg['password'], $options);
+        $this->pdo = self::connect($cfg, $options);
         $this->pdo->exec("SET time_zone = '" . date('P') . "'");
+    }
+
+    /**
+     * Conecta con MySQL. En hosting compartido, cuando llegan muchas visitas al mismo tiempo el servidor
+     * rechaza conexiones por un instante: se reintenta (menos de 2 s en total) antes de mostrar un error.
+     * Un error de clave o de nombre de la base no se reintenta.
+     */
+    private static function connect(array $cfg, array $options): PDO
+    {
+        $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $cfg['host'], (int) ($cfg['port'] ?? 3306), $cfg['database'], $cfg['charset'] ?? 'utf8mb4');
+        // 1040 y 1203: demasiadas conexiones · 1226: límite del usuario · 2002, 2006 y 2013: no se pudo conectar o se cortó
+        $temporary = [1040, 1203, 1226, 2002, 2006, 2013];
+        foreach ([60, 150, 300, 500, 800, 0] as $wait) {
+            try {
+                return new PDO($dsn, $cfg['username'], $cfg['password'], $options);
+            } catch (PDOException $e) {
+                if ($wait === 0 || !in_array((int) $e->getCode(), $temporary, true)) {
+                    throw $e;
+                }
+                usleep(($wait + random_int(0, 60)) * 1000); // Pausa variable: evita que todas reintenten a la vez
+            }
+        }
+        throw new RuntimeException('Sin conexión con la base de datos.');
     }
 
     public function pdo(): PDO

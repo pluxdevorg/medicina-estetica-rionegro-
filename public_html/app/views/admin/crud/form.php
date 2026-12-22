@@ -141,7 +141,7 @@ $renderField = function (string $name, array $f) use ($row, $gallery, $fieldErro
             }
             break;
         case 'gallery':
-            echo '<span class="field-label">' . e($f['label']) . '</span><div class="gallery-field">';
+            echo '<label class="field-label" for="' . e($id) . '">' . e($f['label']) . '</label><div class="gallery-field">';
             foreach ($gallery[$name] ?? [] as $img) {
                 echo '<label class="gallery-item"><img src="' . e(media($img['path'])) . '" alt=""><span><input type="checkbox" name="' . e($name) . '__remove[]" value="' . (int) $img['id'] . '"> Quitar</span></label>';
             }

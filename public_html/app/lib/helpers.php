@@ -414,16 +414,17 @@ function view(string $template, array $data = [], ?string $layout = 'layouts/mai
     return render_partial($layout, $data + ['content' => $content]);
 }
 
-function render_partial(string $template, array $data = []): string
+function render_partial(string $__template, array $__data = []): string
 {
-    $file = APP_PATH . '/views/' . $template . '.php';
-    if (!is_file($file)) {
-        throw new RuntimeException('Vista no encontrada: ' . $template);
+    // Nombres con "__": así una vista puede recibir variables llamadas $data, $file o $template
+    $__file = APP_PATH . '/views/' . $__template . '.php';
+    if (!is_file($__file)) {
+        throw new RuntimeException('Vista no encontrada: ' . $__template);
     }
-    extract($data, EXTR_SKIP);
+    extract($__data, EXTR_SKIP);
     ob_start();
     try {
-        include $file;
+        include $__file;
     } catch (Throwable $e) {
         ob_end_clean();
         throw $e;

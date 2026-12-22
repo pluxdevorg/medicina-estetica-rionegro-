@@ -41,7 +41,7 @@ $link = fn (string $path) => e(url($path));
   <a class="kpi" href="<?= $link('/admin/clientes/?orden=registro&dir=desc') ?>">
     <span class="kpi-label">Clientes nuevos del mes</span>
     <strong><?= $stats['new_customers'] ?></strong>
-    <small><?= $stats['customers'] ?> clientes en total</small>
+    <small><?= $stats['customers'] ?> <?= (int) $stats['customers'] === 1 ? 'cliente' : 'clientes' ?> en total</small>
   </a>
 </div>
 
