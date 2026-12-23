@@ -90,6 +90,7 @@ Natalia Elejalde/
     ├── actualizacion-ingles.sql ← SOLO si ya habías importado una versión anterior sin inglés
     ├── correcciones-ortografia.sql ← SOLO si ya habías importado seed.sql antes de las correcciones de ortografía
     ├── nuevos-servicios.sql ← SOLO si ya habías importado seed.sql antes de agregar INPURE, Liftera 2.0 y Lipo AI
+    ├── servicios-diciembre-2026.sql ← SOLO si ya habías importado seed.sql antes de agregar Radiesse, Sculptra, HArmonyCa, RedTouch, Exosomas y PN/PDRN (se puede repetir sin daño)
     ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
     ├── actualizacion-cuentas.sql ← SOLO si ya habías importado schema.sql antes del ingreso con código/Google y el consentimiento de ofertas (ejecutar una vez)
@@ -140,6 +141,8 @@ te falten, en este orden (phpMyAdmin → tu base → **Importar**), `actualizaci
 3. **`actualizacion-tienda.sql`**: agrega ofertas programadas, peso de los productos, favoritos, reseñas,
    los campos nuevos de cupones, las zonas de envío y los datos de la guía en los pedidos.
 4. **`actualizacion-wompi.sql`**: historial de transacciones y vencimiento de los pagos. Se puede repetir sin daño.
+5. `servicios-diciembre-2026.sql`: agrega los servicios de diciembre de 2026 y la ficha nueva de Liftera 2.0.
+   Sube también la carpeta `uploads/servicios/`. Se puede repetir sin daño y no toca lo que ya editaste en el panel.
 
 `actualizacion-tienda.sql` se puede ejecutar de nuevo sin daño: revisa antes qué ya existe y no repite ni
 borra nada. Solo ten en cuenta que, si **no hay ninguna zona de envío**, vuelve a crear las seis zonas de
