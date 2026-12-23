@@ -255,6 +255,12 @@ CREATE TABLE products (
   is_featured        TINYINT(1) NOT NULL DEFAULT 0,
   is_active          TINYINT(1) NOT NULL DEFAULT 1,
   sort_order         INT NOT NULL DEFAULT 0,
+  parent_id          INT UNSIGNED NULL,               -- paquete u opción de este servicio (ver app/lib/Variants.php)
+  option_no          SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  option_name        VARCHAR(120) NULL,               -- a qué corresponde el precio (zona, tamaño, cantidad…)
+  option_name_en     VARCHAR(120) NULL,
+  sessions           SMALLINT UNSIGNED NOT NULL DEFAULT 0, -- sesiones que incluye (0 = no se vende por sesiones)
+  sale_mode          VARCHAR(12) NOT NULL DEFAULT 'linea', -- 'linea' | 'whatsapp' | 'consultar'
   seo_title          VARCHAR(190) NULL,
   seo_title_en       VARCHAR(190) NULL,
   meta_description   VARCHAR(300) NULL,
@@ -262,10 +268,12 @@ CREATE TABLE products (
   created_at         DATETIME NOT NULL,
   updated_at         DATETIME NULL,
   UNIQUE KEY uq_products_slug (slug),
+  UNIQUE KEY uq_products_variant (parent_id, option_no, sessions),
   KEY idx_products_category (category_id),
   KEY idx_products_active (is_active, sort_order),
   KEY idx_products_featured (is_featured),
-  KEY idx_products_sale (sale_ends_at)
+  KEY idx_products_sale (sale_ends_at),
+  CONSTRAINT fk_products_parent FOREIGN KEY (parent_id) REFERENCES products (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS product_images;

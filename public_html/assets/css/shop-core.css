@@ -73,6 +73,7 @@ html:not(.js) .no-js-only { display: inline-flex; }
 .pc-rating { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gris); }
 .pc .price { gap: 2px 8px; }
 .pc .price .now { font-size: 15.5px; }
+.pc-from { font-size: .74em; font-weight: 500; color: var(--morado-texto); }
 .pc .price .before { font-size: 12.5px; color: var(--gris); }
 .pc .add-form { margin-top: 4px; }
 .pc-add { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 12.5px; gap: 6px; }
@@ -156,3 +157,31 @@ html:not(.js) .no-js-only { display: inline-flex; }
   .btn.is-loading::after { animation-duration: 1.6s; }
   .wish-btn:hover { transform: none; }
 }
+
+/* Tarjeta VIP: dibujo de la tarjeta y franja que lleva a su sección (tienda e inicio) */
+.vip-card { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1.586; border-radius: 22px; overflow: hidden; color: #fff; background: linear-gradient(135deg, #3d1444 0%, #6b2a76 48%, #a14b8f 78%, #d9698b 100%); box-shadow: 0 22px 50px rgba(84, 31, 92, .35); }
+.vip-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.17) 48%, transparent 58%); }
+.vip-card > * { position: absolute; }
+.vip-card-logo { top: 9%; left: 7%; width: 25%; height: auto; }
+.vip-card-word { right: 7%; bottom: 5%; font-family: var(--font-titulos); font-size: 21cqw; line-height: 1; letter-spacing: .03em; }
+.vip-card-name { left: 7%; bottom: 9%; font-size: 4.3cqw; font-weight: 500; line-height: 1.4; }
+.vip-card-name small { display: block; font-size: 3.2cqw; font-weight: 400; opacity: .85; }
+.vip-band-wrap { padding: 34px 0 0; }
+.vip-band { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 14px 18px; padding: 16px; border-radius: 22px; background: linear-gradient(110deg, #fbeef4, #f3e3f1 60%, #e6f3f1); color: var(--morado); text-decoration: none; transition: box-shadow .25s, transform .25s; }
+.vip-band:hover { box-shadow: var(--sombra-fuerte); transform: translateY(-2px); color: var(--morado); }
+.vip-band:focus-visible { outline: 3px solid var(--morado); outline-offset: 3px; }
+.vip-band .vip-card { border-radius: 10px; box-shadow: 0 8px 20px rgba(84, 31, 92, .28); }
+.vip-band-text { display: grid; gap: 2px; min-width: 0; }
+.vip-band-title { font-family: var(--font-titulos); font-size: 1.4rem; line-height: 1.2; }
+.vip-band-desc { font-size: 13.5px; color: var(--morado-texto); }
+.vip-band-side { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.vip-band-side strong { font-size: 19px; font-weight: 600; white-space: nowrap; }
+@media (min-width: 761px) {
+  .vip-band { grid-template-columns: 170px minmax(0, 1fr) auto; gap: 28px; padding: 20px 28px 20px 20px; }
+  .vip-band .vip-card { border-radius: 14px; }
+  .vip-band-title { font-size: 1.7rem; }
+  .vip-band-desc { font-size: 14.5px; }
+  .vip-band-side { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .vip-band-side strong { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .vip-band { transition: none; } .vip-band:hover { transform: none; } }

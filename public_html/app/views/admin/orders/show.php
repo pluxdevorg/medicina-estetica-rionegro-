@@ -30,7 +30,7 @@ $next = match ($o['status']) {
 $deliveryText = match ($o['delivery_method']) {
     'envio' => 'Envío a domicilio',
     'recoger' => 'Recoge en el consultorio',
-    default => 'Paquete de tratamiento (sin envío)',
+    default => 'Servicio en el consultorio (sin envío)',
 };
 ?>
 <div class="form-top">

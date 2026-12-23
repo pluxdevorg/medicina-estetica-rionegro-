@@ -56,6 +56,10 @@ final class AdminCrud
         $where = ['1 = 1'];
         $params = [];
         foreach ($this->res['scope'] ?? [] as $col => $value) {
+            if ($value === null) {
+                $where[] = "$col IS NULL";
+                continue;
+            }
             $where[] = "$col = :s_$col";
             $params["s_$col"] = $value;
         }
@@ -216,6 +220,13 @@ final class AdminCrud
     public function form(?int $id = null): string
     {
         $row = $id ? $this->find($id) : null;
+        if ($id && !$row && isset($this->res['parent'])) {
+            // Fila que se edita dentro de otra (un paquete, dentro de su servicio)
+            $parentId = (int) db()->fetchColumn('SELECT ' . $this->res['parent'] . ' FROM ' . $this->res['table'] . ' WHERE id = ?', [$id]);
+            if ($parentId && $this->find($parentId)) {
+                redirect($this->base() . $parentId . '/editar/');
+            }
+        }
         if ($id && !$row) {
             abort(404);
         }
@@ -282,6 +293,7 @@ final class AdminCrud
             switch ($type) {
                 case 'gallery':
                 case 'info':
+                case 'variants': // se valida en 'validate' y se guarda en 'after_save'
                     continue 2;
 
                 case 'idlist':
@@ -778,6 +790,9 @@ final class AdminCrud
             }
             return $newId;
         });
+        if (isset($this->res['after_duplicate'])) {
+            ($this->res['after_duplicate'])($id, $newId);
+        }
         flash('success', 'Copia creada y oculta. Revisa los datos y actívala cuando esté lista.');
         redirect($this->base() . $newId . '/editar/');
     }

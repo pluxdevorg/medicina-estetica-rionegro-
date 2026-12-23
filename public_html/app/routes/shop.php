@@ -38,12 +38,18 @@ $shopIndex = function (array $p = []) {
         [$filters['price_min'], $filters['price_max']] = [$filters['price_max'], $filters['price_min']];
     }
     $perPage = 12;
+    // La Tarjeta VIP tiene su propia sección: no se repite entre los servicios (sí aparece al buscarla)
+    $vip = Content::vipCard();
+    if ($vip && $filters['q'] === '') {
+        $filters['exclude'] = (int) $vip['id'];
+    }
     $total = Content::countProducts($filters);
     $pages = max(1, (int) ceil($total / $perPage));
     $page = min($pages, max(1, (int) input('pagina', 1)));
 
     return view('shop/index', [
         'category' => $category,
+        'vip' => $vip,
         'categories' => Content::productCategories(true, $filters['type']),
         'products' => Content::products($filters, $perPage, ($page - 1) * $perPage),
         'filters' => $filters,
@@ -70,6 +76,14 @@ $router->get('/producto/{slug}/', function ($p) {
     if (!$product) {
         abort(404);
     }
+    if ($product['parent_id']) {
+        // Un paquete u opción no tiene página propia: se abre la del servicio con esa opción elegida
+        $parent = db()->fetch('SELECT slug FROM products WHERE id = ? AND is_active = 1', [(int) $product['parent_id']]);
+        $parent ? redirect('/producto/' . $parent['slug'] . '/?opcion=' . (int) $product['id']) : abort(404);
+    }
+    if ($product['sku'] === Content::VIP_SKU) {
+        redirect('/tarjeta-vip/', 301);
+    }
     // Productos de la misma categoría; si son menos de 4, se completa con el resto de la tienda
     $related = Content::products(['category_id' => $product['category_id'], 'exclude' => $product['id']], 4);
     if (count($related) < 4) {
@@ -79,7 +93,7 @@ $router->get('/producto/{slug}/', function ($p) {
         ));
     }
     $treatment = $product['treatment_id']
-        ? db()->fetch('SELECT slug, title, title_en FROM treatments WHERE id = ? AND is_active = 1', [(int) $product['treatment_id']])
+        ? db()->fetch('SELECT slug, title, title_en FROM treatments WHERE id = ? AND is_active = 1 AND has_page = 1', [(int) $product['treatment_id']])
         : null;
     $user = auth_user();
     return view('shop/product', [
@@ -87,6 +101,8 @@ $router->get('/producto/{slug}/', function ($p) {
         'images' => Content::productImages($product),
         'treatment' => $treatment,
         'related' => $related,
+        'options' => (int) $product['sessions'] > 0 ? Variants::options($product) : [],
+        'selectedId' => (int) input('opcion'),
         // Favoritos y reseñas (los usa la ficha rediseñada en la fase 2)
         'inWishlist' => Wishlist::has((int) $product['id']),
         'reviewsEnabled' => Reviews::enabled(),
@@ -99,6 +115,22 @@ $router->get('/producto/{slug}/', function ($p) {
             'description' => tr($product, 'meta_description') ?: excerpt(tr($product, 'short_description') ?: tr($product, 'description_html'), 158),
             'image' => $product['image'] ? absolute_url(media($product['image'])) : null,
             'type' => 'product',
+        ],
+    ]);
+});
+
+// ================================================================== Tarjeta VIP
+$router->get('/tarjeta-vip/', function () {
+    $card = Content::vipCard();
+    if (!$card) {
+        abort(404);
+    }
+    return view('shop/vip', [
+        'card' => $card,
+        'meta' => [
+            'title' => tr($card, 'seo_title') ?: tr($card, 'name'),
+            'description' => tr($card, 'meta_description') ?: excerpt(tr($card, 'short_description'), 158),
+            'image' => $card['image'] ? absolute_url(media($card['image'])) : null,
         ],
     ]);
 });

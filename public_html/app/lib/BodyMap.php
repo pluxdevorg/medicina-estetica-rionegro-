@@ -53,16 +53,21 @@ final class BodyMap
             $ids = array_map(fn ($t) => (int) $t['id'], $treatments);
             $in = implode(',', array_fill(0, count($ids), '?'));
             foreach (db()->fetchAll(
-                "SELECT id, treatment_id, slug, name, name_en, product_type, price, compare_price, sale_price, sale_starts_at, sale_ends_at, manage_stock, stock, image
-                 FROM products WHERE is_active = 1 AND treatment_id IN ($in) ORDER BY sort_order, id",
+                "SELECT p.id, p.treatment_id, p.slug, p.name, p.name_en, p.product_type, p.price, p.compare_price, p.sale_price, p.sale_starts_at, p.sale_ends_at, p.manage_stock, p.stock, p.image, p.sale_mode, p.sessions, " . Variants::listColumns('p') . "
+                 FROM products p WHERE p.is_active = 1 AND p.parent_id IS NULL AND p.treatment_id IN ($in) ORDER BY p.sort_order, p.id",
                 $ids
             ) as $p) {
                 $p = Content::priced($p); // precio efectivo (ofertas programadas)
+                [$fromPrice, $isFrom] = Variants::from($p);
                 $products[(int) $p['treatment_id']][] = [
                     'id' => (int) $p['id'],
                     'name' => tr($p, 'name'),
                     'url' => url('/producto/' . $p['slug'] . '/'),
-                    'price' => (float) $p['price'],
+                    'price' => $p['sale_mode'] === 'consultar' ? null : $fromPrice,
+                    'from' => $isFrom,
+                    // Se agrega directo (1 sesión) si se vende en línea y no hay que elegir entre varias opciones
+                    'direct' => $p['sale_mode'] === 'linea' && !$isFrom,
+                    'sessions' => (int) $p['sessions'],
                     'compare_price' => $p['compare_price'] !== null ? (float) $p['compare_price'] : null,
                     'on_sale' => (bool) $p['on_sale'],
                     'type' => $p['product_type'] === 'servicio' ? 'servicio' : 'fisico',

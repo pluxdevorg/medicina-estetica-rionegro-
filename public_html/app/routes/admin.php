@@ -124,6 +124,11 @@ $router->get('/admin/', function () {
             'text' => 'Tienen referencia “DEMO-”. Cambia precios y fotos u ocúltalos antes de anunciar la tienda.',
             'links' => [['Servicios', '/admin/servicios/?q=DEMO-'], ['Productos', '/admin/productos/?q=DEMO-']]];
     }
+    if ($pending = Variants::pendingNames()) {
+        $setup[] = ['icon' => 'tag', 'level' => 'warning', 'title' => $pending === 1 ? '1 servicio tiene valores sin nombre' : "$pending servicios tienen valores sin nombre",
+            'text' => 'Escribe a qué corresponde cada valor (zona, tamaño, cantidad…) para poder venderlos en línea. Mientras tanto se coordinan por WhatsApp.',
+            'links' => [['Nombrar opciones', '/admin/servicios/?f_venta=nombres']]];
+    }
     if (setting('wompi_enabled', '0') === '1' && ($problems = Wompi::problems())) {
         $setup[] = ['icon' => 'credit-card', 'level' => 'warning', 'title' => 'Wompi está activado, pero no puede cobrar',
             'text' => ucfirst(implode('; ', $problems)) . '.',
@@ -730,7 +735,7 @@ $router->get('/admin/inventario/', function () {
             'SELECT id, product_type, name, sku, image, price, compare_price, stock, is_active FROM products WHERE ' . implode(' AND ', $where) . ' ORDER BY stock <= 0 DESC, stock <= ' . $low . ' DESC, name LIMIT 500',
             $params
         ),
-        'untracked' => (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE manage_stock = 0'),
+        'untracked' => (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE manage_stock = 0 AND parent_id IS NULL'),
         'counts' => array_map('intval', $counts ?: ['todos' => 0, 'bajo' => 0, 'agotado' => 0]),
         'low' => $low,
         'estado' => $estado,

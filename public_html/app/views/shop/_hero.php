@@ -103,7 +103,7 @@ if ($couponCode !== '' && ($row = Coupons::find($couponCode))) {
             </span>
             <span class="sh-card-body">
               <span class="sh-card-name"><?= e(tr($p, 'name')) ?></span>
-              <span class="sh-card-price"><strong><?= money($p['price']) ?></strong><?php if ($off): ?> <s><?= money($p['compare_price']) ?></s><?php endif; ?></span>
+              <span class="sh-card-price"><?php [$fromPrice, $isFrom] = Variants::from($p); ?><strong><?= e(($p['sale_mode'] ?? 'linea') === 'consultar' ? __('Consultar valor') : ($isFrom ? __('Desde {monto}', ['monto' => money($fromPrice)]) : money($p['price']))) ?></strong><?php if ($off && !$isFrom): ?> <s><?= money($p['compare_price']) ?></s><?php endif; ?></span>
             </span>
           </a>
         <?php endforeach; ?>

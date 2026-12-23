@@ -183,7 +183,7 @@ $stepIcons = [
                     // Paquete que se agrega al carrito desde "Mi plan": el primero disponible del tratamiento
                     $buyId = 0;
                     foreach ($products as $p) {
-                        if (!empty($p['available']) && ($p['type'] ?? '') === 'servicio') { $buyId = (int) $p['id']; break; }
+                        if (!empty($p['available']) && !empty($p['direct']) && ($p['type'] ?? '') === 'servicio') { $buyId = (int) $p['id']; break; }
                     }
                     ?>
                     <div class="bm-treat" data-treat="<?= $tid ?>" data-title="<?= e($t['title']) ?>"
@@ -216,13 +216,16 @@ $stepIcons = [
                                 <img src="<?= e($p['image']) ?>" alt="" loading="lazy" width="56" height="56">
                               <?php endif; ?>
                               <div class="bm-pack-info">
-                                <span class="bm-pack-type"><?= icon(($p['type'] ?? '') === 'servicio' ? 'gift' : 'bag') ?> <?= e(($p['type'] ?? '') === 'servicio' ? __('Paquete') : __('Producto')) ?></span>
+                                <span class="bm-pack-type"><?= icon(($p['type'] ?? '') === 'servicio' ? 'gift' : 'bag') ?> <?= e(($p['type'] ?? '') === 'servicio' ? (!empty($p['sessions']) ? __('Servicio') : __('Paquete')) : __('Producto')) ?></span>
                                 <a href="<?= e($p['url']) ?>"><?= e($p['name']) ?></a>
                                 <span class="price">
-                                  <span class="now"><?= money($p['price']) ?></span>
-                                  <?php if (!empty($p['compare_price']) && $p['compare_price'] > $p['price']): ?><span class="before"><?= money($p['compare_price']) ?></span><?php endif; ?>
+                                  <span class="now"><?= e($p['price'] === null ? __('Consultar valor') : (!empty($p['from']) ? __('Desde {monto}', ['monto' => money($p['price'])]) : money($p['price']))) ?></span>
+                                  <?php if ($p['price'] !== null && !empty($p['compare_price']) && $p['compare_price'] > $p['price']): ?><span class="before"><?= money($p['compare_price']) ?></span><?php endif; ?>
                                 </span>
                               </div>
+                              <?php if (empty($p['direct'])): ?>
+                                <a class="btn btn-sm btn-outline" href="<?= e($p['url']) ?>"><?= e(__('Ver opciones')) ?></a>
+                              <?php else: ?>
                               <form class="bm-pack-form" action="<?= e(url('/carrito/agregar/')) ?>" method="post" data-add-to-cart>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="producto" value="<?= (int) $p['id'] ?>">
@@ -233,6 +236,7 @@ $stepIcons = [
                                   <button class="btn btn-sm" type="button" disabled><?= e(__('Agotado')) ?></button>
                                 <?php endif; ?>
                               </form>
+                              <?php endif; ?>
                             </div>
                           <?php endforeach; ?>
                         </div>

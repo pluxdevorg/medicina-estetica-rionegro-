@@ -83,7 +83,8 @@ final class Coupons
             return match ($scope) {
                 'fisico', 'servicio' => ($p['product_type'] ?? '') === $scope,
                 'categories' => in_array((int) ($p['category_id'] ?? 0), $ids, true),
-                'products' => in_array((int) $p['id'], $ids, true),
+                // Un cupón para un servicio cubre también sus paquetes y opciones
+                'products' => in_array((int) $p['id'], $ids, true) || in_array((int) ($p['parent_id'] ?? 0), $ids, true),
                 default => true,
             };
         }));

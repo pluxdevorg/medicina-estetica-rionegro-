@@ -160,6 +160,52 @@
 .pd-buy-row .qty { flex: none; }
 .pd-buy-row .qty button { height: 54px; }
 .pd-add { flex: 1; padding-left: 16px; padding-right: 16px; }
+/* Opciones y paquetes de un servicio (sesiones) */
+.pd-from { font-size: .55em; font-weight: 500; color: var(--morado-texto); }
+.pd-price [hidden], .pd-sticky-price [hidden] { display: none; }
+.pv { display: grid; gap: 14px; margin: 4px 0 6px; }
+.pv-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pv-set[hidden], .pv-pick[hidden] { display: none; }
+.pv-title { font-size: 14px; font-weight: 600; color: var(--morado); margin: 0 0 10px; padding: 0; }
+.pv-rows { display: grid; gap: 10px; }
+.pv-row { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 16px; border: 1.5px solid #e3d3df; border-radius: 14px; background: #fff; transition: border-color .2s, background .2s; }
+label.pv-row { cursor: pointer; }
+label.pv-row:hover { border-color: var(--rosa); }
+.pv-row:has(input:checked) { border-color: var(--morado); background: var(--rosa-claro); }
+.pv-row:has(input:focus-visible) { outline: 3px solid var(--morado); outline-offset: 2px; }
+.pv-row input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--morado); }
+.pv-main { flex: 1; min-width: 0; display: grid; line-height: 1.35; }
+.pv-sessions { font-weight: 500; color: var(--morado); }
+.pv-unit { font-size: 12.5px; color: var(--gris); }
+.pv-price { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 10px; }
+.pv-price strong { font-weight: 600; color: var(--morado); white-space: nowrap; }
+.pv-off { font-size: 12px; font-weight: 600; color: #a3335a; background: var(--rosa-claro); padding: 2px 8px; border-radius: 20px; }
+.pv-row:has(input:checked) .pv-off { background: #fff; }
+.pv-note { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; background: var(--crema); border-radius: 14px; padding: 14px 16px; margin: 0 0 16px; }
+.pv-note .icon { flex: none; margin-top: 4px; color: var(--rosa-hover); }
+.pd-info > .pv { margin-bottom: 18px; }
+
+/* Sección Tarjeta VIP */
+.vip-hero { position: relative; overflow: hidden; background: linear-gradient(120deg, #fbeef4, #f3e3f1 55%, #e6f3f1); padding: 50px 0 130px; }
+.vip-hero .wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 70px; fill: #fff; }
+.vip-hero .container { display: grid; gap: 44px; align-items: center; }
+.vip-hero .breadcrumbs { color: var(--morado-texto); font-size: 13.5px; margin-bottom: 14px; }
+.vip-hero .breadcrumbs a { color: var(--morado); }
+.vip-hero h1 { font-size: clamp(2.3rem, 6vw, 3.8rem); margin: 0 0 14px; }
+.vip-hero-lead { font-size: 16.5px; max-width: 46ch; margin: 0 0 18px; }
+.vip-hero-price { margin: 0 0 24px; color: var(--morado); }
+.vip-hero-price strong { font-size: 32px; font-weight: 600; }
+.vip-hero-price s { color: var(--gris); margin-left: 8px; }
+.vip-hero .vip-card { max-width: 460px; justify-self: center; transform: rotate(-4deg); }
+.vip-benefits { max-width: 760px; margin: 0 auto; }
+.vip-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.vip-steps li { text-align: center; }
+.vip-step-n { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--rosa-claro); color: var(--morado); font-family: var(--font-titulos); font-size: 20px; margin-bottom: 12px; }
+.vip-steps h3 { font-size: 1.25rem; margin: 0 0 6px; }
+.vip-steps p { margin: 0 auto; max-width: 34ch; }
+@media (min-width: 761px) { .vip-steps { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 961px) { .vip-hero .container { grid-template-columns: 1.05fr 1fr; } }
+
 .pd-ship { margin-top: 22px; border: 1px solid var(--borde); border-radius: var(--radio); background: #fff; }
 .pd-ship > summary, .cart-ship > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; cursor: pointer; list-style: none; font-weight: 500; color: var(--morado); font-size: 14.5px; }
 .pd-ship > summary::-webkit-details-marker, .cart-ship > summary::-webkit-details-marker { display: none; }

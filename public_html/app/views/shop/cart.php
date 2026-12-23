@@ -53,7 +53,7 @@ $shipLabel = !$s['needs_shipping'] ? __('No aplica')
                   <a class="cl-img" href="<?= e(url('/producto/' . $p['slug'] . '/')) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e(media($p['image'], 'img/producto.svg')) ?>" alt="" width="96" height="96" loading="lazy"></a>
                   <div class="cl-info">
                     <a class="cl-name" href="<?= e(url('/producto/' . $p['slug'] . '/')) ?>"><?= e($name) ?></a>
-                    <span class="cl-type"><?= $p['product_type'] === 'servicio' ? icon('sparkle') . e(__('Paquete · se redime en el consultorio')) : icon('truck') . e(__('Producto con envío')) ?></span>
+                    <span class="cl-type"><?= $p['product_type'] === 'servicio' ? icon('sparkle') . e(__('Servicio · se realiza en el consultorio')) : icon('truck') . e(__('Producto con envío')) ?></span>
                     <span class="cl-unit"><?= money($p['price']) ?><?php if ($p['compare_price']): ?> <s><?= money($p['compare_price']) ?></s><?php endif; ?></span>
                   </div>
                   <div class="cl-qty">

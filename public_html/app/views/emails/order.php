@@ -28,7 +28,7 @@ $h = 'style="color:#541f5c;font-family:Georgia,serif;font-weight:normal;margin:0
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:20px 0;font-size:14px">
   <?php foreach ($items as $it): ?>
     <tr>
-      <td style="padding:10px 0;border-bottom:1px solid #efe6ea"><?= (int) $it['quantity'] ?> × <?= e($it['product_name']) ?><?= $it['product_type'] === 'servicio' ? ' <em style="color:#e782a0">(paquete)</em>' : '' ?></td>
+      <td style="padding:10px 0;border-bottom:1px solid #efe6ea"><?= (int) $it['quantity'] ?> × <?= e($it['product_name']) ?><?= $it['product_type'] === 'servicio' ? ' <em style="color:#e782a0">(servicio)</em>' : '' ?></td>
       <td style="padding:10px 0;border-bottom:1px solid #efe6ea;text-align:right;white-space:nowrap"><?= money($it['line_total']) ?></td>
     </tr>
   <?php endforeach; ?>
@@ -41,7 +41,7 @@ $h = 'style="color:#541f5c;font-family:Georgia,serif;font-weight:normal;margin:0
 <p style="font-size:14px"><strong style="color:#541f5c"><?= e(__('Entrega:')) ?></strong>
   <?php if ($o['delivery_method'] === 'envio'): ?><?= e($o['address']) ?>, <?= e($o['city']) ?>, <?= e($o['department']) ?>
   <?php elseif ($o['delivery_method'] === 'recoger'): ?><?= e(__('Recoger en el consultorio (')) ?><?= e(setting_l('address')) ?>)
-  <?php else: ?><?= e(__('Paquete de tratamiento: agenda tus sesiones por WhatsApp.')) ?><?php endif; ?>
+  <?php else: ?><?= e(__('Servicio en el consultorio: agenda tus sesiones por WhatsApp.')) ?><?php endif; ?>
 </p>
 <?php if ($o['notes']): ?><p style="font-size:14px"><strong style="color:#541f5c"><?= e(__('Notas:')) ?></strong> <?= nl2br(e($o['notes'])) ?></p><?php endif; ?>
 

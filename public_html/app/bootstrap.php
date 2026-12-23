@@ -25,6 +25,7 @@ require APP_PATH . '/lib/I18n.php';
 require APP_PATH . '/lib/Database.php';
 require APP_PATH . '/lib/Router.php';
 require APP_PATH . '/lib/Auth.php';
+require APP_PATH . '/lib/Variants.php';
 require APP_PATH . '/lib/Cart.php';
 require APP_PATH . '/lib/Coupons.php';
 require APP_PATH . '/lib/Shipping.php';

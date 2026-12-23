@@ -13,6 +13,11 @@ $name = tr($p, 'name');
 $href = url('/producto/' . $p['slug'] . '/');
 $ratingCount = (int) ($p['rating_count'] ?? 0);
 $ratingAvg = (float) ($p['rating_avg'] ?? 0);
+// Servicios por sesiones: valor "desde", paquetes para elegir en la ficha o coordinación por WhatsApp (ver Variants)
+$mode = $p['sale_mode'] ?? 'linea';
+$bySession = (int) ($p['sessions'] ?? 0) > 0;
+[$fromPrice, $isFrom] = Variants::from($p);
+$hasVariants = (int) ($p['variant_count'] ?? 0) > 0;
 // Etiquetas coherentes: Agotado manda; luego oferta, nuevo y pocas unidades (máximo dos)
 $labels = [];
 if (!$inStock) {
@@ -39,7 +44,7 @@ $labels = array_slice($labels, 0, 2);
     <?php endif; ?>
     <?= shop_wish_button($p, 'wish-btn pc-wish') ?>
     <img src="<?= e(media($p['image'], 'img/producto.svg')) ?>" alt="" loading="lazy" decoding="async" width="400" height="400">
-    <span class="pc-type"><?= $isService ? icon('sparkle') . e(__('Paquete')) : icon('truck') . e(__('Envío')) ?></span>
+    <span class="pc-type"><?= $isService ? icon('sparkle') . e($bySession ? __('Servicio') : __('Paquete')) : icon('truck') . e(__('Envío')) ?></span>
   </div>
   <div class="body">
     <?php if ($cat = tr($p, 'category_name')): ?><span class="cat"><?= e($cat) ?></span><?php endif; ?>
@@ -48,10 +53,18 @@ $labels = array_slice($labels, 0, 2);
       <div class="pc-rating"><?= shop_stars($ratingAvg) ?><span class="pc-rating-n"><?= e('(' . $ratingCount . ')') ?></span></div>
     <?php endif; ?>
     <div class="price">
-      <span class="now"><?= money($p['price']) ?></span>
-      <?php if ($discount): ?><s class="before"><span class="sr-only"><?= e(__('Antes:')) ?> </span><?= money($p['compare_price']) ?></s><?php endif; ?>
+      <?php if ($mode === 'consultar'): ?>
+        <span class="now pc-ask"><?= e(__('Consultar valor')) ?></span>
+      <?php elseif ($isFrom): ?>
+        <span class="now"><small class="pc-from"><?= e(__('Desde')) ?></small> <?= money($fromPrice) ?></span>
+      <?php else: ?>
+        <span class="now"><?= money($p['price']) ?><?php if ($bySession): ?> <small class="pc-from"><?= e(__('/ sesión')) ?></small><?php endif; ?></span>
+      <?php endif; ?>
+      <?php if ($discount && !$isFrom && $mode !== 'consultar'): ?><s class="before"><span class="sr-only"><?= e(__('Antes:')) ?> </span><?= money($p['compare_price']) ?></s><?php endif; ?>
     </div>
-    <?php if ($inStock): ?>
+    <?php if ($mode !== 'linea' || ($hasVariants && $inStock)): ?>
+      <div class="add-form"><a class="btn btn-sm pc-add<?= $mode !== 'linea' ? ' btn-outline' : '' ?>" href="<?= e($href) ?>" aria-label="<?= e(($mode !== 'linea' ? __('Ver detalles') : __('Ver opciones')) . ': ' . $name) ?>"><span><?= e($mode !== 'linea' ? __('Ver detalles') : __('Ver opciones')) ?></span> <?= icon('arrow-right') ?></a></div>
+    <?php elseif ($inStock): ?>
       <form class="add-form" action="<?= e(url('/carrito/agregar/')) ?>" method="post" data-add-to-cart>
         <?= csrf_field() ?>
         <input type="hidden" name="producto" value="<?= (int) $p['id'] ?>">

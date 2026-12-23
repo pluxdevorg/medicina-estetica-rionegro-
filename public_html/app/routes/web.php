@@ -14,6 +14,7 @@ $router->get('/', function () {
         'team' => Content::team(),
         'testimonials' => Content::testimonials(),
         'featuredProducts' => Content::products(['featured' => 1], 4),
+        'vip' => Content::vipCard(),
         'meta' => [
             'title' => setting_l('home_seo_title'),
             'description' => setting_l('home_meta_description') ?: __('Medicina estética, antienvejecimiento y longevidad en Rionegro, Antioquia. Tratamientos faciales, corporales, capilares, láser y rejuvenecimiento íntimo con la Dra. Natalia Elejalde.'),
@@ -279,10 +280,13 @@ $router->get('/sitemap.xml', function () {
     }
     if (setting('shop_enabled', '1') === '1') {
         $urls[] = ['/tienda/', '0.9'];
+        if (Content::vipCard()) {
+            $urls[] = ['/tarjeta-vip/', '0.8'];
+        }
         foreach (db()->fetchAll('SELECT slug FROM product_categories WHERE is_active = 1') as $c) {
             $urls[] = ['/tienda/categoria/' . $c['slug'] . '/', '0.6'];
         }
-        foreach (db()->fetchAll('SELECT slug FROM products WHERE is_active = 1') as $p) {
+        foreach (db()->fetchAll('SELECT slug FROM products WHERE is_active = 1 AND parent_id IS NULL AND COALESCE(sku, \'\') <> ?', [Content::VIP_SKU]) as $p) {
             $urls[] = ['/producto/' . $p['slug'] . '/', '0.7'];
         }
     }

@@ -3,6 +3,7 @@
  * Catálogo de la tienda: búsqueda, tipo, filtros (en la URL, funcionan sin JS), orden y paginación.
  * En móvil los filtros y el orden van en un panel deslizable; en escritorio, en la barra lateral.
  * @var ?array $category
+ * @var ?array $vip  Tarjeta VIP (sección propia)
  * @var array $categories
  * @var array $products
  * @var array $filters
@@ -34,7 +35,7 @@ $link = function (array $changes = [], ?string $path = null) use ($current, $bas
     }
     return url($path ?? $basePath) . ($params ? '?' . http_build_query($params) : '') . '#catalogo';
 };
-$countBase = ['category_id' => $filters['category_id'], 'q' => $filters['q']];
+$countBase = ['category_id' => $filters['category_id'], 'q' => $filters['q'], 'exclude' => $filters['exclude'] ?? null];
 $typeCounts = [
     '' => Content::countProducts($countBase),
     'servicios' => Content::countProducts($countBase + ['type' => 'servicio']),
@@ -82,6 +83,8 @@ $resultsLabel = $filters['tipo'] === 'servicios'
 <?= shop_texts() ?>
 <?= render_partial('shop/_hero', ['category' => $category]) ?>
 
+<?php if (!empty($vip) && !$category): ?><?php partial('vip-band', ['card' => $vip]); ?><?php endif; ?>
+
 <section class="section shop-section" id="catalogo">
   <div class="container">
     <?php if ($notice = setting('shop_notice')): ?>
@@ -99,7 +102,7 @@ $resultsLabel = $filters['tipo'] === 'servicios'
     <nav class="shop-types" aria-label="<?= e(__('Tipo')) ?>">
       <?php foreach ([
           '' => [__('Todo'), 'grid', ''],
-          'servicios' => [__('Servicios'), 'sparkle', __('Paquetes de tratamientos que redimes en el consultorio')],
+          'servicios' => [__('Servicios'), 'sparkle', __('Tratamientos por sesión o en paquete, en el consultorio')],
           'productos' => [__('Productos'), 'bag', __('Cuidado en casa, envío a toda Colombia')],
       ] as $key => [$label, $ico, $desc]): ?>
         <?php $on = $filters['tipo'] === $key; ?>

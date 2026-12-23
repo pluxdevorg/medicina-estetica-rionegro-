@@ -155,7 +155,7 @@ final class Content
     {
         if ($withCounts && in_array($type, ['servicio', 'fisico'], true)) {
             return db()->fetchAll(
-                'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.product_type = :t) AS product_count
+                'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.parent_id IS NULL AND p.product_type = :t) AS product_count
                  FROM product_categories c
                  WHERE c.is_active = 1
                    AND EXISTS (SELECT 1 FROM products p2 WHERE p2.category_id = c.id AND p2.is_active = 1 AND p2.product_type = :t2)
@@ -167,7 +167,7 @@ final class Content
             return db()->fetchAll('SELECT * FROM product_categories WHERE is_active = 1 ORDER BY sort_order, name');
         }
         return db()->fetchAll(
-            'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS product_count
+            'SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.parent_id IS NULL) AS product_count
              FROM product_categories c WHERE c.is_active = 1 ORDER BY c.sort_order, c.name'
         );
     }
@@ -228,9 +228,16 @@ final class Content
         return '(CASE WHEN ' . self::saleActiveSql($a) . " THEN $a.sale_price ELSE $a.price END)";
     }
 
+    /** Precio con el que un servicio aparece en el catálogo: el menor entre sus opciones de 1 sesión (ordenar y filtrar). */
+    public static function listPriceSql(string $a = 'p'): string
+    {
+        $price = self::effectivePriceSql($a);
+        return "LEAST($price, COALESCE((SELECT MIN(v.price) FROM products v WHERE v.parent_id = $a.id AND v.is_active = 1 AND v.sessions = 1), $price))";
+    }
+
     /**
-     * Productos activos con precio efectivo.
-     * Filtros: category_id, type ('servicio'|'fisico'), q, featured, exclude (id o lista), ids (lista),
+     * Productos activos con precio efectivo (los paquetes y opciones de un servicio no salen sueltos: ver Variants).
+     * Filtros: category_id, treatment_id, type ('servicio'|'fisico'), q, featured, exclude (id o lista), ids (lista),
      * on_sale, in_stock, brand, price_min, price_max (sobre el precio efectivo).
      * sort: precio-asc | precio-desc | nuevos | nombre | vendidos | valorados | ofertas | (vacío = destacados)
      */
@@ -238,10 +245,11 @@ final class Content
     {
         [$where, $params] = self::productFilters($filters);
         $price = self::effectivePriceSql('p');
+        $listPrice = self::listPriceSql('p');
         $sort = (string) ($filters['sort'] ?? '');
         $order = match ($sort) {
-            'precio-asc'  => "$price ASC, p.id DESC",
-            'precio-desc' => "$price DESC, p.id DESC",
+            'precio-asc'  => "$listPrice ASC, p.id DESC",
+            'precio-desc' => "$listPrice DESC, p.id DESC",
             'nuevos'      => 'p.created_at DESC, p.id DESC',
             'nombre'      => 'p.name ASC',
             'vendidos'    => 'sold DESC, p.is_featured DESC, p.sort_order ASC',
@@ -253,12 +261,12 @@ final class Content
         if ($sort === 'vendidos') {
             // Unidades vendidas en pedidos que no se cancelaron ni tuvieron el pago rechazado
             $extra = ", (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id
-                        WHERE oi.product_id = p.id AND o.status <> 'cancelado' AND o.payment_status <> 'rechazado') AS sold";
+                        WHERE (oi.product_id = p.id OR oi.product_id IN (SELECT v.id FROM products v WHERE v.parent_id = p.id)) AND o.status <> 'cancelado' AND o.payment_status <> 'rechazado') AS sold";
         } elseif ($sort === 'ofertas') {
             $extra = ', ' . self::saleActiveSql('p') . ' AS on_sale_now';
         }
         $rows = db()->fetchAll(
-            'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug' . $extra . '
+            'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug, ' . Variants::listColumns('p') . $extra . '
              FROM products p LEFT JOIN product_categories c ON c.id = p.category_id
              WHERE ' . $where . ' ORDER BY ' . $order . ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
             $params
@@ -274,8 +282,12 @@ final class Content
 
     private static function productFilters(array $filters): array
     {
-        $where = ['p.is_active = 1'];
+        $where = ['p.is_active = 1', 'p.parent_id IS NULL'];
         $params = [];
+        if (!empty($filters['treatment_id'])) {
+            $where[] = 'p.treatment_id = :treat';
+            $params['treat'] = (int) $filters['treatment_id'];
+        }
         if (!empty($filters['category_id'])) {
             $where[] = 'p.category_id = :cat';
             $params['cat'] = (int) $filters['category_id'];
@@ -325,11 +337,11 @@ final class Content
             $params['brand'] = trim((string) $filters['brand']);
         }
         if (isset($filters['price_min']) && is_numeric($filters['price_min'])) {
-            $where[] = self::effectivePriceSql('p') . ' >= :pmin';
+            $where[] = self::listPriceSql('p') . ' >= :pmin';
             $params['pmin'] = (float) $filters['price_min'];
         }
         if (isset($filters['price_max']) && is_numeric($filters['price_max'])) {
-            $where[] = self::effectivePriceSql('p') . ' <= :pmax';
+            $where[] = self::listPriceSql('p') . ' <= :pmax';
             $params['pmax'] = (float) $filters['price_max'];
         }
         return [implode(' AND ', $where), $params];
@@ -346,20 +358,49 @@ final class Content
         return $row ? self::priced($row) : null;
     }
 
-    /** Un producto activo por id (con precio efectivo) o null. */
+    /** Un producto activo por id (con precio efectivo) o null. No incluye paquetes u opciones sueltos. */
     public static function productById(int $id): ?array
     {
-        $row = db()->fetch('SELECT * FROM products WHERE id = ? AND is_active = 1', [$id]);
+        $row = db()->fetch('SELECT * FROM products WHERE id = ? AND is_active = 1 AND parent_id IS NULL', [$id]);
         return $row ? self::priced($row) : null;
+    }
+
+    /**
+     * Productos que SÍ se pueden comprar en línea (incluye paquetes y opciones), con precio efectivo y el nombre
+     * completo para el carrito. Un paquete depende de su servicio: si se oculta o pasa a WhatsApp, deja de venderse.
+     */
+    public static function sellable(array $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        if (!$ids) {
+            return [];
+        }
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $rows = db()->fetchAll(
+            "SELECT p.* FROM products p LEFT JOIN products s ON s.id = p.parent_id
+             WHERE p.id IN ($in) AND p.is_active = 1 AND COALESCE(s.is_active, 1) = 1 AND COALESCE(s.sale_mode, p.sale_mode) = 'linea'",
+            $ids
+        );
+        return array_map(fn ($r) => Variants::forCart(self::priced($r)), $rows);
     }
 
     /** Productos vinculados a un tratamiento (para su página), con precio efectivo. */
     public static function productsForTreatment(int $treatmentId, int $limit = 4): array
     {
-        return self::pricedAll(db()->fetchAll(
-            'SELECT * FROM products WHERE is_active = 1 AND treatment_id = ? ORDER BY sort_order LIMIT ' . (int) $limit,
-            [$treatmentId]
-        ));
+        return self::products(['treatment_id' => $treatmentId], $limit);
+    }
+
+    /** Referencia del producto que alimenta la sección "Tarjeta VIP" (precio, texto y foto se editan en el panel → Servicios). */
+    public const VIP_SKU = 'TARJETA-VIP';
+
+    /** La Tarjeta VIP (con precio efectivo) o null si la tienda o la tarjeta están ocultas. */
+    public static function vipCard(): ?array
+    {
+        if (setting('shop_enabled', '1') !== '1') {
+            return null;
+        }
+        $row = db()->fetch('SELECT * FROM products WHERE sku = ? AND is_active = 1 AND parent_id IS NULL', [self::VIP_SKU]);
+        return $row ? self::priced($row) : null;
     }
 
     /** Marcas con productos activos (opcionalmente de un tipo: 'servicio' | 'fisico'). */
@@ -379,7 +420,7 @@ final class Content
     {
         unset($filters['price_min'], $filters['price_max']);
         [$where, $params] = self::productFilters($filters);
-        $price = self::effectivePriceSql('p');
+        $price = self::listPriceSql('p');
         $row = db()->fetch("SELECT MIN($price) AS min_price, MAX($price) AS max_price FROM products p WHERE $where", $params);
         return ['min' => (float) ($row['min_price'] ?? 0), 'max' => (float) ($row['max_price'] ?? 0)];
     }
@@ -387,7 +428,8 @@ final class Content
     /** ¿Producto nuevo? (creado hace menos de 30 días) */
     public static function isNew(array $product): bool
     {
-        return !empty($product['created_at']) && strtotime((string) $product['created_at']) > time() - 30 * 86400;
+        // Los servicios por sesiones no llevan la etiqueta: la lista completa entró a la vez
+        return (int) ($product['sessions'] ?? 0) === 0 && !empty($product['created_at']) && strtotime((string) $product['created_at']) > time() - 30 * 86400;
     }
 
     /** ¿Quedan pocas unidades? (maneja inventario, hay existencias y están dentro del umbral de Ajustes) */

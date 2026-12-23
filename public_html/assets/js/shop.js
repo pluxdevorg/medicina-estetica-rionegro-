@@ -216,6 +216,46 @@
     });
   });
 
+  /* ================================================================ Ficha: opciones y paquetes de un servicio */
+  $$('[data-pv]').forEach(function (pv) {
+    var pick = $('[data-pv-option]', pv);
+    var sets = $$('[data-pv-set]', pv);
+    function put(sel, text) {
+      $$(sel).forEach(function (el) { el.textContent = text; });
+    }
+    function price() {
+      var r = $('input[name=producto]:checked', pv);
+      if (!r) { return; }
+      var before = r.getAttribute('data-before');
+      put('[data-pv-now]', r.getAttribute('data-price'));
+      put('[data-pv-before]', before);
+      put('[data-pv-save]', r.getAttribute('data-save'));
+      $$('[data-pv-before]').forEach(function (el) { el.closest('s').hidden = !before; });
+      $$('[data-pv-save]').forEach(function (el) { el.hidden = !before; });
+    }
+    // Con varias opciones se muestra una a la vez; se conserva la cantidad de sesiones elegida
+    function option(no) {
+      var old = $('input[name=producto]:checked', pv);
+      var index = old ? $$('input[name=producto]', old.closest('[data-pv-set]')).indexOf(old) : 0;
+      sets.forEach(function (set) {
+        var on = set.getAttribute('data-pv-set') === no;
+        set.hidden = !on;
+        if (on && (!old || old.closest('[data-pv-set]') !== set)) {
+          var radios = $$('input[name=producto]', set);
+          (radios[index] || radios[0]).checked = true;
+        }
+      });
+      price();
+    }
+    if (pick) {
+      $('[data-pv-pick]', pv).hidden = false;
+      pick.addEventListener('change', function () { option(pick.value); });
+      option(pick.value);
+    }
+    pv.addEventListener('change', function (e) { if (e.target.name === 'producto') { price(); } });
+    price();
+  });
+
   /* ================================================================ Ficha: barra fija de compra (móvil) */
   (function () {
     var bar = $('[data-pd-sticky]');

@@ -152,7 +152,23 @@ $jsText = [
           </li>
           <li><a class="nav-link <?= is_active_path('/blog/') ? 'is-active' : '' ?>" href="<?= e(url('/blog/')) ?>"><?= e(__('Blog')) ?></a></li>
           <?php if ($shopEnabled): ?>
-            <li><a class="nav-link <?= (is_active_path('/tienda/') || is_active_path('/producto/')) ? 'is-active' : '' ?>" href="<?= e(url('/tienda/')) ?>"><?= e(__('Tienda')) ?></a></li>
+            <?php $vipMenu = (function () { try { return Content::vipCard(); } catch (Throwable $e) { return null; } })(); ?>
+            <?php $shopActive = is_active_path('/tienda/') || is_active_path('/producto/') || is_active_path('/tarjeta-vip/'); ?>
+            <?php if ($vipMenu): ?>
+              <li class="has-dropdown">
+                <a class="nav-link <?= $shopActive ? 'is-active' : '' ?>" href="<?= e(url('/tienda/')) ?>"><?= e(__('Tienda')) ?> <?= icon('chevron-down') ?></a>
+                <button class="submenu-toggle" type="button" data-submenu-toggle aria-expanded="false" aria-controls="submenu-tienda" aria-label="<?= e(__('Tienda')) ?>"><?= icon('chevron-down') ?></button>
+                <ul class="dropdown" id="submenu-tienda">
+                  <li><a href="<?= e(url('/tienda/')) ?>"><?= e(__('Toda la tienda')) ?></a></li>
+                  <li><a href="<?= e(url('/tienda/?tipo=servicios')) ?>#catalogo"><?= e(__('Servicios')) ?></a></li>
+                  <li><a href="<?= e(url('/tienda/?tipo=productos')) ?>#catalogo"><?= e(__('Productos')) ?></a></li>
+                  <li class="divider" role="separator"></li>
+                  <li><a href="<?= e(url('/tarjeta-vip/')) ?>"><?= e(tr($vipMenu, 'name')) ?></a></li>
+                </ul>
+              </li>
+            <?php else: ?>
+              <li><a class="nav-link <?= $shopActive ? 'is-active' : '' ?>" href="<?= e(url('/tienda/')) ?>"><?= e(__('Tienda')) ?></a></li>
+            <?php endif; ?>
           <?php endif; ?>
           <li><a class="nav-link <?= is_active_path('/contacto-medicina-estetica-rionegro/') ? 'is-active' : '' ?>" href="<?= e(url('/contacto-medicina-estetica-rionegro/')) ?>"><?= e(__('Contacto')) ?></a></li>
           <li><a class="nav-link" href="<?= e(url($user ? '/mi-cuenta/' : '/mi-cuenta/ingresar/')) ?>"><?= e($user ? __('Mi cuenta') : __('Ingresar')) ?></a></li>
@@ -239,6 +255,7 @@ $jsText = [
             <?php foreach (Content::productCategories() as $pc): ?>
               <li><a href="<?= e(url('/tienda/categoria/' . $pc['slug'] . '/')) ?>"><?= e(tr($pc, 'name')) ?></a></li>
             <?php endforeach; ?>
+            <?php if (!empty($vipMenu)): ?><li><a href="<?= e(url('/tarjeta-vip/')) ?>"><?= e(tr($vipMenu, 'name')) ?></a></li><?php endif; ?>
             <li><a href="<?= e(url('/envios/')) ?>"><?= e(__('Envíos y entregas')) ?></a></li>
             <li><a href="<?= e(url('/favoritos/')) ?>"><?= e(__('Mis favoritos')) ?></a></li>
           <?php endif; ?>

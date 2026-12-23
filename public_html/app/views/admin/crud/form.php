@@ -140,6 +140,10 @@ $renderField = function (string $name, array $f) use ($row, $gallery, $fieldErro
                 echo '</div></fieldset>';
             }
             break;
+        case 'variants':
+            // Tabla de opciones (filas) y paquetes (columnas) de un servicio: ver lib/Variants.php
+            echo render_partial('admin/crud/variants', ['name' => $name, 'label' => $f['label'], 'rows' => Variants::editorRows($row)]);
+            break;
         case 'gallery':
             echo '<label class="field-label" for="' . e($id) . '">' . e($f['label']) . '</label><div class="gallery-field">';
             foreach ($gallery[$name] ?? [] as $img) {

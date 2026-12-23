@@ -5,7 +5,7 @@
  * basta con añadir la columna en la base de datos y declararlo aquí.
  *
  * Tipos de campo: text, email, number, money, textarea, html, select,
- * checkbox, checkboxes, image, gallery, datetime, password, slug.
+ * checkbox, checkboxes, image, gallery, datetime, password, slug, variants (opciones y paquetes).
  *
  * Opciones de cada sección:
  *   'nav'       => ['group' => ventas|catalogo|marketing|sitio|config, 'label' => texto corto del menú, 'order' => n, 'sub' => bool]
@@ -13,6 +13,8 @@
  *   'subtitle'  => fn (array $row): string   línea gris bajo el nombre en el listado (texto plano)
  *   'sections'  => ['Nombre del grupo' => ['help' => '…', 'collapsed' => bool]]   tarjetas del formulario
  *   'validate'  => fn (array $data, ?array $old): array   errores ['campo' => 'mensaje'] (no se guarda si hay alguno)
+ *   'parent'    => columna              la fila se edita dentro de otra de la misma tabla (paquetes de un servicio)
+ *   'after_duplicate' => fn (int $id, int $newId)   copia lo que depende del registro
  *   'duplicate' => true                    muestra "Duplicar" (copia oculta con URL y referencia nuevas)
  *   'bulk'      => ['on' => 'Mostrar', 'off' => 'Ocultar']   textos de las acciones en lote sobre is_active
  *
@@ -91,6 +93,7 @@ $stockCell = function ($value, array $row): string {
 // Productos físicos y servicios (paquetes) comparten la tabla `products`; cada sección se filtra con 'scope'.
 $productBase = [
     'order' => 'sort_order, name',
+    'parent' => 'parent_id',
     'search' => ['name', 'sku', 'brand'],
     'timestamps' => true,
     'duplicate' => true,
@@ -149,7 +152,7 @@ $productBase = [
         return $errors;
     },
     'can_delete' => function ($row) {
-        $used = (int) db()->fetchColumn('SELECT COUNT(*) FROM order_items WHERE product_id = ?', [$row['id']]);
+        $used = (int) db()->fetchColumn('SELECT COUNT(*) FROM order_items WHERE product_id IN (SELECT id FROM products WHERE id = ? OR parent_id = ?)', [$row['id'], $row['id']]);
         return $used ? '“' . $row['name'] . '” ya tiene pedidos. Mejor ocúltalo para conservar el historial.' : null;
     },
 ];
@@ -210,6 +213,13 @@ $serviceFields['stock']['list']['label'] = 'Cupos';
 $serviceFields['short_description']['help'] = 'Una o dos frases: qué incluye y cuántas sesiones.';
 $serviceFields['description_html']['help'] = 'Qué incluye, duración de cada sesión, recomendaciones…';
 unset($serviceFields['brand'], $serviceFields['weight_grams']);
+$serviceFields['name']['help'] = 'Ej: Skin Luminous. Las sesiones y los paquetes se escriben abajo, en “Precio”.';
+$serviceFields['price']['label'] = 'Precio de 1 sesión';
+$serviceFields['price']['help'] = 'Si el servicio tiene varias opciones, este es el de la primera.';
+$serviceFields['sale_price']['help'] = 'Opcional. Se aplica solo a 1 sesión de la primera opción; los paquetes conservan su valor.';
+$serviceFields['sale_mode'] = ['label' => 'Cómo se vende', 'type' => 'select', 'options' => Variants::MODES, 'default' => 'linea', 'required' => true, 'group' => 'Precio',
+    'help' => 'Para vender en línea un servicio con varios valores, cada uno debe tener su nombre.'];
+$serviceFields['variants'] = ['label' => 'Opciones y paquetes', 'type' => 'variants', 'group' => 'Precio'];
 unset($serviceFields);
 
 return [
@@ -231,8 +241,22 @@ return [
         'singular' => 'servicio',
         'icon' => 'gift',
         'nav' => ['group' => 'catalogo', 'label' => 'Servicios', 'order' => 20],
-        'scope' => ['product_type' => 'servicio'],
+        'scope' => ['product_type' => 'servicio', 'parent_id' => null],
         'fields' => $productFields['servicio'],
+        'subtitle' => fn ($row) => implode(' · ', array_filter([
+            $row['sku'] ? 'Ref. ' . $row['sku'] : '', $categoryName($row['category_id']),
+            ['whatsapp' => 'Por WhatsApp', 'consultar' => 'Valor a consultar'][$row['sale_mode']] ?? '',
+        ])),
+        'filters' => [
+            'venta' => ['label' => 'Venta', 'options' => ['linea' => 'En línea', 'whatsapp' => 'Por WhatsApp', 'nombres' => 'Falta nombrar sus opciones'], 'sql' => [
+                'linea' => "sale_mode = 'linea'",
+                'whatsapp' => "sale_mode <> 'linea'",
+                'nombres' => Variants::pendingSql('products'),
+            ]],
+        ] + $productBase['filters'],
+        'validate' => fn (array $data, ?array $old) => ($productBase['validate'])($data, $old) + Variants::validate($data),
+        'after_save' => fn (int $id) => Variants::save($id),
+        'after_duplicate' => fn (int $id, int $newId) => Variants::copy($id, $newId),
         'sections' => ['Inventario' => ['help' => 'Solo si quieres limitar cuántos paquetes se pueden vender.']] + $productBase['sections'],
     ] + $productBase,
 
@@ -253,14 +277,14 @@ return [
             'slug' => ['label' => 'URL amigable', 'type' => 'slug', 'max' => 150, 'source' => 'name'],
             'description' => ['label' => 'Descripción', 'type' => 'textarea'],
             'products_count' => ['label' => 'Productos', 'type' => 'number', 'list_only' => true, 'list' => ['label' => 'Productos', 'sort' => false],
-                'cell' => fn ($v, $row) => e((string) (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE category_id = ?', [$row['id']]))],
+                'cell' => fn ($v, $row) => e((string) (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE parent_id IS NULL AND category_id = ?', [$row['id']]))],
             'sort_order' => ['label' => 'Orden', 'type' => 'number', 'default' => 0, 'width' => 'half', 'list' => ['priority' => 2], 'help' => 'Los números menores aparecen primero.'],
             'is_active' => ['label' => 'Visible', 'type' => 'checkbox', 'default' => 1, 'width' => 'half', 'list' => true],
             'name_en' => ['label' => 'Nombre en inglés', 'type' => 'text', 'max' => 150, 'group' => 'Versión en inglés'],
             'description_en' => ['label' => 'Descripción en inglés', 'type' => 'textarea', 'group' => 'Versión en inglés'],
         ],
         'can_delete' => function ($row) {
-            $n = (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE category_id = ?', [$row['id']]);
+            $n = (int) db()->fetchColumn('SELECT COUNT(*) FROM products WHERE parent_id IS NULL AND category_id = ?', [$row['id']]);
             return $n ? "La categoría “{$row['name']}” tiene $n productos. Muévelos a otra categoría antes de eliminarla." : null;
         },
     ],
@@ -338,7 +362,7 @@ return [
             'applies_ids' => ['label' => 'Elige cuáles', 'type' => 'idlist', 'group' => 'A qué aplica', 'switch' => 'applies_to', 'nullable' => true,
                 'groups' => [
                     'categories' => ['label' => 'Categorías incluidas', 'options' => $productCategories],
-                    'products' => ['label' => 'Productos y servicios incluidos', 'options' => fn () => array_column(db()->fetchAll("SELECT id, CONCAT(name, IF(product_type = 'servicio', ' (servicio)', ''), IF(is_active = 0, ' · oculto', '')) AS label FROM products ORDER BY product_type, name"), 'label', 'id')],
+                    'products' => ['label' => 'Productos y servicios incluidos', 'options' => fn () => array_column(db()->fetchAll("SELECT id, CONCAT(name, IF(product_type = 'servicio', ' (servicio)', ''), IF(is_active = 0, ' · oculto', '')) AS label FROM products WHERE parent_id IS NULL ORDER BY product_type, name"), 'label', 'id')],
                 ]],
             'exclude_sale_items' => ['label' => 'No aplicar a productos que ya están en oferta', 'type' => 'checkbox', 'group' => 'A qué aplica', 'help' => 'Evita sumar el cupón a una rebaja (oferta vigente o “precio antes”).'],
             'min_subtotal' => ['label' => 'Compra mínima', 'type' => 'money', 'default' => 0, 'width' => 'third', 'group' => 'Condiciones', 'help' => '0 = sin mínimo.'],

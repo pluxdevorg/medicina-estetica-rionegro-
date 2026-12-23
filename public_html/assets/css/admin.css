@@ -655,3 +655,20 @@ details.form-section[open] > summary { margin-bottom: 18px; padding-bottom: 12px
 .tx-note.is-warn { color: #8a5d00; font-weight: 500; }
 input:disabled { background: var(--fondo); color: var(--gris); cursor: not-allowed; }
 @media (max-width: 760px) { .table-cards td[data-label="Estado"] > div { text-align: right; } }
+
+/* Opciones y paquetes de un servicio */
+.variants { min-width: 0; }
+.variants .help { display: block; margin-bottom: 10px; }
+.variants-table input { width: 100%; min-width: 110px; }
+.variants-table td:first-child { min-width: 210px; }
+.variants-table td { vertical-align: top; }
+.variants-table .is-en { margin-top: 6px; font-size: 13px; }
+.variants-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.variants-actions .btn { white-space: normal; max-width: 100%; }
+@media (max-width: 760px) {
+  .variants-table thead { display: none; }
+  .variants-table, .variants-table tbody, .variants-table tr, .variants-table td { display: block; }
+  .variants-table tr { border: 1px solid var(--borde); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; }
+  .variants-table td { border: 0; padding: 6px 0; }
+  .variants-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--gris); }
+}

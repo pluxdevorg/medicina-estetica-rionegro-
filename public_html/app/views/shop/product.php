@@ -12,17 +12,35 @@
  * @var array $reviewSummary ['avg','count','dist']
  * @var array $canReview [bool, ?motivo]
  * @var ?array $userReview
+ * @var array $options    opciones y paquetes del servicio (Variants::options)
+ * @var int $selectedId   combinación elegida (?opcion=)
  */
 require_once APP_PATH . '/views/shop/_ui.php';
 shop_assets();
 $p = $product;
-$discount = Content::discountPercent($p);
+$options = $options ?? [];
+$bySession = (int) $p['sessions'] > 0;
+$mode = $p['sale_mode'];
+$sellable = $mode === 'linea';
+$rowCount = array_sum(array_map(fn ($o) => count($o['rows']), $options));
+$unnamed = Variants::unnamed($options);          // hay valores sin decir a qué corresponden: solo "Desde"
+$unitPrices = array_map(fn ($o) => (float) $o['rows'][0]['price'], $options);
+$fromPrice = $unitPrices ? min($unitPrices) : (float) $p['price'];
+$selected = $p;
+foreach ($sellable ? $options : [] as $o) {
+    foreach ($o['rows'] as $r) {
+        if ((int) $r['id'] === ($selectedId ?? 0)) {
+            $selected = $r;
+        }
+    }
+}
+$discount = Content::discountPercent($selected);
 $inStock = Content::inStock($p);
 $max = Cart::maxQuantity($p);
 $isService = $p['product_type'] === 'servicio';
 $name = tr($p, 'name');
 $images = $images ?: [null];
-$savingsValue = $discount ? (float) $p['compare_price'] - (float) $p['price'] : 0;
+$savingsValue = $discount ? (float) $selected['compare_price'] - (float) $selected['price'] : 0;
 $sum = $reviewSummary ?? ['avg' => 0, 'count' => 0, 'dist' => []];
 [$can, $cantReason] = $canReview ?? [false, null];
 $user = auth_user();
@@ -39,12 +57,15 @@ $schema = [
     'offers' => array_filter([
         '@type' => 'Offer',
         'priceCurrency' => 'COP',
-        'price' => number_format((float) $p['price'], 0, '.', ''),
+        'price' => number_format($fromPrice, 0, '.', ''),
         'priceValidUntil' => !empty($p['sale_ends_at']) ? date('Y-m-d', strtotime($p['sale_ends_at'])) : null,
         'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         'url' => absolute_url('/producto/' . $p['slug'] . '/'),
     ]),
 ];
+if ($mode === 'consultar') {
+    unset($schema['offers']);
+}
 if ($sum['count'] > 0) {
     $schema['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $sum['avg'], 'reviewCount' => $sum['count']];
 }
@@ -98,10 +119,14 @@ $oldRating = (int) old('calificacion', 0);
         <?php endif; ?>
 
         <div class="pd-price">
-          <span class="now"><?= money($p['price']) ?></span>
-          <?php if ($discount): ?>
-            <s class="before"><span class="sr-only"><?= e(__('Antes:')) ?> </span><?= money($p['compare_price']) ?></s>
-            <span class="pd-save"><?= e(__('Ahorras {monto} ({n}%)', ['monto' => money($savingsValue), 'n' => $discount])) ?></span>
+          <?php if ($mode === 'consultar'): ?>
+            <span class="now"><?= e(__('Consultar valor')) ?></span>
+          <?php elseif (!$sellable && count($options) > 1): ?>
+            <span class="now"><small class="pd-from"><?= e(__('Desde')) ?></small> <?= money($fromPrice) ?></span>
+          <?php else: ?>
+            <span class="now" data-pv-now><?= money($selected['price']) ?></span>
+            <s class="before"<?= $discount ? '' : ' hidden' ?>><span class="sr-only"><?= e(__('Antes:')) ?> </span><span data-pv-before><?= $discount ? money($selected['compare_price']) : '' ?></span></s>
+            <span class="pd-save" data-pv-save<?= $discount ? '' : ' hidden' ?>><?= $discount ? e(__('Ahorras {monto} ({n}%)', ['monto' => money($savingsValue), 'n' => $discount])) : '' ?></span>
           <?php endif; ?>
         </div>
         <?php if (!empty($p['on_sale']) && !empty($p['sale_ends_at'])): ?>
@@ -111,7 +136,7 @@ $oldRating = (int) old('calificacion', 0);
         <?php if (tr($p, 'short_description')): ?><p class="pd-lead"><?= nl2br(e(tr($p, 'short_description'))) ?></p><?php endif; ?>
 
         <?php if ($isService): ?>
-          <p class="stock-line is-service"><span class="dot"></span><?= e(__('Paquete de tratamiento · se redime en el consultorio')) ?></p>
+          <p class="stock-line is-service"><span class="dot"></span><?= e($bySession ? __('Servicio · se realiza en el consultorio') : __('Paquete de tratamiento · se redime en el consultorio')) ?></p>
         <?php elseif (!$inStock): ?>
           <p class="stock-line is-out"><span class="dot"></span><?= e(__('Agotado por ahora')) ?></p>
         <?php elseif (Content::lowStock($p)): ?>
@@ -120,10 +145,21 @@ $oldRating = (int) old('calificacion', 0);
           <p class="stock-line"><span class="dot"></span><?= e(__('Disponible · listo para despachar')) ?></p>
         <?php endif; ?>
 
-        <?php if ($inStock): ?>
+        <?php if (!$sellable): ?>
+          <?php if ($mode === 'whatsapp' && $rowCount > 1 && !$unnamed): ?>
+            <?= render_partial('shop/_options', ['options' => $options, 'selected' => 0, 'buy' => false]) ?>
+          <?php elseif ($mode === 'whatsapp' && $unnamed): ?>
+            <p class="pv-note"><?= icon('sparkle') ?><span><?= e(__('Este servicio tiene varios valores según lo que necesites. Escríbenos y te confirmamos el tuyo antes de agendar.')) ?></span></p>
+          <?php endif; ?>
+          <a class="btn btn-whatsapp btn-lg btn-block" href="<?= e(whatsapp_link(__('¡Hola! Quiero información y agendar {producto}.', ['producto' => $name]))) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e(__('Agendar por WhatsApp')) ?></a>
+        <?php elseif ($inStock): ?>
           <form class="pd-buy" id="pd-buy" action="<?= e(url('/carrito/agregar/')) ?>" method="post" data-add-to-cart data-pd-buy>
             <?= csrf_field() ?>
-            <input type="hidden" name="producto" value="<?= (int) $p['id'] ?>">
+            <?php if ($rowCount > 1): ?>
+              <?= render_partial('shop/_options', ['options' => $options, 'selected' => (int) $selected['id'], 'buy' => true]) ?>
+            <?php else: ?>
+              <input type="hidden" name="producto" value="<?= (int) $p['id'] ?>">
+            <?php endif; ?>
             <div class="pd-buy-row">
               <div class="qty" data-qty>
                 <button type="button" data-qty-minus aria-label="<?= e(__('Restar')) ?>"><?= icon('minus') ?></button>
@@ -154,14 +190,14 @@ $oldRating = (int) old('calificacion', 0);
 
         <ul class="pd-trust">
           <?php if ($isService): ?>
-            <li><?= icon('calendar') ?><span><?= e(__('Agenda tus sesiones por WhatsApp después de la compra')) ?></span></li>
-            <li><?= icon('shield') ?><span><?= e(__('Incluye valoración médica con la Dra. Natalia Elejalde')) ?></span></li>
+            <?php if ($sellable): ?><li><?= icon('calendar') ?><span><?= e(__('Agenda tus sesiones por WhatsApp después de la compra')) ?></span></li><?php endif; ?>
+            <li><?= icon('shield') ?><span><?= e($bySession ? __('La Dra. Natalia Elejalde valora tu caso antes de iniciar') : __('Incluye valoración médica con la Dra. Natalia Elejalde')) ?></span></li>
             <li><?= icon('store') ?><span><?= e(__('Se redime en el consultorio de Rionegro: no requiere envío')) ?></span></li>
           <?php else: ?>
             <li><?= icon('truck') ?><span><?= e(__('Envíos a toda Colombia')) ?><?= $freeFrom > 0 ? ' · ' . e(__('gratis desde {monto}', ['monto' => money($freeFrom)])) : '' ?></span></li>
             <?php if ($pickup): ?><li><?= icon('store') ?><span><?= e(__('Recoge gratis en el consultorio (Rionegro)')) ?></span></li><?php endif; ?>
           <?php endif; ?>
-          <li><?= icon('lock') ?><span><?= e(Wompi::enabled() ? __('Pago seguro con tarjeta, PSE, Nequi o transferencia') : __('Pago seguro por transferencia o al coordinar por WhatsApp')) ?></span></li>
+          <?php if ($sellable): ?><li><?= icon('lock') ?><span><?= e(Wompi::enabled() ? __('Pago seguro con tarjeta, PSE, Nequi o transferencia') : __('Pago seguro por transferencia o al coordinar por WhatsApp')) ?></span></li><?php endif; ?>
           <?php if ($treatment): ?><li><?= icon('sparkle') ?><span><?= e(__('Tratamiento relacionado:')) ?> <a href="<?= e(url('/' . $treatment['slug'] . '/')) ?>"><?= e(tr($treatment, 'title')) ?></a></span></li><?php endif; ?>
           <?php if ($p['sku']): ?><li class="muted small"><?= icon('tag') ?><span><?= e(__('Ref:')) ?> <?= e($p['sku']) ?></span></li><?php endif; ?>
         </ul>
@@ -274,11 +310,11 @@ $oldRating = (int) old('calificacion', 0);
 </section>
 <?php endif; ?>
 
-<?php if ($inStock): ?>
+<?php if ($inStock && $sellable): ?>
   <div class="pd-sticky" data-pd-sticky aria-hidden="true">
     <div class="pd-sticky-price">
       <span class="pd-sticky-name"><?= e($name) ?></span>
-      <span class="now"><?= money($p['price']) ?></span><?php if ($discount): ?> <s class="before"><?= money($p['compare_price']) ?></s><?php endif; ?>
+      <span class="now" data-pv-now><?= money($selected['price']) ?></span> <s class="before"<?= $discount ? '' : ' hidden' ?>><span data-pv-before><?= $discount ? money($selected['compare_price']) : '' ?></span></s>
     </div>
     <button class="btn pd-sticky-btn" type="submit" form="pd-buy" tabindex="-1"><?= icon('bag') ?> <?= e(__('Agregar')) ?></button>
   </div>

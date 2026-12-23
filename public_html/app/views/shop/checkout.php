@@ -120,7 +120,7 @@ $totalPickup = money($summaryPickup['total']);
               <?php foreach ($s['lines'] as $line): $p = $line['product']; ?>
                 <li class="mini-line">
                   <span class="mini-img"><img src="<?= e(media($p['image'], 'img/producto.svg')) ?>" alt="" width="56" height="56" loading="lazy"><span class="mini-qty"><?= (int) $line['quantity'] ?></span></span>
-                  <span><?= e(tr($p, 'name')) ?><span class="qty-badge"><?= e($p['product_type'] === 'servicio' ? __('Paquete') : __('Producto')) ?> · <?= money($p['price']) ?></span></span>
+                  <span><?= e(tr($p, 'name')) ?><span class="qty-badge"><?= e($p['product_type'] === 'servicio' ? __('Servicio') : __('Producto')) ?> · <?= money($p['price']) ?></span></span>
                   <strong><?= money($line['line_total']) ?></strong>
                 </li>
               <?php endforeach; ?>

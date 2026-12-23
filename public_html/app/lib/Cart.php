@@ -71,7 +71,7 @@ final class Cart
 
     private static function product(int $id): ?array
     {
-        return Content::productById($id);
+        return Content::sellable([$id])[0] ?? null;
     }
 
     /**
@@ -91,9 +91,7 @@ final class Cart
 
         if ($items) {
             $ids = array_map('intval', array_keys($items));
-            $placeholders = implode(',', array_fill(0, count($ids), '?'));
-            $products = Content::pricedAll(db()->fetchAll("SELECT * FROM products WHERE is_active = 1 AND id IN ($placeholders)", $ids));
-            $byId = array_column($products, null, 'id');
+            $byId = array_column(Content::sellable($ids), null, 'id');
             foreach ($items as $id => $qty) {
                 $product = $byId[$id] ?? null;
                 if (!$product) {

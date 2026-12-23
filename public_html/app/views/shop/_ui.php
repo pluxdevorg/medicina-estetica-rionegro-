@@ -95,7 +95,7 @@ if (!function_exists('shop_assets')) {
             'maxReached' => __('Solo hay {n} unidades disponibles.'),
             'itemsOne' => __('1 producto'),
             'itemsMany' => __('{n} productos'),
-            'package' => __('Paquete'),
+            'package' => __('Servicio'),
             'quoting' => __('Calculando…'),
             'quoteZone' => __('Zona: {zona}'),
             'quoteNoCod' => __('Para este destino no hay pago contra entrega.'),

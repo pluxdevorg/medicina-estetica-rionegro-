@@ -64,7 +64,7 @@ $shopEnabled = setting('shop_enabled', '1') === '1';
       <?php endif; ?>
       <div class="btn-row">
         <?php if ($shopEnabled): ?>
-          <a class="btn" href="<?= e(url('/tienda/categoria/paquetes/')) ?>"><?= e(__('Ver paquetes')) ?></a>
+          <a class="btn" href="<?= e(url('/tienda/?tipo=servicios')) ?>#catalogo"><?= e(__('Ver servicios y paquetes')) ?></a>
         <?php else: ?>
           <a class="btn" href="<?= e(url('/contacto-medicina-estetica-rionegro/')) ?>"><?= e(__('Agenda ahora')) ?></a>
         <?php endif; ?>
@@ -90,6 +90,7 @@ $shopEnabled = setting('shop_enabled', '1') === '1';
     </div>
     <div class="text-center mt-4"><a class="btn btn-outline" href="<?= e(url('/tienda/')) ?>"><?= e(__('Ver toda la tienda')) ?></a></div>
   </div>
+  <?php if (!empty($vip)): ?><?php partial('vip-band', ['card' => $vip]); ?><?php endif; ?>
 </section>
 <?php endif; ?>
 

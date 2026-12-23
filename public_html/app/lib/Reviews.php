@@ -50,8 +50,8 @@ final class Reviews
     public static function hasPurchased(array $user, int $productId): bool
     {
         $sql = "SELECT COUNT(*) FROM order_items oi JOIN orders o ON o.id = oi.order_id
-                WHERE oi.product_id = ? AND o.payment_status = 'aprobado' AND (o.user_id = ?";
-        $params = [$productId, (int) $user['id']];
+                WHERE oi.product_id IN (SELECT id FROM products WHERE id = ? OR parent_id = ?) AND o.payment_status = 'aprobado' AND (o.user_id = ?";
+        $params = [$productId, $productId, (int) $user['id']];
         if (!empty($user['email_verified_at'])) {
             $sql .= ' OR o.customer_email = ?';
             $params[] = mb_strtolower((string) $user['email']);

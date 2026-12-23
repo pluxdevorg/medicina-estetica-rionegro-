@@ -176,13 +176,48 @@
     if (v.indexOf(',') !== -1) { v = v.replace(/\./g, '').replace(',', '.'); } else if (/^\d{1,3}(\.\d{3})+$/.test(v)) { v = v.replace(/\./g, ''); }
     return parseFloat(v);
   }
-  $$('[data-money]').forEach(function (input) {
+  function moneyInput(input) {
     input.addEventListener('blur', function () {
       var raw = input.value.trim();
       if (raw === '' || raw.indexOf(',') !== -1) { return; }
       var digits = raw.replace(/\./g, '');
       if (/^\d+$/.test(digits)) { input.value = Number(digits).toLocaleString('es-CO'); }
       input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+  $$('[data-money]').forEach(moneyInput);
+
+  // Opciones y paquetes de un servicio
+  $$('[data-variants]').forEach(function (box) {
+    var body = box.querySelector('[data-variant-body]');
+    var next = 0;
+    box.addEventListener('click', function (e) {
+      var remove = e.target.closest('[data-variant-remove]');
+      if (remove) {
+        remove.closest('[data-variant-row]').remove();
+        body.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+      if (e.target.closest('[data-variant-add]')) {
+        next += 1;
+        body.insertAdjacentHTML('beforeend', box.querySelector('[data-variant-template]').innerHTML.replace(/__N__/g, 'n' + next));
+        var row = body.lastElementChild;
+        $$('[data-money]', row).forEach(moneyInput);
+        row.querySelector('input').focus();
+        return;
+      }
+      if (e.target.closest('[data-variant-fill]')) {
+        $$('[data-variant-row]', body).forEach(function (r) {
+          var unit = parseMoney((r.querySelector('[data-unit]') || document.getElementById('f-price')).value);
+          if (isNaN(unit) || unit <= 0) { return; }
+          $$('[data-pack]', r).forEach(function (input) {
+            if (input.value.trim() !== '') { return; }
+            var value = Math.round(unit * Number(input.getAttribute('data-pack')) * (100 - Number(input.getAttribute('data-off'))) / 100);
+            input.value = value.toLocaleString('es-CO');
+          });
+        });
+        body.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     });
   });
 

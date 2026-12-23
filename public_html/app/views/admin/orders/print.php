@@ -10,7 +10,7 @@ $units = array_sum(array_map(fn ($i) => (int) $i['quantity'], $items));
 $deliveryText = match ($o['delivery_method']) {
     'envio' => 'Envío a domicilio',
     'recoger' => 'Recoge en el consultorio',
-    default => 'Paquete de tratamiento (sin envío)',
+    default => 'Servicio en el consultorio (sin envío)',
 };
 ?><!DOCTYPE html>
 <html lang="es-CO">
@@ -68,7 +68,7 @@ $deliveryText = match ($o['delivery_method']) {
       <?php foreach ($items as $it): ?>
         <tr>
           <td class="ps-check"><span class="ps-box-check"></span></td>
-          <td><?= e($it['product_name']) ?><?= $it['product_type'] === 'servicio' ? ' <small>(paquete de tratamiento)</small>' : '' ?></td>
+          <td><?= e($it['product_name']) ?><?= $it['product_type'] === 'servicio' ? ' <small>(servicio)</small>' : '' ?></td>
           <td><?= e($it['sku'] ?: '—') ?></td>
           <td class="num"><strong><?= (int) $it['quantity'] ?></strong></td>
           <td class="num"><?= money($it['line_total']) ?></td>

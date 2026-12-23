@@ -91,6 +91,7 @@ Natalia Elejalde/
     ├── correcciones-ortografia.sql ← SOLO si ya habías importado seed.sql antes de las correcciones de ortografía
     ├── nuevos-servicios.sql ← SOLO si ya habías importado seed.sql antes de agregar INPURE, Liftera 2.0 y Lipo AI
     ├── servicios-diciembre-2026.sql ← SOLO si ya habías importado seed.sql antes de agregar Radiesse, Sculptra, HArmonyCa, RedTouch, Exosomas y PN/PDRN (se puede repetir sin daño)
+    ├── tienda-valores-2026.sql ← SOLO si ya tenías la base instalada antes de los valores 2026, los paquetes por sesiones y la Tarjeta VIP (ANTES de subir los archivos)
     ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
     ├── actualizacion-cuentas.sql ← SOLO si ya habías importado schema.sql antes del ingreso con código/Google y el consentimiento de ofertas (ejecutar una vez)
@@ -143,6 +144,8 @@ te falten, en este orden (phpMyAdmin → tu base → **Importar**), `actualizaci
 4. **`actualizacion-wompi.sql`**: historial de transacciones y vencimiento de los pagos. Se puede repetir sin daño.
 5. `servicios-diciembre-2026.sql`: agrega los servicios de diciembre de 2026 y la ficha nueva de Liftera 2.0.
    Sube también la carpeta `uploads/servicios/`. Se puede repetir sin daño y no toca lo que ya editaste en el panel.
+6. **`tienda-valores-2026.sql`** (después de la anterior y ANTES de subir los archivos): valores de los
+   procedimientos 2026, paquetes de 4, 6 y 10 sesiones y Tarjeta VIP. Oculta los paquetes de ejemplo. Se puede repetir sin daño.
 
 `actualizacion-tienda.sql` se puede ejecutar de nuevo sin daño: revisa antes qué ya existe y no repite ni
 borra nada. Solo ten en cuenta que, si **no hay ninguna zona de envío**, vuelve a crear las seis zonas de
@@ -502,6 +505,33 @@ separa *En oferta ahora*, *Oferta programada* y *Sin oferta*.
 **Pantalla de ofertas:** **Marketing → Ofertas** lista todo agrupado en *En oferta ahora*, *Programadas (aún no
 empiezan)*, *Vencidas (ya se cobra el precio normal)* y *Sin efecto*, con el botón **Quitar** y el lápiz para
 editar.
+
+---
+
+## 5e-2. Servicios por sesiones, paquetes y Tarjeta VIP
+
+Panel → **Servicios**. Cada procedimiento es una sola ficha en la tienda; el cliente elige ahí cuántas sesiones
+compra. En **Precio**:
+
+- **Precio de 1 sesión**: el valor suelto.
+- **Opciones y paquetes**: una fila por cada valor distinto del servicio (zona, tamaño, cantidad…) y una columna
+  por paquete (4, 6 y 10 sesiones). Una casilla vacía significa que ese paquete no se ofrece. *Calcular paquetes
+  vacíos* los llena con −15 %, −20 % y −25 %. El cliente ve cuánto ahorra frente a comprar las sesiones por separado.
+- **Cómo se vende**:
+  - *Se compra en línea*: va al carrito y a los medios de pago.
+  - *Muestra el valor y se coordina por WhatsApp*: enseña el valor (o “Desde…”), pero no se puede pagar en la tienda.
+  - *Sin valor visible*: “Consultar valor”.
+
+Un servicio con varios valores solo se puede vender en línea cuando **cada valor tiene nombre**: así nadie paga sin
+saber qué compra. El escritorio avisa cuántos faltan (filtro *Venta → Falta nombrar sus opciones*).
+
+Los pedidos guardan el nombre completo (“Skin Luminous · 6 sesiones”). Un cupón para un servicio cubre también sus
+paquetes; las ofertas programadas solo rebajan la sesión suelta.
+
+**Tarjeta VIP**: tiene su propia sección en `/tarjeta-vip/`, con una franja en la tienda y en el inicio y un enlace en
+el menú *Tienda*. Se edita en Servicios → *Tarjeta VIP* (no cambies su referencia `TARJETA-VIP`): lo que escribas en
+*Descripción completa* aparece como “Qué incluye”, y al elegir *Se compra en línea* sale el botón de compra. Si la
+ocultas, desaparece toda la sección.
 
 ---
 

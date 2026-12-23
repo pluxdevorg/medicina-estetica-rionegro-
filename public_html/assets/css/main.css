@@ -248,15 +248,15 @@ ul { padding-left: 1.2em; }
 .logo img { height: 74px; width: auto; transition: height var(--transicion); }
 
 .nav { display: flex; align-items: center; gap: 6px; }
-.nav > ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px; }
+.nav > ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 2px; }
 .nav > ul > li { position: relative; }
 .nav a.nav-link {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 10px 14px; font-size: 14.5px; font-weight: 400; color: var(--morado);
+  padding: 10px 10px; font-size: 14.5px; font-weight: 400; color: var(--morado);
   position: relative; white-space: nowrap;
 }
 .nav a.nav-link::after {
-  content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 1px;
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 1px;
   background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--transicion);
 }
 .nav a.nav-link:hover::after, .nav a.nav-link.is-active::after { transform: scaleX(1); }
@@ -289,7 +289,7 @@ ul { padding-left: 1.2em; }
 .cart-count.bump { animation: bump .4s ease; }
 @keyframes bump { 50% { transform: scale(1.35); } }
 
-.header .btn-contact { padding: 11px 26px; margin-left: 10px; background: transparent; color: var(--morado); border-color: var(--morado); }
+.header .btn-contact { padding: 11px 22px; margin-left: 10px; background: transparent; color: var(--morado); border-color: var(--morado); }
 .header .btn-contact:hover { background: var(--rosa); border-color: var(--rosa); color: #fff; }
 .has-transparent-header .header:not(.is-stuck) .btn-contact { color: #fff; border-color: rgba(255,255,255,.9); }
 .has-transparent-header .header:not(.is-stuck) .btn-contact:hover { background: #fff; color: var(--morado); }
@@ -891,8 +891,8 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 /* Responsive ------------------------------------------------------------------ */
 /* Pantallas medianas: el menú y el botón "Contáctanos" caben en una línea con menos espacio entre enlaces */
 @media (max-width: 1260px) {
-  .nav a.nav-link { padding-left: 11px; padding-right: 11px; }
-  .nav a.nav-link::after { left: 11px; right: 11px; }
+  .nav a.nav-link { padding-left: 9px; padding-right: 9px; }
+  .nav a.nav-link::after { left: 9px; right: 9px; }
 }
 
 @media (max-width: 1180px) {
