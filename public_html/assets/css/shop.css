@@ -198,6 +198,16 @@ label.pv-row:hover { border-color: var(--rosa); }
 .vip-hero-price s { color: var(--gris); margin-left: 8px; }
 .vip-hero .vip-card { max-width: 460px; justify-self: center; transform: rotate(-4deg); }
 .vip-benefits { max-width: 760px; margin: 0 auto; }
+.vip-blocks { display: grid; gap: 20px; }
+.vip-block { min-width: 0; padding: 24px 26px; border-radius: var(--radio); background: var(--crema); }
+.vip-block h3 { font-size: 1.3rem; margin: 0 0 10px; }
+.vip-block p { margin: 0; }
+.vip-block ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vip-block li { position: relative; padding-left: 20px; }
+.vip-block li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: var(--rosa); }
+.vip-block ul + p { margin-top: 12px; font-size: 13.5px; }
+.vip-terms { text-align: center; margin: 28px 0 0; }
+@media (min-width: 761px) { .vip-blocks { grid-template-columns: 1fr 1fr; } }
 .vip-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
 .vip-steps li { text-align: center; }
 .vip-step-n { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--rosa-claro); color: var(--morado); font-family: var(--font-titulos); font-size: 20px; margin-bottom: 12px; }

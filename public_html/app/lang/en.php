@@ -1145,6 +1145,7 @@ return [
     'Tengo una pregunta' => 'I have a question',
     'Quiero mi tarjeta' => 'I want my card',
     'Qué incluye' => 'What it includes',
+    'Lee los términos y condiciones de la tarjeta' => 'Read the card’s terms and conditions (in Spanish)',
     'Cómo obtenerla' => 'How to get it',
     'Toda la tienda' => 'The whole store',
     'Ver servicios y paquetes' => 'See services and packages',

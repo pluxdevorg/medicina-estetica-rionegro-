@@ -393,6 +393,9 @@ final class Content
     /** Referencia del producto que alimenta la sección "Tarjeta VIP" (precio, texto y foto se editan en el panel → Servicios). */
     public const VIP_SKU = 'TARJETA-VIP';
 
+    /** Página (panel → Páginas) con los términos de la Tarjeta VIP; el enlace sale solo si está publicada. */
+    public const VIP_TERMS = 'terminos-tarjeta-vip';
+
     /** La Tarjeta VIP (con precio efectivo) o null si la tienda o la tarjeta están ocultas. */
     public static function vipCard(): ?array
     {

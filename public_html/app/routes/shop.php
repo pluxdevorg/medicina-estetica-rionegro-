@@ -127,6 +127,7 @@ $router->get('/tarjeta-vip/', function () {
     }
     return view('shop/vip', [
         'card' => $card,
+        'terms' => Content::page(Content::VIP_TERMS),
         'meta' => [
             'title' => tr($card, 'seo_title') ?: tr($card, 'name'),
             'description' => tr($card, 'meta_description') ?: excerpt(tr($card, 'short_description'), 158),

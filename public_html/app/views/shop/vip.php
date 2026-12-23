@@ -1,7 +1,8 @@
 <?php
 /**
  * Sección de la Tarjeta VIP. Precio, texto, beneficios y foto se editan en el panel → Servicios → Tarjeta VIP.
- * "Qué incluye" solo aparece cuando la descripción completa tiene contenido.
+ * "Qué incluye" solo aparece cuando la descripción completa tiene contenido: cada subtítulo (T1) es una tarjeta.
+ * @var ?array $terms  página con los términos de la tarjeta
  * @var array $card  Content::vipCard()
  */
 require_once APP_PATH . '/views/shop/_ui.php';
@@ -11,6 +12,9 @@ $mode = $card['sale_mode'];
 $off = Content::discountPercent($card);
 $sellable = $mode === 'linea' && Content::inStock($card);
 $benefits = trim(tr($card, 'description_html'));
+// Se separa por subtítulos; el texto antes del primero (si lo hay) queda como introducción
+$blocks = preg_split('/(?=<h3\b)/', $benefits, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+$intro = $blocks && !str_starts_with($blocks[0], '<h3') ? array_shift($blocks) : '';
 $waAsk = whatsapp_link(__('¡Hola! Quiero conocer la {producto}: qué incluye y cómo la obtengo.', ['producto' => $name]));
 $steps = $sellable
     ? [[__('Compra tu tarjeta'), __('Agrégala al carrito y paga por los medios disponibles en la tienda.')],
@@ -53,9 +57,13 @@ $steps = $sellable
 
 <?php if ($benefits !== ''): ?>
 <section class="section">
-  <div class="container container-narrow">
+  <div class="container">
     <div class="section-head"><h2><?= e(__('Qué incluye')) ?></h2></div>
-    <div class="prose vip-benefits"><?= $benefits ?></div>
+    <?php if (trim($intro) !== ''): ?><div class="prose vip-benefits"><?= $intro ?></div><?php endif; ?>
+    <?php if ($blocks): ?>
+      <div class="vip-blocks"><?php foreach ($blocks as $block): ?><div class="vip-block"><?= $block ?></div><?php endforeach; ?></div>
+    <?php endif; ?>
+    <?php if ($terms): ?><p class="vip-terms"><a href="<?= e(url('/' . $terms['slug'] . '/')) ?>"><?= e(__('Lee los términos y condiciones de la tarjeta')) ?></a></p><?php endif; ?>
   </div>
 </section>
 <?php endif; ?>

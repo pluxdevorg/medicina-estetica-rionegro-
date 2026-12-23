@@ -92,6 +92,7 @@ Natalia Elejalde/
     ├── nuevos-servicios.sql ← SOLO si ya habías importado seed.sql antes de agregar INPURE, Liftera 2.0 y Lipo AI
     ├── servicios-diciembre-2026.sql ← SOLO si ya habías importado seed.sql antes de agregar Radiesse, Sculptra, HArmonyCa, RedTouch, Exosomas y PN/PDRN (se puede repetir sin daño)
     ├── tienda-valores-2026.sql ← SOLO si ya tenías la base instalada antes de los valores 2026, los paquetes por sesiones y la Tarjeta VIP (ANTES de subir los archivos)
+    ├── tarjeta-vip-2027.sql ← precio, beneficios y términos de la Tarjeta VIP 2027. NO importar en el sitio público hasta que los apruebe la asesoría jurídica
     ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
     ├── actualizacion-cuentas.sql ← SOLO si ya habías importado schema.sql antes del ingreso con código/Google y el consentimiento de ofertas (ejecutar una vez)
@@ -530,8 +531,9 @@ paquetes; las ofertas programadas solo rebajan la sesión suelta.
 
 **Tarjeta VIP**: tiene su propia sección en `/tarjeta-vip/`, con una franja en la tienda y en el inicio y un enlace en
 el menú *Tienda*. Se edita en Servicios → *Tarjeta VIP* (no cambies su referencia `TARJETA-VIP`): lo que escribas en
-*Descripción completa* aparece como “Qué incluye”, y al elegir *Se compra en línea* sale el botón de compra. Si la
+*Descripción completa* aparece como “Qué incluye” (cada subtítulo T1 es una tarjeta), y al elegir *Se compra en línea* sale el botón de compra. Si la
 ocultas, desaparece toda la sección.
+Los términos de la tarjeta son la página `terminos-tarjeta-vip` (panel → **Páginas**): el enlace sale solo si está publicada.
 
 ---
 
