@@ -682,6 +682,8 @@ Reemplaza todo el contenido actual por el de ese día.
 
 ## 7c. Pruebas automáticas
 
+Informe de la última auditoría: `docs/auditoria-2026-12.md`.
+
 `bash tests/todo.sh` ataca una copia local (pagos, cuentas, permisos, inyecciones). Ver `tests/README.md`.
 
 ## 8. Seguridad incluida
