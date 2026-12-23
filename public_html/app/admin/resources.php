@@ -607,9 +607,10 @@ return [
             'email' => ['label' => 'Correo', 'type' => 'email', 'required' => true, 'unique' => true, 'lowercase' => true, 'width' => 'half',
                 'unique_message' => 'Ese correo ya pertenece a otra cuenta (puede ser un cliente de la tienda). Usa un correo distinto para el administrador.'],
             'phone' => ['label' => 'Celular', 'type' => 'text', 'max' => 40, 'width' => 'half', 'list' => ['priority' => 2]],
-            'password' => ['label' => 'Contraseña', 'type' => 'password', 'column' => 'password_hash', 'width' => 'half', 'help' => 'Mínimo 8 caracteres. Al editar, déjala vacía para no cambiarla.'],
+            'password' => ['label' => 'Contraseña', 'type' => 'password', 'column' => 'password_hash', 'width' => 'half', 'min' => 10, 'help' => 'Mínimo 10 caracteres. Al editar, déjala vacía para no cambiarla. Al cambiarla se cierran las sesiones abiertas de esa persona.'],
             'last_login_at' => ['label' => 'Último ingreso', 'type' => 'datetime', 'list_only' => true, 'list' => ['label' => 'Último ingreso']],
         ],
+        'after_save' => fn (int $id) => Auth::keepSession($id),
         'can_delete' => function ($row) {
             if ((int) $row['id'] === (int) (auth_user()['id'] ?? 0)) {
                 return 'No puedes eliminar tu propio usuario.';

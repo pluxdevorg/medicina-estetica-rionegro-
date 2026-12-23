@@ -252,6 +252,10 @@ $router->get('/resenas-google/', function () {
     if (!hash_equals(Auth::csrfToken(), (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) {
         json_response(['ok' => false], 403);
     }
+    // Cada consulta gasta del cupo mensual de Google: una sola conexión no puede agotarlo
+    if (!Auth::throttle('grv', 30, 60)) {
+        json_response(['ok' => false], 429);
+    }
     $data = GoogleReviews::forWebsite(I18n::get());
     if (!$data) {
         json_response(['ok' => false]);

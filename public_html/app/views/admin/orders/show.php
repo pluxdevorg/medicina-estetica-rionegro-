@@ -1,4 +1,6 @@
 <?php
+// Estados que la persona está viendo: el servidor los compara antes de guardar (ver Orders::setPaymentStatus)
+$seen = '<input type="hidden" name="orig_status" value="' . e($order['status']) . '"><input type="hidden" name="orig_payment_status" value="' . e($order['payment_status']) . '">';
 /**
  * @var array $order
  * @var array $items     con image/slug del producto (si aún existe)
@@ -64,7 +66,7 @@ $deliveryText = match ($o['delivery_method']) {
     <div class="os-quick">
       <?php if ($o['payment_status'] === 'pendiente' && $o['status'] !== 'cancelado' && $o['payment_method'] !== 'wompi'): ?>
         <form method="post" action="<?= e($action) ?>" data-confirm="¿Confirmas que recibiste el pago de <?= e(money($o['total'])) ?>? El cliente recibirá un correo de pago aprobado.">
-          <?= csrf_field() ?>
+          <?= csrf_field() ?><?= $seen ?>
           <input type="hidden" name="payment_status" value="aprobado">
           <button class="btn btn-sm" type="submit"><?= icon('check-circle') ?> Marcar pago recibido</button>
         </form>
@@ -72,14 +74,14 @@ $deliveryText = match ($o['delivery_method']) {
       <?php if ($next === 'enviado' && !$o['tracking_number']): ?>
         <a class="btn btn-light btn-sm" href="#envio" data-focus="f-guia"><?= icon('truck') ?> Registrar guía y pasar a “Enviado”</a>
         <form method="post" action="<?= e($action) ?>" data-confirm="¿Marcar como enviado SIN número de guía? El cliente recibirá el aviso sin enlace de rastreo.">
-          <?= csrf_field() ?>
+          <?= csrf_field() ?><?= $seen ?>
           <input type="hidden" name="status" value="enviado">
           <input type="hidden" name="notificar" value="1">
           <button class="btn-link small" type="submit">Marcar enviado sin guía</button>
         </form>
       <?php elseif ($next): ?>
         <form method="post" action="<?= e($action) ?>">
-          <?= csrf_field() ?>
+          <?= csrf_field() ?><?= $seen ?>
           <input type="hidden" name="status" value="<?= e($next) ?>">
           <input type="hidden" name="notificar" value="1">
           <button class="btn btn-light btn-sm" type="submit" title="Se avisa al cliente por correo"><?= icon('arrow-right') ?> Pasar a “<?= e(Orders::STATUSES[$next]) ?>”</button>
@@ -183,7 +185,7 @@ $deliveryText = match ($o['delivery_method']) {
     <section class="panel">
       <h2 class="panel-title">Gestionar pedido</h2>
       <form class="form" action="<?= e($action) ?>" method="post">
-        <?= csrf_field() ?>
+        <?= csrf_field() ?><?= $seen ?>
         <label class="field"><span>Estado del pedido</span>
           <select name="status">
             <?php foreach (Orders::STATUSES as $k => $v): ?><option value="<?= e($k) ?>" <?= $o['status'] === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>

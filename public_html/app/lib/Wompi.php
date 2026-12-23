@@ -185,7 +185,36 @@ final class Wompi
             return null;
         }
         $data = self::apiGet('/transactions/' . rawurlencode($id), $timeout);
-        return is_array($data) && isset($data['id'], $data['status']) ? $data : null;
+        if (!is_array($data) || !isset($data['id'], $data['status']) || (string) $data['id'] !== $id) {
+            return null;
+        }
+        return self::isOurs($data, $timeout) ? $data : null;
+    }
+
+    /**
+     * ¿El dinero entró a NUESTRO comercio? El ID llega en la URL de regreso y lo puede escribir cualquiera: sin esto,
+     * alguien con su propia cuenta de Wompi podría pagarse a sí mismo con la referencia de un pedido y darlo por pagado.
+     */
+    private static function isOurs(array $tx, int $timeout): bool
+    {
+        $merchant = is_array($tx['merchant'] ?? null) ? $tx['merchant'] : [];
+        foreach (['public_key', 'id'] as $field) {
+            if (is_string($merchant[$field] ?? null) && str_starts_with($merchant[$field], 'pub_')) {
+                $ours = hash_equals(self::key('public'), $merchant[$field]);
+                if (!$ours) {
+                    log_error('Wompi: transacción de OTRO comercio rechazada', ['tx' => $tx['id'], 'reference' => mb_substr((string) ($tx['reference'] ?? ''), 0, 80)]);
+                }
+                return $ours;
+            }
+        }
+        // Sin el dato del comercio: se busca entre las transacciones que Wompi lista para nuestra llave privada
+        foreach (self::findByReference((string) ($tx['reference'] ?? ''), $timeout) ?? [] as $own) {
+            if (($own['id'] ?? null) === $tx['id']) {
+                return true;
+            }
+        }
+        log_error('Wompi: no se pudo confirmar a qué comercio pertenece la transacción; se espera la notificación firmada', ['tx' => $tx['id']]);
+        return false;
     }
 
     /**
@@ -283,7 +312,8 @@ final class Wompi
         $secret = self::key('events');
         $props = $event['signature']['properties'] ?? null;
         $checksum = $event['signature']['checksum'] ?? null;
-        if ($secret === '' || !is_array($props) || !is_string($checksum) || !isset($event['timestamp'])) {
+        if ($secret === '' || !is_array($props) || !is_string($checksum) || !is_scalar($event['timestamp'] ?? null) || !is_array($event['data'] ?? null)
+            || array_filter($props, fn ($p) => !is_string($p))) {
             return false;
         }
         $concat = '';

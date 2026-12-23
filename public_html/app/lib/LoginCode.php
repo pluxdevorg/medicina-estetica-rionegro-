@@ -25,9 +25,10 @@ final class LoginCode
 
     /**
      * Genera y envía un código. Devuelve 'sent', 'cooldown' o 'limit'.
-     * La respuesta no depende de si el correo tiene cuenta.
+     * La respuesta no depende de si el correo tiene cuenta. Con $isAdmin no se envía ningún código (el generado no
+     * lo conoce nadie): el correo explica que esa cuenta entra con su contraseña.
      */
-    public static function issue(string $email): string
+    public static function issue(string $email, bool $isAdmin = false): string
     {
         db()->delete('login_codes', 'created_at < :d', ['d' => date('Y-m-d H:i:s', time() - 86400)]);
         if (self::cooldown($email) > 0) {
@@ -50,6 +51,10 @@ final class LoginCode
             'expires_at' => date('Y-m-d H:i:s', time() + self::TTL_MINUTES * 60),
             'created_at' => now(),
         ]);
+        if ($isAdmin) {
+            Mailer::sendTemplate($email, 'Ingreso al panel administrativo', 'admin-access');
+            return 'sent';
+        }
         Mailer::sendTemplate($email, __('Tu código para ingresar: {code}', ['code' => $code]), 'login-code', ['code' => $code, 'minutes' => self::TTL_MINUTES]);
         return 'sent';
     }

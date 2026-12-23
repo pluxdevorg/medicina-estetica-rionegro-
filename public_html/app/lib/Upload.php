@@ -8,6 +8,7 @@ final class Upload
 {
     private const MAX_BYTES = 8 * 1024 * 1024;
     private const MAX_WIDTH = 1600;
+    private const MAX_PIXELS = 40_000_000; // Una imagen de pocos KB puede ocupar gigas al abrirla
     private const TYPES = [
         IMAGETYPE_JPEG => 'jpg',
         IMAGETYPE_PNG  => 'png',
@@ -33,6 +34,9 @@ final class Upload
         $info = @getimagesize($file['tmp_name']);
         if (!$info || !isset(self::TYPES[$info[2]])) {
             throw new RuntimeException('Solo se permiten imágenes JPG, PNG, WEBP o GIF.');
+        }
+        if ($info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > self::MAX_PIXELS) {
+            throw new RuntimeException('La imagen es demasiado grande (máximo 40 megapíxeles). Redúcela antes de subirla.');
         }
         $ext = self::TYPES[$info[2]];
         $base = slugify(pathinfo((string) $file['name'], PATHINFO_FILENAME));

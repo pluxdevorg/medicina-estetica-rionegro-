@@ -395,8 +395,8 @@ final class AdminCrud
                         if (!$old) {
                             $error = 'Escribe una contraseña para el nuevo usuario.';
                         }
-                    } elseif (mb_strlen($raw) < 8) {
-                        $error = 'La contraseña debe tener al menos 8 caracteres.';
+                    } elseif ($problem = password_problem($raw, (int) ($field['min'] ?? 8))) {
+                        $error = $problem;
                     } else {
                         $data[$column] = password_hash($raw, PASSWORD_DEFAULT);
                     }
@@ -521,6 +521,7 @@ final class AdminCrud
         }
 
         $this->saveGalleries($id);
+        $this->audit($old ? 'editar' : 'crear', $data + ($old ?? []), $id, $old ? array_keys(array_filter($data, fn ($v, $k) => $k !== 'updated_at' && (string) $v !== (string) ($old[$k] ?? ''), ARRAY_FILTER_USE_BOTH)) : []);
         if (isset($this->res['after_save'])) {
             ($this->res['after_save'])($id, $data);
         }
@@ -592,6 +593,7 @@ final class AdminCrud
             }
         }
         db()->delete($this->res['table'], 'id = :id', ['id' => $id]);
+        $this->audit('eliminar', $row, $id);
         foreach ($this->res['fields'] as $name => $field) {
             $column = $field['column'] ?? $name;
             if ($field['type'] === 'image' && !empty($row[$column])) {
@@ -626,6 +628,7 @@ final class AdminCrud
         }
         db()->update($this->res['table'], $data, 'id = :id', ['id' => $id]);
         $label = $row['name'] ?? $row['title'] ?? $row['code'] ?? ('#' . $id);
+        $this->audit('editar', $row, $id, [$col['label'] . ' → ' . ($value ? 'sí' : 'no')]);
         $message = '“' . $label . '”: ' . $col['label'] . ' → ' . ($value ? 'sí' : 'no') . '.';
         if (wants_json()) {
             json_response(['ok' => true, 'value' => $value, 'message' => $message]);
@@ -658,9 +661,11 @@ final class AdminCrud
             }
             $n = db()->update($this->res['table'], $data, $idSql, $params);
             $labels = $this->res['bulk'] ?? ['on' => 'Mostrar', 'off' => 'Ocultar'];
+            Audit::log('editar', $this->res['title'] . ': ' . ($action === 'mostrar' ? $labels['on'] : $labels['off']) . ' (' . $n . '), ids ' . implode(',', $ids));
             flash('success', ($action === 'mostrar' ? $labels['on'] : $labels['off']) . ': ' . $n . ' ' . ($n === 1 ? 'registro actualizado' : 'registros actualizados') . '.');
         } elseif (in_array($action, ['oferta', 'quitar_oferta'], true) && !empty($this->res['bulk_offers'])) {
             $this->bulkOffer($action, $idSql, $params);
+            Audit::log('oferta', $this->res['title'] . ': ' . ($action === 'oferta' ? 'aplicó una oferta del ' . mb_substr((string) input('oferta_pct'), 0, 6) . ' %' : 'quitó la oferta') . ', ids ' . implode(',', $ids));
         } elseif ($action === 'eliminar') {
             $rows = db()->fetchAll('SELECT * FROM ' . $this->res['table'] . ' WHERE ' . $idSql, $params);
             $deleted = 0;
@@ -798,6 +803,14 @@ final class AdminCrud
     }
 
     // ------------------------------------------------------------- Utilidades
+
+    /** Deja en el registro de actividad qué se creó, cambió o eliminó (solo nombres de campos, nunca claves). */
+    private function audit(string $action, array $row, int $id, array $changed = []): void
+    {
+        $label = $row['name'] ?? $row['title'] ?? $row['code'] ?? '';
+        $names = array_map(fn ($c) => match ($c) { 'password_hash' => 'contraseña', 'price' => 'precio ' . money($row['price']), default => $c }, $changed);
+        Audit::log($action, ucfirst($this->res['singular']) . ' #' . $id . ' “' . mb_substr((string) $label, 0, 120) . '”' . ($names ? ': ' . implode(', ', $names) : ''));
+    }
 
     /**
      * Estado de la oferta programada de un producto (fila cruda de la tabla):

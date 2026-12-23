@@ -72,6 +72,13 @@ $departments = Shipping::departments();
           <div class="acct-actions"><button class="btn btn-outline" type="submit"><?= $hasPassword ? e(__('Guardar contraseña')) : e(__('Crear contraseña')) ?></button></div>
         </div>
       </form>
+
+      <form class="acct-card" action="<?= e(url('/mi-cuenta/cerrar-sesiones/')) ?>" method="post">
+        <?= csrf_field() ?>
+        <div class="acct-card-head"><h2><?= e(__('Sesiones abiertas')) ?></h2></div>
+        <p class="sub"><?= e(__('¿Entraste desde un equipo que no es tuyo o perdiste el celular? Cierra tu sesión en todos los demás dispositivos.')) ?></p>
+        <div class="acct-actions"><button class="btn btn-outline" type="submit"><?= e(__('Cerrar las demás sesiones')) ?></button></div>
+      </form>
     </div>
   </div>
 </section>

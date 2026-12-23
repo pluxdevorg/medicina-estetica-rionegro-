@@ -38,7 +38,7 @@ $jsText = [
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.classList.add('js');</script>
+  <script nonce="<?= csp_nonce() ?>">document.documentElement.classList.add('js');</script>
   <title><?= e($title) ?></title>
   <meta name="description" content="<?= e(excerpt($description, 300)) ?>">
   <?php if (!empty($meta['robots'])): ?><meta name="robots" content="<?= e($meta['robots']) ?>"><?php endif; ?>
@@ -94,11 +94,11 @@ $jsText = [
       'sameAs' => array_values(array_filter([setting('instagram'), setting('facebook'), setting('tiktok')])),
   ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
   <?php if ($gaId): ?>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($gaId) ?>"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<?= e($gaId) ?>');</script>
+  <script nonce="<?= csp_nonce() ?>" async src="https://www.googletagmanager.com/gtag/js?id=<?= e($gaId) ?>"></script>
+  <script nonce="<?= csp_nonce() ?>">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<?= e($gaId) ?>');</script>
   <?php endif; ?>
   <?php if ($pixelId): ?>
-  <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','<?= e($pixelId) ?>');fbq('track','PageView');</script>
+  <script nonce="<?= csp_nonce() ?>">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','<?= e($pixelId) ?>');fbq('track','PageView');</script>
   <?php endif; ?>
   <?= $headExtra ?? '' ?>
 </head>
@@ -304,7 +304,7 @@ $jsText = [
   </form>
 </div>
 
-<script>window.APP = { csrf: <?= json_encode(Auth::csrfToken()) ?>, base: <?= json_encode(base_path()) ?>, lang: <?= json_encode(I18n::get()) ?>, t: <?= json_encode($jsText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> };</script>
+<script nonce="<?= csp_nonce() ?>">window.APP = { csrf: <?= json_encode(Auth::csrfToken()) ?>, base: <?= json_encode(base_path()) ?>, lang: <?= json_encode(I18n::get()) ?>, t: <?= json_encode($jsText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> };</script>
 <script src="<?= asset('js/main.js') ?>" defer></script>
 <?php if ($shopEnabled): ?>
 <?php require_once APP_PATH . '/views/shop/_ui.php'; echo shop_texts(); ?>

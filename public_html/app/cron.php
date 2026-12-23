@@ -1,6 +1,6 @@
 <?php
 /**
- * Tarea programada: vuelve a consultar en Wompi los pagos sin resolver y cancela los pedidos vencidos.
+ * Tarea programada: copia diaria de la base, y vuelve a consultar en Wompi los pagos sin resolver y cancela los pedidos vencidos.
  * Solo funciona desde el servidor (nunca desde el navegador).
  *
  * Hostinger: hPanel → Avanzado → Cron Jobs, cada 10 minutos:
@@ -20,4 +20,14 @@ if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
 $stats = Wompi::reconcile();
 Orders::expireStale();
 save_setting('last_cron_run', now());
+// Una vez al día: copia de seguridad y limpieza. Si falla, los pagos ya quedaron revisados
+$backup = null;
+try {
+    if ($backup = Backup::daily()) {
+        Backup::cleanup();
+    }
+} catch (Throwable $e) {
+    log_error('Copia de seguridad: ' . $e->getMessage());
+    echo 'No se pudo hacer la copia de seguridad: ' . $e->getMessage() . "\n";
+}
 echo now() . ' · pagos revisados: ' . $stats['revisados'] . ' · con cambios: ' . $stats['resueltos'] . ($stats['error'] ? ' · Wompi no respondió' : '') . "\n";

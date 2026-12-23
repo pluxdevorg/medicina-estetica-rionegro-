@@ -7,6 +7,10 @@ final class Auth
     private const MAX_ATTEMPTS_EMAIL = 6;  // intentos fallidos permitidos por cuenta DESDE UNA MISMA IP...
     private const MAX_ATTEMPTS_IP = 15;    // ...y en total por dirección IP (así nadie bloquea la cuenta de otra persona)...
     private const WINDOW_MINUTES = 15;     // ...dentro de esta ventana de tiempo
+    private const ATTACK_THRESHOLD = 30;   // fallos en una hora contra una cuenta desde cualquier IP: es un ataque repartido
+    private const ADMIN_IDLE_SECONDS = 4 * 3600; // el panel se cierra solo tras este tiempo sin uso
+    // Hash de una clave aleatoria que nadie conoce: iguala el tiempo de respuesta cuando la cuenta no existe
+    private const DUMMY_HASH = '$2y$10$bkukOUmFANCbOwShcifYAeHuIISzscQk/HHR06lr1pEZjzwfe4C2y';
 
     public static function user(): ?array
     {
@@ -14,11 +18,37 @@ final class Auth
         if ($user === false) {
             $id = $_SESSION['user_id'] ?? null;
             $user = $id ? db()->fetch('SELECT * FROM users WHERE id = ?', [(int) $id]) : null;
+            if ($user && !hash_equals(self::stamp($user), (string) ($_SESSION['auth_stamp'] ?? ''))) {
+                $user = null; // Cambió la contraseña o se cerraron las sesiones desde otro dispositivo
+            }
             if ($id && !$user) {
-                unset($_SESSION['user_id']);
+                unset($_SESSION['user_id'], $_SESSION['auth_stamp'], $_SESSION['orders_access']);
             }
         }
         return $user ?: null;
+    }
+
+    /** Sello de la sesión: cambia (y cierra las sesiones abiertas) si cambian la contraseña, el rol o session_version. */
+    private static function stamp(array $user): string
+    {
+        return hash('sha256', implode('|', [$user['id'], $user['role'], $user['password_hash'], (int) ($user['session_version'] ?? 0)]));
+    }
+
+    /** Tras cambiar la propia contraseña: esta sesión sigue abierta y las demás se cierran. */
+    public static function keepSession(int $userId): void
+    {
+        $user = db()->fetch('SELECT * FROM users WHERE id = ?', [$userId]);
+        if ($user && $userId === (int) ($_SESSION['user_id'] ?? 0)) {
+            session_regenerate_id(true);
+            $_SESSION['auth_stamp'] = self::stamp($user);
+        }
+    }
+
+    /** Cierra la sesión de esta cuenta en los demás dispositivos. */
+    public static function closeOtherSessions(int $userId): void
+    {
+        db()->query('UPDATE users SET session_version = session_version + 1 WHERE id = ?', [$userId]);
+        self::keepSession($userId);
     }
 
     public static function check(): bool
@@ -35,6 +65,11 @@ final class Auth
     {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
+        $_SESSION['auth_stamp'] = self::stamp($user);
+        $_SESSION['admin_seen'] = time();
+        if ($user['role'] === 'admin') {
+            Audit::log('ingreso', 'Entró al panel', $user);
+        }
         db()->update('users', ['last_login_at' => now()], 'id = :id', ['id' => (int) $user['id']]);
         // Favoritos guardados como invitado: pasan a la cuenta (contraseña, código, Google, registro y restablecimiento)
         try {
@@ -87,7 +122,8 @@ final class Auth
     {
         $fallback = ucfirst(preg_replace('/[._\-]+/', ' ', explode('@', $email)[0]) ?: 'Cliente');
         $name = mb_substr(trim($name) !== '' ? trim($name) : $fallback, 0, 150);
-        $id = db()->insert('users', [
+        try {
+            $id = db()->insert('users', [
             'name' => $name,
             'email' => $email,
             'password_hash' => '',
@@ -97,7 +133,14 @@ final class Auth
             'marketing_opt_in_at' => $marketingOptIn ? now() : null,
             'role' => 'customer',
             'created_at' => now(),
-        ]);
+            ]);
+        } catch (PDOException $e) {
+            // Dos ingresos a la vez con el mismo correo: gana el primero y ambos entran a la misma cuenta
+            if ((string) $e->getCode() === '23000' && ($existing = db()->fetch("SELECT * FROM users WHERE email = ? AND role = 'customer'", [$email]))) {
+                return $existing;
+            }
+            throw $e;
+        }
         Mailer::sendTemplate($email, __('Te damos la bienvenida a Medicina Estética Rionegro'), 'welcome', ['name' => $name]);
         return db()->fetch('SELECT * FROM users WHERE id = ?', [$id]);
     }
@@ -115,31 +158,51 @@ final class Auth
     /** Verifica credenciales con límite de intentos por IP. Devuelve el usuario o un mensaje de error. */
     public static function attempt(string $email, string $password, ?string $requiredRole = null): array|string
     {
-        $email = mb_strtolower(trim($email));
+        $email = mb_substr(mb_strtolower(trim($email)), 0, 190);
+        $tooMany = __('Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.');
         if (self::tooManyAttempts($email)) {
-            return __('Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.');
+            return $tooMany;
+        }
+        // El intento se anota ANTES de comprobar la clave y se vuelve a contar: muchas peticiones
+        // enviadas al mismo tiempo no pueden probar más claves que el límite
+        db()->insert('login_attempts', ['ip' => client_ip(), 'email' => $email, 'created_at' => now()]);
+        if (self::tooManyAttempts($email, 1)) {
+            return $tooMany;
         }
         $user = db()->fetch('SELECT * FROM users WHERE email = ?', [$email]);
-        $valid = $user && password_verify($password, $user['password_hash']);
+        $hash = $user && $user['password_hash'] !== '' ? $user['password_hash'] : self::DUMMY_HASH;
+        $valid = strlen($password) <= 200 && !str_contains($password, "\0") && password_verify($password, $hash) && $user && $hash === $user['password_hash'];
         if (!$valid || ($requiredRole !== null && $user['role'] !== $requiredRole)) {
-            db()->insert('login_attempts', ['ip' => client_ip(), 'email' => mb_substr($email, 0, 190), 'created_at' => now()]);
+            if ($user && $user['role'] === 'admin') {
+                Audit::log('ingreso_fallido', 'Contraseña incorrecta', $user);
+            }
             return __('Correo o contraseña incorrectos.');
         }
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
-            db()->update('users', ['password_hash' => password_hash($password, PASSWORD_DEFAULT)], 'id = :id', ['id' => $user['id']]);
+            $user['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+            db()->update('users', ['password_hash' => $user['password_hash']], 'id = :id', ['id' => $user['id']]);
         }
         // Solo se limpian los intentos de ESTA cuenta desde ESTA IP; el resto vence solo
         db()->delete('login_attempts', 'email = :email AND ip = :ip', ['email' => $email, 'ip' => client_ip()]);
         return $user;
     }
 
-    private static function tooManyAttempts(string $email): bool
+    /** $own = intentos de esta misma petición ya anotados (para que no cuenten contra ella). */
+    private static function tooManyAttempts(string $email, int $own = 0): bool
     {
         $since = date('Y-m-d H:i:s', time() - self::WINDOW_MINUTES * 60);
         db()->delete('login_attempts', 'created_at < :d', ['d' => date('Y-m-d H:i:s', time() - 86400)]);
         $byIp = (int) db()->fetchColumn('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND created_at >= ?', [client_ip(), $since]);
         $byEmail = (int) db()->fetchColumn('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND ip = ? AND created_at >= ?', [$email, client_ip(), $since]);
-        return $byIp >= self::MAX_ATTEMPTS_IP || $byEmail >= self::MAX_ATTEMPTS_EMAIL;
+        if ($byIp - $own >= self::MAX_ATTEMPTS_IP || $byEmail - $own >= self::MAX_ATTEMPTS_EMAIL) {
+            return true;
+        }
+        // Ataque repartido entre muchas direcciones: cada una queda con un solo intento. La persona
+        // dueña de la cuenta entra normalmente si escribe bien su clave.
+        if ($byEmail - $own < 1) {
+            return false;
+        }
+        return (int) db()->fetchColumn('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND created_at >= ?', [$email, date('Y-m-d H:i:s', time() - 3600)]) >= self::ATTACK_THRESHOLD;
     }
 
     /**
@@ -152,15 +215,15 @@ final class Auth
         // Con $subject (p. ej. un correo) el límite es por ese valor, sin importar la IP
         $key = substr($bucket . ':' . ($subject !== null ? md5(mb_strtolower($subject)) : client_ip()), 0, 45);
         db()->delete('login_attempts', 'created_at < :d', ['d' => date('Y-m-d H:i:s', time() - 86400)]);
-        $count = (int) db()->fetchColumn(
+        $count = fn (): int => (int) db()->fetchColumn(
             'SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND created_at >= ?',
             [$key, date('Y-m-d H:i:s', time() - $windowMinutes * 60)]
         );
-        if ($count >= $max) {
+        if ($count() >= $max) {
             return false;
         }
         db()->insert('login_attempts', ['ip' => $key, 'email' => null, 'created_at' => now()]);
-        return true;
+        return $count() <= $max; // Se cuenta de nuevo: peticiones simultáneas no superan el límite
     }
 
     public static function requireLogin(): array
@@ -181,6 +244,13 @@ final class Auth
             $_SESSION['intended'] = request_path();
             redirect('/admin/ingresar/');
         }
+        if (time() - (int) ($_SESSION['admin_seen'] ?? 0) > self::ADMIN_IDLE_SECONDS) {
+            unset($_SESSION['user_id'], $_SESSION['auth_stamp']);
+            $_SESSION['intended'] = request_path();
+            flash('info', 'Cerramos el panel por inactividad. Ingresa de nuevo.');
+            redirect('/admin/ingresar/');
+        }
+        $_SESSION['admin_seen'] = time();
         return $user;
     }
 

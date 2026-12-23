@@ -1,5 +1,4 @@
 <?php
-/** @var string $email @var string $token */
 include __DIR__ . '/_assets.php';
 ?>
 <section class="section section-crema auth-section">
@@ -10,8 +9,6 @@ include __DIR__ . '/_assets.php';
       <?= render_partial('account/flash') ?>
       <form class="form-grid" action="<?= e(url('/mi-cuenta/restablecer/')) ?>" method="post">
         <?= csrf_field() ?>
-        <input type="hidden" name="email" value="<?= e($email) ?>">
-        <input type="hidden" name="token" value="<?= e($token) ?>">
         <div class="field">
           <label for="rs-pass"><?= e(__('Nueva contraseña')) ?></label>
           <?= render_partial('account/password-field', ['id' => 'rs-pass', 'name' => 'password', 'autocomplete' => 'new-password', 'required' => true, 'minlength' => 8, 'autofocus' => true]) ?>

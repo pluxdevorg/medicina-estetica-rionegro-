@@ -257,17 +257,20 @@ final class Content
             'ofertas'     => "on_sale_now DESC, (p.price - $price) / GREATEST(p.price, 1) DESC, p.sort_order ASC",
             default       => 'p.is_featured DESC, p.sort_order ASC, p.created_at DESC',
         };
-        $extra = '';
+        $extra = $join = '';
         if ($sort === 'vendidos') {
             // Unidades vendidas en pedidos que no se cancelaron ni tuvieron el pago rechazado
-            $extra = ", (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id
-                        WHERE (oi.product_id = p.id OR oi.product_id IN (SELECT v.id FROM products v WHERE v.parent_id = p.id)) AND o.status <> 'cancelado' AND o.payment_status <> 'rechazado') AS sold";
+            // Se suma una vez para toda la lista (los paquetes cuentan para su servicio), no una vez por producto
+            $extra = ', COALESCE(s.sold, 0) AS sold';
+            $join = " LEFT JOIN (SELECT COALESCE(v.parent_id, oi.product_id) AS pid, SUM(oi.quantity) AS sold
+                                 FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products v ON v.id = oi.product_id
+                                 WHERE o.status <> 'cancelado' AND o.payment_status <> 'rechazado' GROUP BY pid) s ON s.pid = p.id";
         } elseif ($sort === 'ofertas') {
             $extra = ', ' . self::saleActiveSql('p') . ' AS on_sale_now';
         }
         $rows = db()->fetchAll(
             'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug, ' . Variants::listColumns('p') . $extra . '
-             FROM products p LEFT JOIN product_categories c ON c.id = p.category_id
+             FROM products p LEFT JOIN product_categories c ON c.id = p.category_id' . $join . '
              WHERE ' . $where . ' ORDER BY ' . $order . ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
             $params
         );

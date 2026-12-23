@@ -1149,4 +1149,16 @@ return [
     'Cómo obtenerla' => 'How to get it',
     'Toda la tienda' => 'The whole store',
     'Ver servicios y paquetes' => 'See services and packages',
+
+    // Seguridad de la cuenta
+    'La contraseña debe tener al menos {n} caracteres.' => 'Your password must be at least {n} characters long.',
+    'Esa contraseña no es válida: usa hasta 72 letras, números y signos.' => 'That password is not valid: use up to 72 letters, numbers and symbols.',
+    'Esa contraseña es muy fácil de adivinar. Elige otra.' => 'That password is too easy to guess. Please choose another one.',
+    'Por ahora no podemos enviar correos. Entra con tu contraseña o escríbenos por WhatsApp y te ayudamos.' => 'We cannot send emails right now. Sign in with your password or message us on WhatsApp and we will help you.',
+    'Cambiaste tu contraseña: cerramos tu sesión en los demás dispositivos.' => 'You changed your password: we signed you out on your other devices.',
+    'Cerramos tu sesión en los demás dispositivos.' => 'We signed you out on your other devices.',
+    'Sesiones abiertas' => 'Open sessions',
+    '¿Entraste desde un equipo que no es tuyo o perdiste el celular? Cierra tu sesión en todos los demás dispositivos.' => 'Did you sign in on a device that is not yours, or lose your phone? Sign out on all your other devices.',
+    'Cerrar las demás sesiones' => 'Sign out everywhere else',
+    '¿Primera vez? Puedes' => 'First time here? You can',
 ];

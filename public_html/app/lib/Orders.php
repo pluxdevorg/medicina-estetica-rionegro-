@@ -30,7 +30,7 @@ final class Orders
                 'description' => __('Tarjeta de crédito o débito, PSE, Nequi, Bancolombia y más. Pago 100% seguro.'),
             ];
         }
-        if (setting('pay_transfer_enabled', '1') === '1') {
+        if (setting('pay_transfer_enabled', '1') === '1' && self::bankReady()) {
             $methods['transferencia'] = [
                 'label' => __('Transferencia bancaria'),
                 'description' => __('Te mostraremos los datos bancarios al confirmar el pedido.'),
@@ -49,6 +49,12 @@ final class Orders
             ];
         }
         return $methods;
+    }
+
+    /** ¿Ya se escribió una cuenta en Ajustes? Sin número de cuenta no se ofrece la transferencia. */
+    public static function bankReady(): bool
+    {
+        return (bool) preg_match('/\d{4,}/', preg_replace('/[\s.\-]+/', '', (string) setting('bank_details')));
     }
 
     public static function paymentLabel(string $method): string
@@ -178,6 +184,27 @@ final class Orders
         if ($perIp >= 5 || $pending >= 3) {
             throw new UserFacingException(__('Has hecho varios pedidos seguidos o tienes pedidos pendientes de pago. Completa o espera a que se resuelvan los anteriores, o escríbenos por WhatsApp y te ayudamos.'));
         }
+    }
+
+    /**
+     * Punto de entrada de la tienda: revisa los límites y el cupón, y crea el pedido, todo en un solo turno por
+     * correo y por celular. Así dos compras enviadas a la vez no usan dos veces el cupón de primera compra.
+     */
+    public static function place(array $customer, string $paymentMethod, string $deliveryMethod, ?array $destination = null): array
+    {
+        $names = ['correo:' . Coupons::normalizeEmail($customer['email']), 'celular:' . substr(preg_replace('/\D+/', '', $customer['phone']), -10)];
+        return db()->exclusive($names, function () use ($customer, $paymentMethod, $deliveryMethod, $destination) {
+            self::assertCanOrder($customer['email']);
+            $summary = Cart::summary($deliveryMethod, $destination);
+            if (!empty($summary['coupon'])) {
+                [, $error] = Coupons::validate($summary['coupon']['code'], $summary['subtotal'], $customer['email'], $customer['phone'], $summary['lines']);
+                if ($error) {
+                    unset($_SESSION['coupon']);
+                    throw new UserFacingException($error . ' ' . __('Lo retiramos de tu pedido.'));
+                }
+            }
+            return self::createFromCart($customer, $paymentMethod, $deliveryMethod, $destination);
+        });
     }
 
     /**
@@ -313,32 +340,81 @@ final class Orders
     public static function markPaid(array $order, string $transactionId, string $note, ?string $details = null, string $paidWith = 'manual', bool $isTest = false): bool
     {
         $now = now();
-        $won = db()->query(
-            "UPDATE orders SET payment_status = 'aprobado',
-                status = CASE WHEN status IN ('nuevo', 'cancelado') THEN 'procesando' ELSE status END,
-                payment_transaction_id = :tx, payment_details = :details, paid_at = :paid, updated_at = :upd,
-                paid_with = :with, is_test_payment = :test
-             WHERE id = :id AND payment_status <> 'aprobado'",
-            [
-                'tx' => $transactionId !== '' ? $transactionId : $order['payment_transaction_id'],
-                'details' => $details ?? $order['payment_details'],
-                'paid' => $now,
-                'upd' => $now,
-                'with' => $paidWith,
-                'test' => $isTest ? 1 : 0,
-                'id' => (int) $order['id'],
-            ]
-        )->rowCount() === 1;
+        // Todo o nada: el pago, la reserva y el historial quedan juntos aunque el proceso se corte a la mitad
+        $won = db()->transaction(function () use ($order, $transactionId, $note, $details, $paidWith, $isTest, $now): bool {
+            $won = db()->query(
+                "UPDATE orders SET payment_status = 'aprobado',
+                    status = CASE WHEN status IN ('nuevo', 'cancelado') THEN 'procesando' ELSE status END,
+                    payment_transaction_id = :tx, payment_details = :details, paid_at = :paid, updated_at = :upd,
+                    paid_with = :with, is_test_payment = :test
+                 WHERE id = :id AND payment_status <> 'aprobado'",
+                [
+                    'tx' => $transactionId !== '' ? $transactionId : $order['payment_transaction_id'],
+                    'details' => $details ?? $order['payment_details'],
+                    'paid' => $now,
+                    'upd' => $now,
+                    'with' => $paidWith,
+                    'test' => $isTest ? 1 : 0,
+                    'id' => (int) $order['id'],
+                ]
+            )->rowCount() === 1;
+            if (!$won) {
+                return false;
+            }
+            // Si el pedido se había cancelado (y liberado inventario/cupón), se vuelve a reservar.
+            // El dinero ya se recibió, así que no se bloquea aunque el inventario quede negativo.
+            self::reserveAgain($order, false);
+            self::history((int) $order['id'], $note, 'Sistema');
+            return true;
+        });
         if (!$won) {
             return false;
         }
-        // Si el pedido se había cancelado (y liberado inventario/cupón), se vuelve a reservar.
-        // El dinero ya se recibió, así que no se bloquea aunque el inventario quede negativo.
-        self::reserveAgain($order, false);
-        self::history((int) $order['id'], $note, 'Sistema');
         $fresh = db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]);
         self::notify($fresh, 'paid');
         return true;
+    }
+
+    /**
+     * Cambio manual del estado del pago desde el panel. Bloquea el pedido, así nunca pisa un pago que Wompi
+     * confirmó mientras la pantalla estaba abierta. $seen = estado que la persona veía. Devuelve la nota para el historial.
+     */
+    public static function setPaymentStatus(int $orderId, string $status, ?string $seen, string $by): ?string
+    {
+        return db()->transaction(function (Database $db) use ($orderId, $status, $seen, $by): ?string {
+            $order = $db->fetch('SELECT * FROM orders WHERE id = ?' . ($db->driver() === 'mysql' ? ' FOR UPDATE' : ''), [$orderId]);
+            $current = $order['payment_status'];
+            if ($status === $current || ($seen !== null && $status === $seen)) {
+                return null; // La persona no tocó este campo (o alguien ya hizo el mismo cambio)
+            }
+            if ($seen !== null && $seen !== $current) {
+                throw new UserFacingException('El pago cambió a “' . self::PAYMENT_STATUSES[$current] . '” mientras tenías abierta la página. No se modificó: revisa el pedido y vuelve a intentarlo si hace falta.');
+            }
+            if ($status === 'aprobado') {
+                self::markPaid($order, (string) $order['payment_transaction_id'], 'Pago marcado como aprobado por ' . $by);
+                return null;
+            }
+            if ($status === 'reembolsado' && $current !== 'aprobado') {
+                throw new UserFacingException('Solo se puede marcar como reembolsado un pago que estaba aprobado.');
+            }
+            if ($current === 'reembolsado') {
+                throw new UserFacingException('El pago ya está reembolsado. Si el cliente vuelve a pagar, márcalo como aprobado.');
+            }
+            if ($current === 'aprobado' && $order['paid_with'] === 'wompi' && $status !== 'reembolsado') {
+                throw new UserFacingException('Wompi confirmó este pago: solo puedes marcarlo como “Reembolsado”. Si se devolviera a “' . self::PAYMENT_STATUSES[$status] . '”, el cliente podría pagar dos veces.');
+            }
+            if ($status === 'rechazado' && $current === 'pendiente') {
+                self::markRejected($order, (string) $order['payment_transaction_id'], 'Pago marcado como rechazado por ' . $by);
+                return null;
+            }
+            $db->update('orders', ['payment_status' => $status, 'updated_at' => now()], 'id = :id', ['id' => $orderId]);
+            if ($status === 'rechazado') {
+                self::restoreStock($order);
+            } elseif ($status === 'pendiente' && $order['status'] !== 'cancelado') {
+                self::reserveAgain($order, false);
+            }
+            return 'pago: ' . self::PAYMENT_STATUSES[$status];
+        });
     }
 
     /** Hay un pago en proceso (p. ej. PSE). Si el pedido figuraba rechazado, vuelve a pendiente y reserva de nuevo. */
@@ -521,19 +597,7 @@ final class Orders
             }
             save_setting('last_expire_check', (string) time());
             // Puede consultar a Wompi: se hace después de entregar la página para no hacer esperar al cliente
-            register_shutdown_function(static function (): void {
-                session_write_close();
-                if (function_exists('litespeed_finish_request')) {
-                    litespeed_finish_request();
-                } elseif (function_exists('fastcgi_finish_request')) {
-                    fastcgi_finish_request();
-                }
-                try {
-                    self::expireStale();
-                } catch (Throwable $e) {
-                    log_error('expireStaleLazy: ' . $e->getMessage());
-                }
-            });
+            after_response(static fn () => self::expireStale());
         } catch (Throwable $e) {
             log_error('expireStaleLazy: ' . $e->getMessage());
         }

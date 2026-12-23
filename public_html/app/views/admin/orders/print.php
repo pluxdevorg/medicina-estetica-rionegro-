@@ -96,6 +96,6 @@ $deliveryText = match ($o['delivery_method']) {
   </section>
   <footer class="ps-foot">Empacado por: ______________________ &nbsp;&nbsp; Fecha: ____________</footer>
 </article>
-<script>document.querySelector('[data-print]').addEventListener('click', function () { window.print(); });</script>
+<script nonce="<?= csp_nonce() ?>">document.querySelector('[data-print]').addEventListener('click', function () { window.print(); });</script>
 </body>
 </html>

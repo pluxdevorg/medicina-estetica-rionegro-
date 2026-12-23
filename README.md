@@ -92,6 +92,7 @@ Natalia Elejalde/
     ├── nuevos-servicios.sql ← SOLO si ya habías importado seed.sql antes de agregar INPURE, Liftera 2.0 y Lipo AI
     ├── servicios-diciembre-2026.sql ← SOLO si ya habías importado seed.sql antes de agregar Radiesse, Sculptra, HArmonyCa, RedTouch, Exosomas y PN/PDRN (se puede repetir sin daño)
     ├── tienda-valores-2026.sql ← SOLO si ya tenías la base instalada antes de los valores 2026, los paquetes por sesiones y la Tarjeta VIP (ANTES de subir los archivos)
+    ├── actualizacion-seguridad.sql ← SOLO si ya tenías la base instalada antes de la auditoría de seguridad (ANTES de subir los archivos)
     ├── tarjeta-vip-2027.sql ← precio, beneficios y términos de la Tarjeta VIP 2027. NO importar en el sitio público hasta que los apruebe la asesoría jurídica
     ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
@@ -147,6 +148,8 @@ te falten, en este orden (phpMyAdmin → tu base → **Importar**), `actualizaci
    Sube también la carpeta `uploads/servicios/`. Se puede repetir sin daño y no toca lo que ya editaste en el panel.
 6. **`tienda-valores-2026.sql`** (después de la anterior y ANTES de subir los archivos): valores de los
    procedimientos 2026, paquetes de 4, 6 y 10 sesiones y Tarjeta VIP. Oculta los paquetes de ejemplo. Se puede repetir sin daño.
+7. **`actualizacion-seguridad.sql`** (ANTES de subir los archivos): registro de actividad, cierre de sesiones e índices.
+   Se puede repetir sin daño. Al subir esta versión todas las personas deben volver a iniciar sesión.
 
 `actualizacion-tienda.sql` se puede ejecutar de nuevo sin daño: revisa antes qué ya existe y no repite ni
 borra nada. Solo ten en cuenta que, si **no hay ninguna zona de envío**, vuelve a crear las seis zonas de
@@ -666,6 +669,20 @@ a la carpeta `htdocs`/`www`, crea una base MySQL local, importa los dos `.sql`, 
 guardan en `storage/logs/` en lugar de enviarse) y abre `http://localhost/`.
 
 ---
+
+## 7b. Copias de seguridad
+
+`app/cron.php` guarda cada día una copia completa de la base en `respaldos/auto-AAAA-MM-DD.sql.gz`, **junto** a
+`public_html` (no se puede abrir desde el navegador), y conserva 14 días. El escritorio avisa si se atrasa más de 3 días.
+Incluye datos personales: no la compartas. Las imágenes que subas desde el panel (`uploads/2026/…`) no van en esa copia:
+descárgalas de vez en cuando o usa las copias de Hostinger.
+
+**Restaurar:** descarga el archivo, descomprímelo y, en phpMyAdmin → tu base → **Importar**, elige el `.sql`.
+Reemplaza todo el contenido actual por el de ese día.
+
+## 7c. Pruebas automáticas
+
+`bash tests/todo.sh` ataca una copia local (pagos, cuentas, permisos, inyecciones). Ver `tests/README.md`.
 
 ## 8. Seguridad incluida
 

@@ -416,18 +416,11 @@ $router->post('/finalizar-compra/', function () {
     }
 
     try {
-        Orders::assertCanOrder($customer['email']);
+        $order = Orders::place($customer, $method, $delivery, ['department' => $customer['department'], 'city' => $customer['city']]);
     } catch (UserFacingException $e) {
         remember_input();
         flash('error', $e->getMessage());
         redirect('/finalizar-compra/');
-    }
-    try {
-        $order = Orders::createFromCart($customer, $method, $delivery, ['department' => $customer['department'], 'city' => $customer['city']]);
-    } catch (UserFacingException $e) {
-        remember_input();
-        flash('error', $e->getMessage());
-        redirect('/carrito/');
     }
 
     // Guardar datos en el perfil del cliente para la próxima compra
@@ -765,7 +758,9 @@ $router->get('/pago/wompi/retorno/', function () {
 $router->post('/pago/wompi/eventos/', function () {
     $payload = json_decode((string) file_get_contents('php://input'), true);
     if (!is_array($payload) || !Wompi::verifyEvent($payload)) {
-        log_error('Wompi: evento con firma inválida');
+        if (Auth::throttle('whk', 20, 60)) {
+            log_error('Wompi: evento con firma inválida', ['ip' => client_ip()]); // Con tope: no se puede llenar el registro a propósito
+        }
         json_response(['ok' => false], 401);
     }
     Wompi::handleEvent($payload);
@@ -840,7 +835,7 @@ $router->get('/mi-cuenta/ingresar/', function () {
 
 $router->post('/mi-cuenta/ingresar/', function () {
     Auth::verifyCsrf();
-    $result = Auth::attempt((string) input('email'), (string) ($_POST['password'] ?? ''));
+    $result = Auth::attempt((string) input('email'), post_secret('password'));
     if (is_string($result)) {
         remember_input();
         flash('error', $result);
@@ -863,13 +858,22 @@ $finishLogin = function (string $welcomeName = ''): never {
     redirect($intended);
 };
 
+/** Sin un servidor de correo configurado no se puede prometer un código ni un enlace: se dice la verdad. */
+$requireMail = function (string $back): void {
+    if (!Mailer::ready()) {
+        flash('error', __('Por ahora no podemos enviar correos. Entra con tu contraseña o escríbenos por WhatsApp y te ayudamos.'));
+        redirect($back);
+    }
+};
+
 $adminBlockedMessage = fn (): string => __('Esta cuenta es del equipo de la clínica. Ingresa por el acceso de administración con tu contraseña: /admin/ingresar/');
 
-$router->post('/mi-cuenta/ingresar/codigo/', function () use ($adminBlockedMessage) {
+$router->post('/mi-cuenta/ingresar/codigo/', function () use ($requireMail) {
     Auth::verifyCsrf();
     if (Auth::check()) {
         redirect('/mi-cuenta/');
     }
+    $requireMail('/mi-cuenta/ingresar/');
     $email = mb_strtolower(mb_substr(trim((string) input('email')), 0, 190));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         remember_input();
@@ -882,13 +886,9 @@ $router->post('/mi-cuenta/ingresar/codigo/', function () use ($adminBlockedMessa
         redirect('/mi-cuenta/ingresar/');
     }
     $existing = db()->fetch('SELECT role FROM users WHERE email = ?', [$email]);
-    if ($existing && $existing['role'] === 'admin') {
-        // Las cuentas administrativas solo entran con su contraseña por /admin/ingresar/
-        remember_input();
-        flash('error', $adminBlockedMessage());
-        redirect('/mi-cuenta/ingresar/');
-    }
-    $result = LoginCode::issue($email);
+    // Las cuentas administrativas solo entran con su contraseña por /admin/ingresar/. En pantalla no se dice (sería
+    // revelar qué correo administra el sitio): se le explica por correo a su dueño.
+    $result = LoginCode::issue($email, $existing && $existing['role'] === 'admin');
     if ($result === 'limit') {
         remember_input();
         flash('error', __('Ya enviamos varios códigos a este correo. Espera un rato antes de pedir otro.'));
@@ -926,7 +926,7 @@ $router->post('/mi-cuenta/ingresar/codigo/reenviar/', function () {
         flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
         redirect('/mi-cuenta/ingresar/codigo/');
     }
-    $result = LoginCode::issue($pending['email']);
+    $result = LoginCode::issue($pending['email'], db()->fetchColumn('SELECT role FROM users WHERE email = ?', [$pending['email']]) === 'admin');
     if ($result === 'sent') {
         flash('success', __('Te enviamos un código nuevo. El anterior ya no sirve.'));
     } elseif ($result === 'cooldown') {
@@ -1045,7 +1045,7 @@ $router->post('/mi-cuenta/registro/', function () {
     $name = mb_substr(trim((string) input('nombre')), 0, 150);
     $email = mb_strtolower(mb_substr(trim((string) input('email')), 0, 190));
     $phone = mb_substr(trim((string) input('telefono')), 0, 40);
-    $password = (string) ($_POST['password'] ?? '');
+    $password = post_secret('password');
     $errors = [];
     if (mb_strlen($name) < 3) {
         $errors[] = __('Escribe tu nombre completo.');
@@ -1055,10 +1055,10 @@ $router->post('/mi-cuenta/registro/', function () {
     } elseif (db()->fetchColumn('SELECT COUNT(*) FROM users WHERE email = ?', [$email])) {
         $errors[] = __('Ya existe una cuenta con ese correo. ¿Olvidaste tu contraseña?');
     }
-    if (mb_strlen($password) < 8) {
-        $errors[] = __('La contraseña debe tener al menos 8 caracteres.');
+    if ($problem = password_problem($password)) {
+        $errors[] = $problem;
     }
-    if ($password !== (string) ($_POST['password_confirmation'] ?? '')) {
+    if ($password !== post_secret('password_confirmation')) {
         $errors[] = __('Las contraseñas no coinciden.');
     }
     if (empty($_POST['terminos'])) {
@@ -1071,7 +1071,8 @@ $router->post('/mi-cuenta/registro/', function () {
         }
         redirect('/mi-cuenta/registro/');
     }
-    $id = db()->insert('users', [
+    try {
+        $id = db()->insert('users', [
         'name' => $name,
         'email' => $email,
         'phone' => $phone ?: null,
@@ -1080,7 +1081,15 @@ $router->post('/mi-cuenta/registro/', function () {
         'marketing_opt_in_at' => !empty($_POST['ofertas']) ? now() : null,
         'role' => 'customer',
         'created_at' => now(),
-    ]);
+        ]);
+    } catch (PDOException $e) {
+        if ((string) $e->getCode() !== '23000') {
+            throw $e;
+        }
+        remember_input(); // Doble clic o dos registros a la vez con el mismo correo
+        flash('error', __('Ya existe una cuenta con ese correo. ¿Olvidaste tu contraseña?'));
+        redirect('/mi-cuenta/registro/');
+    }
     Auth::login(db()->fetch('SELECT * FROM users WHERE id = ?', [$id]));
     Mailer::sendTemplate($email, __('Te damos la bienvenida a Medicina Estética Rionegro'), 'welcome', ['name' => $name]);
     flash('success', __('¡Hola, {nombre}! Tu cuenta fue creada.', ['nombre' => explode(' ', $name)[0]]));
@@ -1117,7 +1126,7 @@ $router->post('/mi-cuenta/datos/', function () {
         flash('error', __('Escribe tu nombre completo.'));
         redirect('/mi-cuenta/datos/');
     }
-    $new = (string) ($_POST['password_nueva'] ?? '');
+    $new = post_secret('password_nueva');
     $wantsOptIn = !empty($_POST['ofertas']);
     if ($wantsOptIn !== !empty($user['marketing_opt_in'])) {
         $data['marketing_opt_in'] = $wantsOptIn ? 1 : 0;
@@ -1125,18 +1134,37 @@ $router->post('/mi-cuenta/datos/', function () {
     }
     if ($new !== '') {
         // Las cuentas creadas con código o Google no tienen contraseña: pueden crear una sin la actual
-        if ($user['password_hash'] !== '' && !password_verify((string) ($_POST['password_actual'] ?? ''), $user['password_hash'])) {
-            flash('error', __('La contraseña actual no es correcta.'));
-            redirect('/mi-cuenta/datos/');
+        if ($user['password_hash'] !== '') {
+            if (!Auth::throttle('pwd', 10, 60, 'u' . $user['id'])) {
+                flash('error', __('Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.'));
+                redirect('/mi-cuenta/datos/');
+            }
+            $current = post_secret('password_actual');
+            if (str_contains($current, "\0") || !password_verify($current, $user['password_hash'])) {
+                flash('error', __('La contraseña actual no es correcta.'));
+                redirect('/mi-cuenta/datos/');
+            }
         }
-        if (mb_strlen($new) < 8) {
-            flash('error', __('La nueva contraseña debe tener al menos 8 caracteres.'));
+        if ($problem = password_problem($new)) {
+            flash('error', $problem);
             redirect('/mi-cuenta/datos/');
         }
         $data['password_hash'] = password_hash($new, PASSWORD_DEFAULT);
     }
     db()->update('users', $data, 'id = :id', ['id' => $user['id']]);
+    if (isset($data['password_hash'])) {
+        Auth::keepSession((int) $user['id']); // Las sesiones abiertas en otros dispositivos se cierran
+        flash('info', __('Cambiaste tu contraseña: cerramos tu sesión en los demás dispositivos.'));
+    }
     flash('success', __('Tus datos se guardaron correctamente.'));
+    redirect('/mi-cuenta/datos/');
+});
+
+$router->post('/mi-cuenta/cerrar-sesiones/', function () {
+    $user = Auth::requireLogin();
+    Auth::verifyCsrf();
+    Auth::closeOtherSessions((int) $user['id']);
+    flash('success', __('Cerramos tu sesión en los demás dispositivos.'));
     redirect('/mi-cuenta/datos/');
 });
 
@@ -1144,15 +1172,17 @@ $router->get('/mi-cuenta/recuperar/', function () {
     return view('account/forgot', ['meta' => ['title' => __('Recuperar contraseña'), 'robots' => 'noindex']]);
 });
 
-$router->post('/mi-cuenta/recuperar/', function () {
+$router->post('/mi-cuenta/recuperar/', function () use ($requireMail) {
     Auth::verifyCsrf();
+    $requireMail('/mi-cuenta/recuperar/');
     if (!Auth::throttle('rst', 5)) {
         flash('error', __('Demasiados intentos desde tu conexión. Inténtalo de nuevo en un rato.'));
         redirect('/mi-cuenta/recuperar/');
     }
     $email = mb_strtolower(trim((string) input('email')));
     $user = filter_var($email, FILTER_VALIDATE_EMAIL) ? db()->fetch('SELECT * FROM users WHERE email = ?', [$email]) : null;
-    if ($user) {
+    // También con tope por correo: nadie puede llenarle el buzón a otra persona desde muchas conexiones
+    if ($user && Auth::throttle('rse', 4, 60, $email)) {
         $token = random_token(32);
         db()->update('users', [
             'reset_token' => hash('sha256', $token),
@@ -1168,29 +1198,33 @@ $router->post('/mi-cuenta/recuperar/', function () {
     redirect('/mi-cuenta/ingresar/');
 });
 
+/** Cuenta que está restableciendo su contraseña: el enlace del correo se canjea una vez y queda en la sesión. */
 $resetUser = function (): ?array {
-    $email = mb_strtolower(trim((string) input('email')));
-    $token = (string) input('token');
-    if ($email === '' || $token === '') {
+    $saved = $_SESSION['pw_reset'] ?? null;
+    if (!is_array($saved)) {
         return null;
     }
-    $user = db()->fetch('SELECT * FROM users WHERE email = ?', [$email]);
-    if (!$user || !$user['reset_token'] || $user['reset_expires'] < now() || !hash_equals($user['reset_token'], hash('sha256', $token))) {
+    $user = db()->fetch('SELECT * FROM users WHERE id = ?', [(int) $saved['id']]);
+    if (!$user || !$user['reset_token'] || $user['reset_expires'] < now() || !hash_equals($user['reset_token'], (string) $saved['hash'])) {
+        unset($_SESSION['pw_reset']);
         return null;
     }
     return $user;
 };
 
 $router->get('/mi-cuenta/restablecer/', function () use ($resetUser) {
+    $token = (string) input('token');
+    if ($token !== '') {
+        // Se redirige a la dirección limpia: el token no queda en el historial ni llega a Google Analytics o Meta
+        $user = db()->fetch('SELECT id FROM users WHERE email = ?', [mb_strtolower((string) input('email'))]);
+        $_SESSION['pw_reset'] = ['id' => (int) ($user['id'] ?? 0), 'hash' => hash('sha256', $token)];
+        redirect('/mi-cuenta/restablecer/');
+    }
     if (!$resetUser()) {
         flash('error', __('El enlace no es válido o ya venció. Solicita uno nuevo.'));
         redirect('/mi-cuenta/recuperar/');
     }
-    return view('account/reset', [
-        'email' => (string) input('email'),
-        'token' => (string) input('token'),
-        'meta' => ['title' => __('Nueva contraseña'), 'robots' => 'noindex'],
-    ]);
+    return view('account/reset', ['meta' => ['title' => __('Nueva contraseña'), 'robots' => 'noindex']]);
 });
 
 $router->post('/mi-cuenta/restablecer/', function () use ($resetUser) {
@@ -1200,11 +1234,14 @@ $router->post('/mi-cuenta/restablecer/', function () use ($resetUser) {
         flash('error', __('El enlace no es válido o ya venció. Solicita uno nuevo.'));
         redirect('/mi-cuenta/recuperar/');
     }
-    $password = (string) ($_POST['password'] ?? '');
-    if (mb_strlen($password) < 8 || $password !== (string) ($_POST['password_confirmation'] ?? '')) {
-        flash('error', __('La contraseña debe tener al menos 8 caracteres y ambas deben coincidir.'));
-        redirect('/mi-cuenta/restablecer/?token=' . rawurlencode((string) input('token')) . '&email=' . rawurlencode((string) input('email')));
+    $password = post_secret('password');
+    $problem = password_problem($password, $user['role'] === 'admin' ? 10 : 8)
+        ?? ($password !== post_secret('password_confirmation') ? __('Las contraseñas no coinciden.') : null);
+    if ($problem) {
+        flash('error', $problem);
+        redirect('/mi-cuenta/restablecer/');
     }
+    unset($_SESSION['pw_reset']);
     db()->update('users', [
         'password_hash' => password_hash($password, PASSWORD_DEFAULT),
         'reset_token' => null,

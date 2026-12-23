@@ -33,6 +33,7 @@ $items = [
     ['group' => 'marketing', 'order' => 20, 'href' => '/admin/ofertas/', 'label' => 'Ofertas', 'icon' => 'sparkle'],
     ['group' => 'catalogo', 'order' => 40, 'href' => '/admin/inventario/', 'label' => 'Inventario', 'icon' => 'box', 'badge' => $lowStockCount, 'badge_title' => 'Con inventario bajo o agotado', 'badge_class' => 'is-warning'],
     ['group' => 'sitio', 'order' => 10, 'href' => '/admin/mensajes/', 'label' => 'Mensajes', 'icon' => 'inbox', 'badge' => $unread, 'badge_title' => 'Sin leer'],
+    ['group' => 'config', 'order' => 80, 'href' => '/admin/actividad/', 'label' => 'Actividad', 'icon' => 'clock'],
     ['group' => 'config', 'order' => 90, 'href' => '/admin/ajustes/', 'label' => 'Ajustes', 'icon' => 'settings'],
 ];
 foreach (AdminCrud::resources() as $key => $r) {
@@ -122,7 +123,7 @@ foreach ($items as $it) {
   </main>
 </div>
 <div class="toast" data-toast role="status" aria-live="polite" hidden></div>
-<script>window.APP = { csrf: <?= json_encode(Auth::csrfToken()) ?>, base: <?= json_encode(base_path()) ?> };</script>
+<script nonce="<?= csp_nonce() ?>">window.APP = { csrf: <?= json_encode(Auth::csrfToken()) ?>, base: <?= json_encode(base_path()) ?> };</script>
 <script src="<?= asset('js/admin.js') ?>" defer></script>
 </body>
 </html>

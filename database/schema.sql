@@ -38,6 +38,7 @@ CREATE TABLE users (
   marketing_opt_in TINYINT(1) NOT NULL DEFAULT 0, -- consentimiento de ofertas por correo (desmarcado por defecto)
   marketing_opt_in_at DATETIME NULL,
   role           VARCHAR(20)  NOT NULL DEFAULT 'customer',
+  session_version INT UNSIGNED NOT NULL DEFAULT 0, -- al subir, se cierran las sesiones abiertas de la cuenta
   reset_token    VARCHAR(100) NULL,
   reset_expires  DATETIME     NULL,
   last_login_at  DATETIME     NULL,
@@ -434,10 +435,11 @@ CREATE TABLE orders (
   KEY idx_orders_user (user_id),
   KEY idx_orders_status (status),
   KEY idx_orders_payment_status (payment_status),
-  KEY idx_orders_reference (payment_reference),
+  UNIQUE KEY uq_orders_reference (payment_reference),
   KEY idx_orders_created (created_at),
   KEY idx_orders_ip (ip, created_at),
-  KEY idx_orders_email (customer_email, payment_status)
+  KEY idx_orders_email (customer_email, payment_status),
+  CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS order_items;
@@ -452,6 +454,7 @@ CREATE TABLE order_items (
   quantity      INT NOT NULL,
   line_total    DECIMAL(12,2) NOT NULL,
   KEY idx_order_items_order (order_id),
+  KEY idx_order_items_product (product_id),
   CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -509,6 +512,21 @@ CREATE TABLE payment_events (
   processed_at    DATETIME     NULL,
   UNIQUE KEY uq_payment_events (fingerprint),
   KEY idx_payment_events_tx (transaction_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Actividad del panel: quién hizo qué (ingresos, ajustes, precios, exportaciones)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS admin_log;
+CREATE TABLE admin_log (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NULL,
+  user_name   VARCHAR(150) NOT NULL,
+  action      VARCHAR(40)  NOT NULL,
+  detail      VARCHAR(500) NOT NULL,
+  ip          VARCHAR(45)  NULL,
+  created_at  DATETIME     NOT NULL,
+  KEY idx_admin_log_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

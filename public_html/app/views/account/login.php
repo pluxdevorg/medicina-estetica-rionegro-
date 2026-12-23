@@ -1,6 +1,7 @@
 <?php
 include __DIR__ . '/_assets.php';
 $google = GoogleLogin::configured();
+$byCode = Mailer::ready(); // sin correo configurado no se ofrece el código: nunca llegaría
 $flashHtml = render_partial('account/flash');
 ?>
 <section class="section section-crema auth-section">
@@ -23,6 +24,7 @@ $flashHtml = render_partial('account/flash');
         <div class="auth-divider"><span><?= e(__('o')) ?></span></div>
       <?php endif; ?>
 
+      <?php if ($byCode): ?>
       <form class="form-grid auth-method" action="<?= e(url('/mi-cuenta/ingresar/codigo/')) ?>" method="post">
         <?= csrf_field() ?>
         <div class="field">
@@ -36,8 +38,9 @@ $flashHtml = render_partial('account/flash');
         </label>
         <button class="btn btn-block btn-lg" type="submit"><?= icon('mail') ?> <?= e(__('Recibir un código en mi correo')) ?></button>
       </form>
+      <?php endif; ?>
 
-      <details class="auth-password" <?= $flashHtml !== '' && old('email') ? 'open' : '' ?>>
+      <details class="auth-password" <?= !$byCode || ($flashHtml !== '' && old('email')) ? 'open' : '' ?>>
         <summary><?= e(__('Entrar con contraseña')) ?></summary>
         <form class="form-grid" action="<?= e(url('/mi-cuenta/ingresar/')) ?>" method="post">
           <?= csrf_field() ?>
@@ -54,7 +57,7 @@ $flashHtml = render_partial('account/flash');
         </form>
       </details>
 
-      <p class="auth-fineprint"><?= e(__('¿Primera vez? Con el código creamos tu cuenta automáticamente, o puedes')) ?> <a href="<?= e(url('/mi-cuenta/registro/')) ?>"><?= e(__('crear una cuenta con contraseña')) ?></a>.</p>
+      <p class="auth-fineprint"><?= e($byCode ? __('¿Primera vez? Con el código creamos tu cuenta automáticamente, o puedes') : __('¿Primera vez? Puedes')) ?> <a href="<?= e(url('/mi-cuenta/registro/')) ?>"><?= e(__('crear una cuenta con contraseña')) ?></a>.</p>
     </div>
   </div>
 </section>

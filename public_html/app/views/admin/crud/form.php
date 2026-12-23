@@ -176,7 +176,7 @@ $renderField = function (string $name, array $f) use ($row, $gallery, $fieldErro
   <div class="form-top">
     <a class="back-link" href="<?= e(url($base)) ?>"><?= icon('arrow-left') ?> <?= e($cfg['title']) ?></a>
     <div class="form-actions">
-      <?php if ($row && isset($cfg['view_url'])): ?>
+      <?php if ($row && isset($cfg['view_url']) && (int) ($row['is_active'] ?? 1) && (int) ($row['has_page'] ?? 1)): ?>
         <a class="btn btn-light btn-sm" href="<?= e(url(($cfg['view_url'])($row))) ?>" target="_blank" rel="noopener"><?= icon('eye') ?> Ver en el sitio</a>
       <?php endif; ?>
       <?php if ($row && $crud->canDuplicate()): ?>

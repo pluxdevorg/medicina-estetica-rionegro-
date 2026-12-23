@@ -19,7 +19,7 @@ $router->get('/admin/ingresar/', function () {
 
 $router->post('/admin/ingresar/', function () {
     Auth::verifyCsrf();
-    $result = Auth::attempt((string) input('email'), (string) ($_POST['password'] ?? ''), 'admin');
+    $result = Auth::attempt((string) input('email'), post_secret('password'), 'admin');
     if (is_string($result)) {
         remember_input();
         flash('error', $result);
@@ -51,9 +51,9 @@ $router->any('/admin/configuracion-inicial/', function () {
         Auth::verifyCsrf();
         $name = trim((string) input('nombre'));
         $email = mb_strtolower(trim((string) input('email')));
-        $password = (string) ($_POST['password'] ?? '');
+        $password = post_secret('password');
         $errors = [];
-        if (!hash_equals($setupKey, (string) ($_POST['clave_instalacion'] ?? ''))) {
+        if (!hash_equals($setupKey, post_secret('clave_instalacion'))) {
             $errors[] = 'La clave de instalación no coincide con la de app/config.php.';
         }
         if (mb_strlen($name) < 3) {
@@ -62,10 +62,10 @@ $router->any('/admin/configuracion-inicial/', function () {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Escribe un correo válido.';
         }
-        if (mb_strlen($password) < 10) {
-            $errors[] = 'La contraseña del administrador debe tener al menos 10 caracteres.';
+        if ($problem = password_problem($password, 10)) {
+            $errors[] = $problem;
         }
-        if ($password !== (string) ($_POST['password_confirmation'] ?? '')) {
+        if ($password !== post_secret('password_confirmation')) {
             $errors[] = 'Las contraseñas no coinciden.';
         }
         if (!$errors) {
@@ -143,8 +143,21 @@ $router->get('/admin/', function () {
             'links' => [['Configurar Wompi', '/admin/ajustes/#pagos']]];
     }
     if (!config('mail.smtp_pass')) {
-        $setup[] = ['icon' => 'mail', 'level' => 'info', 'title' => 'Correo de envío sin configurar',
-            'text' => 'Para que los correos de pedidos no lleguen a spam, quien instaló el sitio debe completar la sección “mail” de app/config.php.',
+        $setup[] = ['icon' => 'mail', 'level' => 'warning', 'title' => 'El sitio no está enviando correos',
+            'text' => 'Los clientes no reciben confirmaciones de pedido, códigos de ingreso ni enlaces para recuperar su contraseña. Quien instaló el sitio debe completar la sección “mail” de app/config.php.',
+            'links' => []];
+    } elseif (($mailError = (string) setting('last_mail_error')) !== '') {
+        $setup[] = ['icon' => 'mail', 'level' => 'warning', 'title' => 'El último correo no se pudo enviar', 'text' => $mailError, 'links' => []];
+    }
+    if (setting('pay_transfer_enabled', '1') === '1' && !Orders::bankReady()) {
+        $setup[] = ['icon' => 'credit-card', 'level' => 'warning', 'title' => 'Faltan los datos para transferencia',
+            'text' => 'Mientras no haya un número de cuenta, la tienda no ofrece la transferencia bancaria.',
+            'links' => [['Escribir los datos', '/admin/ajustes/#pagos']]];
+    }
+    $lastBackup = Backup::last();
+    if (!$lastBackup || $lastBackup['time'] < time() - 3 * 86400) {
+        $setup[] = ['icon' => 'alert', 'level' => 'warning', 'title' => $lastBackup ? 'La copia de seguridad está atrasada' : 'Todavía no hay copias de seguridad automáticas',
+            'text' => 'La tarea programada (app/cron.php) guarda una copia de la base de datos cada día. ' . ($lastBackup ? 'La última es del ' . format_date(date('Y-m-d H:i:s', $lastBackup['time']), true) . '.' : 'Revisa que esté activa en el hosting.'),
             'links' => []];
     }
     // Envíos por zonas
@@ -273,7 +286,7 @@ $router->get('/admin/pedidos/', function () use ($orderFilters) {
 $router->get('/admin/pedidos/exportar/', function () use ($orderFilters) {
     Auth::requireAdmin();
     [$where, $params] = $orderFilters();
-    $orders = db()->fetchAll("SELECT * FROM orders WHERE $where ORDER BY created_at DESC", $params);
+    Audit::log('exportar', 'Descargó los pedidos (CSV)');
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="pedidos-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
@@ -281,16 +294,29 @@ $router->get('/admin/pedidos/exportar/', function () use ($orderFilters) {
     fputcsv($out, ['Pedido', 'Fecha', 'Cliente', 'Correo', 'Celular', 'Documento', 'Entrega', 'Dirección', 'Ciudad', 'Departamento', 'Subtotal', 'Descuento', 'Envío', 'Total', 'Cupón', 'Método de pago', 'Pagado con', 'Transacción', 'Pago de prueba', 'Estado del pago', 'Estado', 'Productos'], ';');
     // Anti inyección de fórmulas: una celda de texto que empiece por = + - @ tab o CR se antepone con apóstrofo
     $safe = fn ($v) => is_string($v) && $v !== '' && strpbrk($v[0], "=+-@\t\r") !== false ? "'" . $v : $v;
-    foreach ($orders as $o) {
-        $items = implode(' | ', array_map(fn ($i) => $i['quantity'] . ' x ' . $i['product_name'], Orders::items((int) $o['id'])));
-        fputcsv($out, array_map($safe, [
-            $o['order_number'], $o['created_at'], $o['customer_name'], $o['customer_email'], $o['customer_phone'], $o['customer_document'],
-            $o['delivery_method'], $o['address'], $o['city'], $o['department'],
-            (int) $o['subtotal'], (int) $o['discount'], (int) $o['shipping'], (int) $o['total'], $o['coupon_code'],
-            Orders::paymentLabel($o['payment_method']), ['wompi' => 'Wompi', 'manual' => 'Aprobado a mano'][$o['paid_with']] ?? '', $o['payment_transaction_id'], (int) $o['is_test_payment'] ? 'Sí' : '', Orders::PAYMENT_STATUSES[$o['payment_status']] ?? $o['payment_status'],
-            Orders::STATUSES[$o['status']] ?? $o['status'], $items,
-        ]), ';');
-    }
+    // Por bloques, con los artículos de todo el bloque en una sola consulta (antes: una consulta por pedido)
+    $last = null;
+    do {
+        $page = db()->fetchAll("SELECT * FROM orders WHERE $where" . ($last !== null ? ' AND id < :last' : '') . ' ORDER BY id DESC LIMIT 500', $params + ($last !== null ? ['last' => $last] : []));
+        $names = [];
+        if ($page) {
+            $ids = implode(',', array_map(fn ($o) => (int) $o['id'], $page));
+            foreach (db()->fetchAll("SELECT order_id, quantity, product_name FROM order_items WHERE order_id IN ($ids) ORDER BY id") as $i) {
+                $names[(int) $i['order_id']][] = $i['quantity'] . ' x ' . $i['product_name'];
+            }
+            $last = (int) end($page)['id'];
+        }
+        foreach ($page as $o) {
+            $items = implode(' | ', $names[(int) $o['id']] ?? []);
+            fputcsv($out, array_map($safe, [
+                $o['order_number'], $o['created_at'], $o['customer_name'], $o['customer_email'], $o['customer_phone'], $o['customer_document'],
+                $o['delivery_method'], $o['address'], $o['city'], $o['department'],
+                (int) $o['subtotal'], (int) $o['discount'], (int) $o['shipping'], (int) $o['total'], $o['coupon_code'],
+                Orders::paymentLabel($o['payment_method']), ['wompi' => 'Wompi', 'manual' => 'Aprobado a mano'][$o['paid_with']] ?? '', $o['payment_transaction_id'], (int) $o['is_test_payment'] ? 'Sí' : '', Orders::PAYMENT_STATUSES[$o['payment_status']] ?? $o['payment_status'],
+                Orders::STATUSES[$o['status']] ?? $o['status'], $items,
+            ]), ';');
+        }
+    } while (count($page) === 500);
     fclose($out);
     exit;
 });
@@ -354,17 +380,27 @@ $router->post('/admin/pedidos/{id}/', function ($p) {
     $status = (string) input('status');
     $payment = (string) input('payment_status');
     $changes = [];
-    // Estado que el administrador vio en pantalla (markPaid puede cambiarlo a "procesando")
+    // Estados que la persona vio en pantalla: si mientras tanto cambiaron (p. ej. Wompi confirmó el pago), no se pisan
+    $seenStatus = isset(Orders::STATUSES[(string) input('orig_status')]) ? (string) input('orig_status') : $order['status'];
+    $seenPayment = isset(Orders::PAYMENT_STATUSES[(string) input('orig_payment_status')]) ? (string) input('orig_payment_status') : null;
     $originalStatus = $order['status'];
 
-    if ($payment !== $order['payment_status'] && isset(Orders::PAYMENT_STATUSES[$payment])) {
-        if ($payment === 'aprobado') {
-            Orders::markPaid($order, (string) $order['payment_transaction_id'], 'Pago marcado como aprobado por ' . $admin['name']);
-            $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]);
-        } else {
-            db()->update('orders', ['payment_status' => $payment, 'updated_at' => now()], 'id = :id', ['id' => $order['id']]);
-            $changes[] = 'pago: ' . Orders::PAYMENT_STATUSES[$payment];
+    if (isset(Orders::PAYMENT_STATUSES[$payment])) {
+        try {
+            if ($note = Orders::setPaymentStatus((int) $order['id'], $payment, $seenPayment, $admin['name'])) {
+                $changes[] = $note;
+            }
+        } catch (UserFacingException $e) {
+            flash('error', $e->getMessage());
+            redirect('/admin/pedidos/' . $order['id'] . '/');
         }
+        $order = db()->fetch('SELECT * FROM orders WHERE id = ?', [$order['id']]);
+    }
+    if ($status === $seenStatus) {
+        $status = $originalStatus; // No tocó el estado del pedido
+    } elseif (isset(Orders::STATUSES[$status]) && $seenStatus !== $originalStatus) {
+        flash('error', 'El pedido pasó a “' . Orders::STATUSES[$originalStatus] . '” mientras tenías abierta la página. Revísalo y vuelve a cambiar el estado si hace falta.');
+        redirect('/admin/pedidos/' . $order['id'] . '/');
     }
     if ($status !== $originalStatus && $status !== $order['status'] && isset(Orders::STATUSES[$status])) {
         db()->update('orders', ['status' => $status, 'updated_at' => now()], 'id = :id', ['id' => $order['id']]);
@@ -514,6 +550,7 @@ $router->get('/admin/transacciones/', function () use ($txFilters) {
 $router->get('/admin/transacciones/exportar/', function () use ($txFilters) {
     Auth::requireAdmin();
     [$where, $params] = $txFilters();
+    Audit::log('exportar', 'Descargó las transacciones (CSV)');
     $rows = db()->fetchAll("SELECT t.*, o.order_number, o.customer_name, o.customer_email FROM payment_transactions t JOIN orders o ON o.id = t.order_id WHERE $where ORDER BY t.created_at DESC, t.id DESC", $params);
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="transacciones-' . date('Y-m-d') . '.csv"');
@@ -549,9 +586,6 @@ $router->post('/admin/transacciones/{id}/revisada/', function ($p) {
 });
 
 // ------------------------------------------------------------------ Clientes (rol customer)
-// Pedidos de un cliente: los de su cuenta y los que hizo como invitado con el mismo correo.
-$customerOrdersJoin = '(o.user_id = u.id OR (o.user_id IS NULL AND o.customer_email = u.email))';
-
 $customerFilters = function (): array {
     $where = ["u.role = 'customer'"];
     $params = [];
@@ -565,24 +599,24 @@ $customerFilters = function (): array {
         $where[] = 'u.marketing_opt_in = ' . ($optIn === 'si' ? '1' : '0');
     }
     if (input('compras') === 'si') {
-        $where[] = 'COALESCE(s.orders_count, 0) > 0';
+        $where[] = '(COALESCE(a.n, 0) + COALESCE(g.n, 0)) > 0';
     }
     return [implode(' AND ', $where), $params];
 };
 
-$customerQuery = function (string $where, string $orderBy = 'u.created_at DESC', string $limit = '') use ($customerOrdersJoin): string {
+/**
+ * Clientes con sus totales: pedidos de su cuenta (a) más los que hizo como invitado con el mismo correo (g).
+ * Son dos sumas agrupadas (cada pedido se lee una vez); unirlos con "OR" obligaba a comparar cada cliente con cada pedido.
+ */
+$customerQuery = function (string $where, string $orderBy = 'u.created_at DESC', string $limit = ''): string {
+    $totals = "SUM(CASE WHEN status <> 'cancelado' THEN 1 ELSE 0 END) AS n,
+               SUM(CASE WHEN payment_status = 'aprobado' AND is_test_payment = 0 THEN total ELSE 0 END) AS spent, MAX(created_at) AS last_order";
     return "SELECT u.id, u.name, u.email, u.phone, u.city, u.department, u.marketing_opt_in, u.marketing_opt_in_at, u.created_at, u.last_login_at,
-                   COALESCE(s.orders_count, 0) AS orders_count, COALESCE(s.spent, 0) AS spent, s.last_order
+                   COALESCE(a.n, 0) + COALESCE(g.n, 0) AS orders_count, COALESCE(a.spent, 0) + COALESCE(g.spent, 0) AS spent,
+                   CASE WHEN a.last_order IS NULL OR g.last_order > a.last_order THEN g.last_order ELSE a.last_order END AS last_order
             FROM users u
-            LEFT JOIN (
-                SELECT u2.id AS uid,
-                       SUM(CASE WHEN o.status <> 'cancelado' THEN 1 ELSE 0 END) AS orders_count,
-                       SUM(CASE WHEN o.payment_status = 'aprobado' AND o.is_test_payment = 0 THEN o.total ELSE 0 END) AS spent,
-                       MAX(o.created_at) AS last_order
-                FROM users u2 JOIN orders o ON " . str_replace('u.', 'u2.', $customerOrdersJoin) . "
-                WHERE u2.role = 'customer'
-                GROUP BY u2.id
-            ) s ON s.uid = u.id
+            LEFT JOIN (SELECT user_id, $totals FROM orders WHERE user_id IS NOT NULL GROUP BY user_id) a ON a.user_id = u.id
+            LEFT JOIN (SELECT customer_email, $totals FROM orders WHERE user_id IS NULL GROUP BY customer_email) g ON g.customer_email = u.email
             WHERE $where ORDER BY $orderBy $limit";
 };
 
@@ -590,7 +624,7 @@ $router->get('/admin/clientes/', function () use ($customerFilters, $customerQue
     Auth::requireAdmin();
     [$where, $params] = $customerFilters();
     // Orden por columna con lista blanca
-    $sorts = ['nombre' => 'u.name', 'registro' => 'u.created_at', 'pedidos' => 'orders_count', 'total' => 'spent', 'ultimo' => 's.last_order'];
+    $sorts = ['nombre' => 'u.name', 'registro' => 'u.created_at', 'pedidos' => 'orders_count', 'total' => 'spent', 'ultimo' => 'last_order'];
     $sort = (string) input('orden');
     $dir = input('dir') === 'asc' ? 'ASC' : 'DESC';
     $orderBy = isset($sorts[$sort]) ? $sorts[$sort] . ' ' . $dir . ', u.id DESC' : 'u.created_at DESC';
@@ -619,6 +653,7 @@ $router->get('/admin/clientes/', function () use ($customerFilters, $customerQue
 $router->get('/admin/clientes/exportar/', function () use ($customerQuery) {
     Auth::requireAdmin();
     $rows = db()->fetchAll($customerQuery("u.role = 'customer' AND u.marketing_opt_in = 1", 'u.name ASC'));
+    Audit::log('exportar', 'Descargó los clientes que aceptan ofertas (CSV)');
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="clientes-con-ofertas-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
@@ -690,6 +725,7 @@ $router->post('/admin/clientes/{id}/', function ($p) use ($findCustomer) {
         redirect('/admin/clientes/' . $user['id'] . '/#datos');
     }
     db()->update('users', $data + ['updated_at' => now()], "id = :id AND role = 'customer'", ['id' => (int) $user['id']]);
+    Audit::log('cliente', 'Editó los datos de ' . $user['email']);
     flash('success', 'Datos del cliente actualizados.');
     redirect('/admin/clientes/' . $user['id'] . '/');
 });
@@ -853,6 +889,7 @@ $router->post('/admin/inventario/', function () {
         $fail($errors, 'No se guardó ningún cambio: revisa las filas marcadas en rojo.', $conflicts);
     }
     $n = count($changes);
+    Audit::log('inventario', 'Cambió existencias o precios de ' . $n . ' producto(s): ' . implode(', ', array_map(fn ($id, $c) => '#' . $id . ' ' . money($c['price']) . ' × ' . $c['stock'], array_keys($changes), $changes)));
     flash('success', $n === 1 ? 'Se actualizó 1 producto.' : "Se actualizaron $n productos.");
     redirect($back);
 });
@@ -901,6 +938,7 @@ $router->post('/admin/mensajes/{id}/eliminar/', function ($p) {
     Auth::requireAdmin();
     Auth::verifyCsrf();
     db()->delete('contact_messages', 'id = :id', ['id' => (int) $p['id']]);
+    Audit::log('mensaje', 'Eliminó el mensaje #' . (int) $p['id']);
     flash('success', 'Mensaje eliminado.');
     redirect('/admin/mensajes/');
 });
@@ -916,11 +954,14 @@ $router->get('/admin/ajustes/', function () use ($settingsFields) {
 
 /** Guarda los ajustes de las pestañas de /admin/ajustes/ o, con $page, los de esa pantalla. */
 $saveSettings = function (?string $page = null) use ($settingsFields): void {
+    $before = array_column(db()->fetchAll('SELECT setting_key, setting_value FROM settings'), 'setting_value', 'setting_key');
+    $labels = [];
     foreach ($settingsFields as $group) {
         if (($group['page'] ?? null) !== $page) {
             continue;
         }
         foreach ($group['fields'] as $key => $field) {
+            $labels[$key] = $field['label'];
             $type = $field['type'] ?? 'text';
             if (Wompi::envName($key)) {
                 continue; // Viene de una variable de entorno: el campo está bloqueado
@@ -950,6 +991,16 @@ $saveSettings = function (?string $page = null) use ($settingsFields): void {
         }
     }
     setting('__reset');
+    // Queda registrado QUÉ se cambió y quién; nunca el valor (puede ser una clave)
+    $changed = [];
+    foreach (db()->fetchAll('SELECT setting_key, setting_value FROM settings') as $row) {
+        if (isset($labels[$row['setting_key']]) && ($before[$row['setting_key']] ?? null) !== $row['setting_value']) {
+            $changed[] = $labels[$row['setting_key']];
+        }
+    }
+    if ($changed) {
+        Audit::log('ajustes', 'Cambió: ' . implode(', ', $changed));
+    }
 };
 
 $router->post('/admin/ajustes/', function () use ($saveSettings) {
@@ -1500,6 +1551,20 @@ $router->post('/admin/ofertas/{id}/quitar/', function ($p) {
     db()->update('products', ['sale_price' => null, 'sale_starts_at' => null, 'sale_ends_at' => null, 'updated_at' => now()], 'id = :id', ['id' => (int) $row['id']]);
     flash('success', 'Oferta quitada de “' . $row['name'] . '”.');
     redirect('/admin/ofertas/');
+});
+
+// ------------------------------------------------------------------ Actividad del panel
+$router->get('/admin/actividad/', function () {
+    Auth::requireAdmin();
+    $perPage = 50;
+    $total = (int) db()->fetchColumn('SELECT COUNT(*) FROM admin_log');
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = min($pages, max(1, (int) input('pagina', 1)));
+    return view('admin/activity', [
+        'rows' => db()->fetchAll('SELECT * FROM admin_log ORDER BY id DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage)),
+        'total' => $total, 'page' => $page, 'pages' => $pages, 'perPage' => $perPage,
+        'meta' => ['title' => 'Actividad'],
+    ], 'admin/layout');
 });
 
 // ------------------------------------------------------------------ Secciones genéricas (productos, tratamientos, etc.)

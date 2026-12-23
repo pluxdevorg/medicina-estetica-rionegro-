@@ -24,7 +24,8 @@ final class Database
         }
 
         $this->pdo = self::connect($cfg, $options);
-        $this->pdo->exec("SET time_zone = '" . date('P') . "'");
+        // Modo estricto aunque el hosting no lo traiga: un valor que no cabe es un error, nunca se recorta en silencio
+        $this->pdo->exec("SET SESSION time_zone = '" . date('P') . "', sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
     }
 
     /**
@@ -138,6 +139,33 @@ final class Database
         } catch (Throwable $e) {
             $this->pdo->rollBack();
             throw $e;
+        }
+    }
+
+    /**
+     * Ejecuta $fn sin que otra petición pueda estar dentro del mismo bloque con alguno de esos nombres.
+     * Para reglas que dependen de contar filas (límites, primera compra): dos compras a la vez no se las saltan.
+     */
+    public function exclusive(array $names, callable $fn): mixed
+    {
+        if ($this->driver !== 'mysql') {
+            return $fn();
+        }
+        $names = array_values(array_unique(array_map(fn ($n) => 'ne:' . md5((string) $n), $names)));
+        sort($names); // Siempre en el mismo orden: dos peticiones no se bloquean entre sí
+        $held = [];
+        try {
+            foreach ($names as $name) {
+                if ((int) $this->fetchColumn('SELECT GET_LOCK(?, 10)', [$name]) !== 1) {
+                    throw new RuntimeException('No se obtuvo el turno para una operación exclusiva.');
+                }
+                $held[] = $name;
+            }
+            return $fn();
+        } finally {
+            foreach (array_reverse($held) as $name) {
+                $this->query('SELECT RELEASE_LOCK(?)', [$name])->fetch();
+            }
         }
     }
 

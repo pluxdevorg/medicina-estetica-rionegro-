@@ -5,6 +5,16 @@
  */
 final class Mailer
 {
+    /** ¿El sitio puede entregar correos de verdad? Con el modo "log" (pruebas) solo se guardan en un archivo. */
+    public static function ready(): bool
+    {
+        $cfg = config('mail', []);
+        if (($cfg['driver'] ?? '') === 'log') {
+            return (bool) config('debug');
+        }
+        return empty($cfg['smtp_host']) || !empty($cfg['smtp_pass']);
+    }
+
     public static function send(string $to, string $subject, string $html, ?string $replyTo = null): bool
     {
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -56,10 +66,25 @@ final class Mailer
                 @file_put_contents($dir . '/mail-' . date('Y-m-d') . '.log', "==== " . now() . " | Para: $to | $subject\n$text\n\n", FILE_APPEND | LOCK_EX);
                 return true;
             }
-            if (!empty($cfg['smtp_host']) && !empty($cfg['smtp_pass'])) {
-                return self::smtp($cfg, $fromEmail, $to, $subject, $headers, $body);
-            }
-            return @mail($to, self::encodeHeader($subject), $body, implode("\r\n", $headers), '-f' . $fromEmail);
+            // Se entrega después de responder la página: un servidor de correo lento no frena una compra ni
+            // hace que Wompi dé por perdida una notificación. Si falla queda en el registro y en el escritorio.
+            after_response(static function () use ($cfg, $fromEmail, $to, $subject, $headers, $body): void {
+                try {
+                    $sent = !empty($cfg['smtp_host']) && !empty($cfg['smtp_pass'])
+                        ? self::smtp($cfg, $fromEmail, $to, $subject, $headers, $body)
+                        : @mail($to, self::encodeHeader($subject), $body, implode("\r\n", $headers), '-f' . $fromEmail);
+                    $error = $sent ? '' : 'el servidor no aceptó el correo';
+                } catch (Throwable $e) {
+                    $error = $e->getMessage();
+                }
+                if ($error !== '') {
+                    log_error('Error enviando correo: ' . $error, ['subject' => $subject]);
+                }
+                if ($error !== '' || setting('last_mail_error') !== '') {
+                    save_setting('last_mail_error', $error !== '' ? now() . ' · ' . mb_substr($error, 0, 180) : '');
+                }
+            });
+            return true;
         } catch (Throwable $e) {
             log_error('Error enviando correo: ' . $e->getMessage(), ['to' => $to, 'subject' => $subject]);
             return false;

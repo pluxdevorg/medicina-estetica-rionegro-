@@ -3,6 +3,11 @@
  * Funciones de uso general disponibles en todo el sitio.
  */
 
+/** La base de datos no responde (se atiende con una página de mantenimiento, código 503). */
+class DatabaseDownException extends RuntimeException
+{
+}
+
 /** Error con un mensaje pensado para mostrarse al visitante (nunca errores técnicos de BD). */
 class UserFacingException extends RuntimeException
 {
@@ -27,8 +32,16 @@ function config(string $key, mixed $default = null): mixed
 function db(): Database
 {
     static $db = null;
+    static $failure = null;
+    if ($failure !== null) {
+        throw $failure; // Ya se intentó en esta página: no se hace esperar otra vez al visitante
+    }
     if ($db === null) {
-        $db = new Database(config('db'));
+        try {
+            $db = new Database(config('db'));
+        } catch (PDOException $e) {
+            throw $failure = new DatabaseDownException('Sin conexión con la base de datos: ' . $e->getMessage(), 0, $e);
+        }
     }
     return $db;
 }
@@ -252,6 +265,65 @@ function json_response(array $data, int $code = 200): never
     exit;
 }
 
+/** Código de un solo uso (por página) que autoriza los <script> en línea del sitio. */
+function csp_nonce(): string
+{
+    static $nonce = null;
+    return $nonce ??= rtrim(base64_encode(random_bytes(16)), '=');
+}
+
+/**
+ * Ejecuta algo lento (enviar un correo, consultar a Wompi) después de entregar la página, para que nadie espere.
+ * En la tarea programada se ejecuta de inmediato. Un error aquí solo queda en el registro.
+ */
+function after_response(callable $fn): void
+{
+    static $queue = null;
+    if (PHP_SAPI === 'cli') {
+        $fn();
+        return;
+    }
+    if ($queue === null) {
+        $queue = [];
+        register_shutdown_function(static function () use (&$queue): void {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
+            if (function_exists('litespeed_finish_request')) {
+                litespeed_finish_request();
+            } elseif (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            }
+            while ($queue) {
+                try {
+                    array_shift($queue)();
+                } catch (Throwable $e) {
+                    log_error('after_response: ' . $e->getMessage());
+                }
+            }
+        });
+    }
+    $queue[] = $fn;
+}
+
+/** Motivo por el que una contraseña no se acepta, o null si sirve. */
+function password_problem(string $password, int $min = 8): ?string
+{
+    if (mb_strlen($password) < $min) {
+        return __('La contraseña debe tener al menos {n} caracteres.', ['n' => $min]);
+    }
+    if (strlen($password) > 200 || str_contains($password, "\0")) {
+        return __('Esa contraseña no es válida: usa hasta 72 letras, números y signos.');
+    }
+    // Las primeras que prueba cualquier atacante
+    $plain = str_replace('-', '', slugify($password)); // sin tildes, eñes ni signos: “Contraseña-123” = “contrasena123”
+    if (preg_match('/^(.)\1*$/u', $password) || in_array($plain, ['12345678', '123456789', '1234567890', '87654321', 'password', 'password1', 'password123',
+        'contrasena', 'contrasena1', 'contrasena123', 'qwertyui', 'qwerty123', 'qwertyuiop', 'abcd1234', 'colombia', 'colombia1', 'colombia123', 'medicina', 'medicina123', 'rionegro', 'rionegro123', 'admin123', 'admin1234', 'administrador'], true)) {
+        return __('Esa contraseña es muy fácil de adivinar. Elige otra.');
+    }
+    return null;
+}
+
 function client_ip(): string
 {
     return substr((string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
@@ -274,6 +346,12 @@ function input(string $key, mixed $default = ''): mixed
         return $default; // ?q[]=x: se espera texto, no un array
     }
     return is_string($value) ? trim($value) : $value;
+}
+
+/** Contraseña o clave enviada en un formulario, tal cual (sin recortar espacios). Si no llega como texto, vacía. */
+function post_secret(string $key): string
+{
+    return is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
 }
 
 /** Lee un parámetro que debe llegar como array (checkboxes name="campo[]"). */
@@ -393,8 +471,12 @@ function log_error(string $message, array $context = []): void
     if (!is_dir($dir)) {
         @mkdir($dir, 0775, true);
     }
+    $file = $dir . '/app-' . date('Y-m') . '.log';
+    if (is_file($file) && filesize($file) > 20 * 1024 * 1024) {
+        return; // Un error repetido no puede llenar el disco del servidor
+    }
     $line = '[' . now() . '] ' . $message . ($context ? ' ' . json_encode($context, JSON_UNESCAPED_UNICODE) : '') . PHP_EOL;
-    @file_put_contents($dir . '/app-' . date('Y-m') . '.log', $line, FILE_APPEND | LOCK_EX);
+    @file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
 }
 
 // ---------------------------------------------------------------

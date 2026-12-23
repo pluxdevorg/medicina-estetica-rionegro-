@@ -135,7 +135,7 @@ $labelOf = fn (array $row) => (string) ($row['name'] ?? $row['title'] ?? $row['c
               <?php endforeach; ?>
               <td class="actions">
                 <a class="icon-btn" href="<?= e($editUrl) ?>" title="Editar" aria-label="Editar <?= e($labelOf($row)) ?>"><?= icon('edit') ?></a>
-                <?php if (isset($cfg['view_url'])): ?>
+                <?php if (isset($cfg['view_url']) && (int) ($row['is_active'] ?? 1) && (int) ($row['has_page'] ?? 1)): ?>
                   <a class="icon-btn" href="<?= e(url(($cfg['view_url'])($row))) ?>" target="_blank" rel="noopener" title="Ver en el sitio" aria-label="Ver en el sitio"><?= icon('eye') ?></a>
                 <?php endif; ?>
                 <?php if ($canDuplicate): ?>
