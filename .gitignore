@@ -23,3 +23,6 @@ Thumbs.db
 
 # Video de demostración (pesa mucho; no forma parte del sitio)
 video-demo/
+
+# Python (pruebas)
+__pycache__/
