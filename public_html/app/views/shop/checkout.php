@@ -41,6 +41,7 @@ $known = [
     __('Elige el departamento de la lista.') => 'departamento',
     __('Selecciona un método de pago.') => 'pago',
     __('Debes aceptar los términos y condiciones y la política de datos.') => 'terminos',
+    __('Debes aceptar los términos y condiciones de la Tarjeta VIP.') => 'terminos_vip',
 ];
 foreach ($_SESSION['_flash'] ?? [] as $f) {
     if ($f['type'] === 'error') {
@@ -281,6 +282,13 @@ $totalPickup = money($summaryPickup['total']);
             <span><?= e(__('He leído y acepto los')) ?> <a href="<?= e(url('/terminos-y-condiciones/')) ?>" target="_blank"><?= e(__('términos y condiciones')) ?></a> <?= e(__('y la')) ?> <a href="<?= e(url('/politica-de-privacidad/')) ?>" target="_blank"><?= e(__('política de tratamiento de datos')) ?></a>.</span>
           </label>
           <?= $err('terminos') ?>
+          <?php if (in_array(Content::VIP_SKU, array_column(array_column($s['lines'], 'product'), 'sku'), true) && ($vipTerms = Content::vipTerms())): ?>
+            <label class="check co-terms mt-2">
+              <input type="checkbox" name="terminos_vip" value="1" required<?= $inv('terminos_vip') ?>>
+              <span><?= e(__('He leído y acepto los')) ?> <a href="<?= e(url('/' . $vipTerms['slug'] . '/')) ?>" target="_blank"><?= e(__('términos y condiciones de la Tarjeta VIP')) ?></a>.</span>
+            </label>
+            <?= $err('terminos_vip') ?>
+          <?php endif; ?>
         </fieldset>
 
         <div class="co-place co-place-mobile">

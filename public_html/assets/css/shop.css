@@ -206,6 +206,9 @@ label.pv-row:hover { border-color: var(--rosa); }
 .vip-block li { position: relative; padding-left: 20px; }
 .vip-block li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: var(--rosa); }
 .vip-block ul + p { margin-top: 12px; font-size: 13.5px; }
+.vip-hero-terms { margin: 14px 0 0; font-size: 14px; }
+.vip-hero-terms a { color: inherit; text-decoration: underline; }
+.vip-preview { grid-column: 1 / -1; }
 .vip-terms { text-align: center; margin: 28px 0 0; }
 @media (min-width: 761px) { .vip-blocks { grid-template-columns: 1fr 1fr; } }
 .vip-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }

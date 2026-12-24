@@ -319,6 +319,8 @@
     sel.form.submit();
   });
 
+  $$('[data-print]').forEach(function (btn) { btn.addEventListener('click', function () { window.print(); }); });
+
   $$('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var text = $('[data-copy-text]', btn.parentNode);

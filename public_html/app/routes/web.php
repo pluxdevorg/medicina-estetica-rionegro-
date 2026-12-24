@@ -380,9 +380,11 @@ $router->get('/{slug}/', function ($p) use ($legacy) {
             'transparentHeader' => true,
         ]);
     }
-    if ($page = Content::page($slug)) {
+    $vipPreview = $slug === Content::VIP_TERMS && input('previa') === '1' && Auth::isAdmin();
+    if ($page = $vipPreview ? Content::vipTerms(true) : Content::page($slug)) {
         return view('pages/pagina', [
             'page' => $page,
+            'preview' => $vipPreview,
             'meta' => ['title' => tr($page, 'title'), 'description' => tr($page, 'meta_description') ?: excerpt(tr($page, 'content_html'), 158)],
             'transparentHeader' => true,
         ]);

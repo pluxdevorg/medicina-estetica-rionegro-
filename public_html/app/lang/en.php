@@ -1168,4 +1168,11 @@ return [
     '¿Prefieres no usar contraseña? Entra con un código que te enviamos al correo.' => 'Prefer not to use a password? Sign in with a code we email you.',
     'Ingresas con un código por correo. Si quieres, también puedes crear una contraseña.' => 'You sign in with an emailed code. If you like, you can also create a password.',
     'Ingresa' => 'Sign in',
+    'Imprimir condiciones' => 'Print terms',
+    'Antes de adquirirla, lee los' => 'Before buying it, please read the',
+    'términos y condiciones de la tarjeta' => 'card terms and conditions',
+    'Debes aceptar los términos y condiciones de la Tarjeta VIP.' => 'You must accept the VIP Card terms and conditions.',
+    'términos y condiciones de la Tarjeta VIP' => 'VIP Card terms and conditions',
+    'Términos Tarjeta VIP' => 'VIP Card terms',
+    'Conserva las condiciones de tu tarjeta:' => 'Keep your card terms at hand:',
 ];

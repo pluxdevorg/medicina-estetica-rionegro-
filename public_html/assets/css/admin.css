@@ -266,6 +266,7 @@ textarea { resize: vertical; }
 .w-full { grid-column: span 6; }
 .w-half { grid-column: span 3; }
 .w-third { grid-column: span 2; }
+.w-two-thirds { grid-column: span 4; }
 .field.is-hidden { display: none; }
 .help { font-size: 12px; color: var(--gris); line-height: 1.45; }
 .hint { font-size: 12px; color: #1f7a50; font-weight: 500; }
@@ -455,7 +456,7 @@ details.form-section[open] > summary { margin-bottom: 18px; padding-bottom: 12px
   .admin-content { padding: 16px 14px 32px; }
   .flashes { padding: 12px 14px 0; }
   .fields { grid-template-columns: minmax(0, 1fr); }
-  .w-full, .w-half, .w-third { grid-column: span 1; }
+  .w-full, .w-half, .w-third, .w-two-thirds { grid-column: span 1; }
   .dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .dl dd { margin-bottom: 8px; }
   .image-field { flex-direction: column; }

@@ -121,13 +121,16 @@ $router->get('/producto/{slug}/', function ($p) {
 
 // ================================================================== Tarjeta VIP
 $router->get('/tarjeta-vip/', function () {
-    $card = Content::vipCard();
+    // Quien administra puede verla antes de publicarla: ?previa=1
+    $preview = input('previa') === '1' && Auth::isAdmin();
+    $card = Content::vipCard($preview);
     if (!$card) {
         abort(404);
     }
     return view('shop/vip', [
         'card' => $card,
-        'terms' => Content::page(Content::VIP_TERMS),
+        'terms' => Content::vipTerms($preview),
+        'preview' => $preview,
         'meta' => [
             'title' => tr($card, 'seo_title') ?: tr($card, 'name'),
             'description' => tr($card, 'meta_description') ?: excerpt(tr($card, 'short_description'), 158),
@@ -390,6 +393,11 @@ $router->post('/finalizar-compra/', function () {
     if (empty($_POST['terminos'])) {
         $errors[] = __('Debes aceptar los términos y condiciones y la política de datos.');
     }
+    // La Tarjeta VIP tiene condiciones propias: sin aceptarlas no se vende
+    $vipTerms = in_array(Content::VIP_SKU, array_column(array_column($summary['lines'], 'product'), 'sku'), true) ? Content::vipTerms() : null;
+    if ($vipTerms && empty($_POST['terminos_vip'])) {
+        $errors[] = __('Debes aceptar los términos y condiciones de la Tarjeta VIP.');
+    }
     // El cupón se valida también contra el correo y celular escritos (primera compra, usos por cliente)
     if (!empty($summary['coupon'])) {
         [, $couponError] = Coupons::validate($summary['coupon']['code'], $summary['subtotal'], $customer['email'], $customer['phone'], $summary['lines']);
@@ -421,6 +429,10 @@ $router->post('/finalizar-compra/', function () {
         remember_input();
         flash('error', $e->getMessage());
         redirect('/finalizar-compra/');
+    }
+
+    if ($vipTerms) {
+        Orders::history((int) $order['id'], 'Aceptó los términos de la Tarjeta VIP · versión del ' . format_date($vipTerms['updated_at'] ?? null, true) . ' · ' . substr(hash('sha256', (string) $vipTerms['content_html']), 0, 12), $customer['name']);
     }
 
     // Guardar datos en el perfil del cliente para la próxima compra

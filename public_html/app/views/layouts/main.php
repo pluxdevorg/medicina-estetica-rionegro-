@@ -286,6 +286,7 @@ $jsText = [
         <a href="<?= e(url('/blog/')) ?>"><?= e(__('Blog')) ?></a>
         <a href="<?= e(url('/politica-de-privacidad/')) ?>"><?= e(__('Política de datos')) ?></a>
         <a href="<?= e(url('/terminos-y-condiciones/')) ?>"><?= e(__('Términos y condiciones')) ?></a>
+        <?php if (!empty($vipMenu)): ?><a href="<?= e(url('/' . Content::VIP_TERMS . '/')) ?>"><?= e(__('Términos Tarjeta VIP')) ?></a><?php endif; ?>
       </nav>
     </div>
   </div>

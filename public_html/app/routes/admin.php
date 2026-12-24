@@ -1553,6 +1553,111 @@ $router->post('/admin/ofertas/{id}/quitar/', function ($p) {
     redirect('/admin/ofertas/');
 });
 
+// ------------------------------------------------------------------ Tarjeta VIP: precio, saldo, textos, pasos, foto y términos
+$vipForm = function (?array $posted = null, array $errors = []): string {
+    $card = db()->fetch('SELECT * FROM products WHERE sku = ? AND parent_id IS NULL', [Content::VIP_SKU]) ?: [];
+    $terms = db()->fetch('SELECT * FROM pages WHERE slug = ?', [Content::VIP_TERMS]) ?: [];
+    return view('admin/vip', [
+        'card' => $card, 'terms' => $terms, 'posted' => $posted, 'errors' => $errors,
+        'meta' => ['title' => 'Tarjeta VIP'],
+    ], 'admin/layout');
+};
+$router->get('/admin/tarjeta-vip/', function () use ($vipForm) {
+    Auth::requireAdmin();
+    return $vipForm();
+});
+$router->post('/admin/tarjeta-vip/', function () use ($vipForm) {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $card = db()->fetch('SELECT * FROM products WHERE sku = ? AND parent_id IS NULL', [Content::VIP_SKU]);
+    $terms = db()->fetch('SELECT * FROM pages WHERE slug = ?', [Content::VIP_TERMS]);
+    $text = fn (string $k, int $max) => mb_substr(trim((string) input($k)), 0, $max);
+    $html = fn (string $k) => HtmlSanitizer::clean(is_string($_POST[$k] ?? null) ? $_POST[$k] : '');
+    $publish = !empty($_POST['publicada']);
+    $price = AdminCrud::parseMoney((string) input('price'));
+    $balance = AdminCrud::parseMoney((string) input('balance'));
+    $data = [
+        'name' => $text('name', 150), 'name_en' => $text('name_en', 150) ?: null,
+        'short_description' => $text('short_description', 1000), 'short_description_en' => $text('short_description_en', 1000) ?: null,
+        'description_html' => $html('description_html'), 'description_html_en' => $html('description_html_en') ?: null,
+        'sale_mode' => in_array(input('sale_mode'), ['whatsapp', 'consultar', 'linea'], true) ? (string) input('sale_mode') : 'whatsapp',
+        'price' => $price, 'is_active' => $publish ? 1 : 0, 'updated_at' => now(),
+    ];
+    $page = [
+        'title' => $text('terms_title', 190), 'title_en' => $text('terms_title_en', 190) ?: null,
+        'content_html' => $html('terms_html'), 'content_html_en' => $html('terms_html_en') ?: null,
+        'is_active' => $publish ? 1 : 0,
+    ];
+    $errors = [];
+    if ($data['name'] === '') {
+        $errors['name'] = 'Escribe el nombre de la tarjeta.';
+    }
+    if ($price === null || $price <= 0 || $price > 999999999) {
+        $errors['price'] = 'Revisa el precio: escríbelo en pesos, por ejemplo 2.990.000.';
+    }
+    if ($balance === null || $balance <= 0 || $balance > 999999999) {
+        $errors['balance'] = 'Revisa el saldo: escríbelo en pesos, por ejemplo 5.980.000.';
+    } elseif ($price && $balance < $price) {
+        $errors['balance'] = 'El saldo no puede ser menor que el precio que paga el cliente.';
+    }
+    if ($publish && trim(strip_tags($page['content_html'])) === '') {
+        $errors['terms_html'] = 'Para publicar la tarjeta tienen que estar escritos sus términos y condiciones.';
+    }
+    if ($publish && $page['title'] === '') {
+        $errors['terms_title'] = 'Escribe el título de los términos.';
+    }
+    $newImage = null;
+    if (!$errors && Upload::hasFile('image')) {
+        try {
+            $newImage = $data['image'] = Upload::image($_FILES['image']);
+        } catch (RuntimeException $e) {
+            $errors['image'] = $e->getMessage();
+        }
+    } elseif (!empty($_POST['image__remove'])) {
+        $data['image'] = null;
+    }
+    if ($errors) {
+        flash('error', 'No se guardó. Revisa los campos marcados.');
+        return $vipForm($_POST, $errors);
+    }
+    $steps = [];
+    foreach (['es', 'en'] as $lang) {
+        for ($i = 0; $i < 3; $i++) {
+            $steps[$lang][] = [$text("step_{$lang}_{$i}_title", 80), $text("step_{$lang}_{$i}_text", 300)];
+        }
+    }
+    db()->transaction(function () use ($card, $terms, $data, $page, $balance, $steps) {
+        if ($card) {
+            db()->update('products', $data, 'id = :id', ['id' => $card['id']]);
+        } else {
+            db()->insert('products', $data + ['sku' => Content::VIP_SKU, 'slug' => 'tarjeta-vip', 'product_type' => 'servicio', 'manage_stock' => 0, 'sessions' => 0, 'created_at' => now()]);
+        }
+        if ($page['title'] !== '') {
+            // "Última actualización" solo cambia si cambió el texto: identifica la versión que aceptó cada cliente
+            // (se compara el texto, no los espacios ni los saltos de línea que agrega el navegador)
+            $norm = fn (?string $h) => trim(preg_replace('/\s+/u', ' ', preg_replace('/>\s+</u', '><', html_entity_decode(HtmlSanitizer::clean($h), ENT_QUOTES, 'UTF-8'))));
+            $same = $terms && $terms['title'] === $page['title'] && $norm($terms['content_html']) === $norm($page['content_html']) && $norm($terms['content_html_en']) === $norm($page['content_html_en']);
+            if ($same) {
+                unset($page['content_html'], $page['content_html_en']);
+            }
+            if ($terms) {
+                db()->update('pages', $page + ($same ? [] : ['updated_at' => now()]), 'id = :id', ['id' => $terms['id']]);
+            } else {
+                db()->insert('pages', $page + ['slug' => Content::VIP_TERMS, 'updated_at' => now()]);
+            }
+        }
+        save_setting('vip_balance', (string) $balance);
+        save_setting('vip_steps', json_encode($steps, JSON_UNESCAPED_UNICODE));
+    });
+    if ($card && $card['image'] && array_key_exists('image', $data) && $data['image'] !== $card['image']) {
+        Upload::delete($card['image']);
+    }
+    $was = (bool) (int) ($card['is_active'] ?? 0);
+    Audit::log('editar', 'Tarjeta VIP: ' . ($was !== $publish ? ($publish ? 'la publicó' : 'la ocultó') : 'guardó cambios') . ' · precio ' . money($price) . ' · saldo ' . money($balance));
+    flash('success', $publish ? 'Guardado. La Tarjeta VIP y sus términos están publicados.' : 'Guardado. La Tarjeta VIP sigue oculta: solo tú puedes verla en la vista previa.');
+    redirect('/admin/tarjeta-vip/');
+});
+
 // ------------------------------------------------------------------ Actividad del panel
 $router->get('/admin/actividad/', function () {
     Auth::requireAdmin();
@@ -1589,6 +1694,11 @@ $router->post('/admin/{resource}/lote/', function ($p) {
 });
 $router->get('/admin/{resource}/{id}/editar/', function ($p) {
     Auth::requireAdmin();
+    // La Tarjeta VIP y sus términos se editan juntos en su propia sección
+    if (($p['resource'] === 'servicios' && db()->fetchColumn('SELECT sku FROM products WHERE id = ?', [(int) $p['id']]) === Content::VIP_SKU)
+        || ($p['resource'] === 'paginas' && db()->fetchColumn('SELECT slug FROM pages WHERE id = ?', [(int) $p['id']]) === Content::VIP_TERMS)) {
+        redirect('/admin/tarjeta-vip/');
+    }
     return AdminCrud::make($p['resource'])->form((int) $p['id']);
 });
 $router->post('/admin/{resource}/{id}/editar/', function ($p) {

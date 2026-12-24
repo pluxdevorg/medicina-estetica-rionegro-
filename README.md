@@ -682,6 +682,14 @@ guardan en `storage/logs/` en lugar de enviarse) y abre `http://localhost/`.
 
 ---
 
+## 6b. Tarjeta VIP
+
+Panel → **Tarjeta VIP**: publicar u ocultar, precio y saldo, textos, pasos, foto y términos, en español e inglés.
+Los textos usan `{precio}` y `{saldo}` para que los valores queden iguales en todas partes. Mientras está oculta, la
+*Vista previa* solo la ve quien administra. Los términos se enlazan desde la tarjeta, el pie de página, la compra (con
+casilla obligatoria) y el correo del pedido; el historial del pedido guarda qué versión aceptó el cliente.
+Al actualizar un sitio que ya tenía la tarjeta: sube los archivos e importa `database/tarjeta-vip-panel.sql`.
+
 ## 7a. Sitio publicado (desde el 24 de diciembre de 2026)
 
 - La página vive en `domains/medicinaesteticarionegro.com/public_html`; su `.env` y `respaldos/` están junto a esa carpeta.

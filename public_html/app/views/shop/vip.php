@@ -1,6 +1,6 @@
 <?php
 /**
- * Sección de la Tarjeta VIP. Precio, texto, beneficios y foto se editan en el panel → Servicios → Tarjeta VIP.
+ * Sección de la Tarjeta VIP. Todo se edita en el panel → Tarjeta VIP.
  * "Qué incluye" solo aparece cuando la descripción completa tiene contenido: cada subtítulo (T1) es una tarjeta.
  * @var ?array $terms  página con los términos de la tarjeta
  * @var array $card  Content::vipCard()
@@ -16,17 +16,21 @@ $benefits = trim(tr($card, 'description_html'));
 $blocks = preg_split('/(?=<h3\b)/', $benefits, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 $intro = $blocks && !str_starts_with($blocks[0], '<h3') ? array_shift($blocks) : '';
 $waAsk = whatsapp_link(__('¡Hola! Quiero conocer la {producto}: qué incluye y cómo la obtengo.', ['producto' => $name]));
-$steps = $sellable
+$defaults = $sellable
     ? [[__('Compra tu tarjeta'), __('Agrégala al carrito y paga por los medios disponibles en la tienda.')],
        [__('Te contactamos'), __('Confirmamos tu compra y te entregamos la tarjeta en el consultorio.')],
        [__('Empieza a usarla'), __('Agenda tu cita con la Dra. Natalia Elejalde.')]]
     : [[__('Escríbenos'), __('Cuéntanos por WhatsApp que te interesa la tarjeta.')],
        [__('Resuelve tus dudas'), __('Te explicamos qué incluye, sus condiciones y su vigencia.')],
        [__('Recíbela'), __('Coordinamos el pago y la entrega en el consultorio de Rionegro.')]];
+$own = Content::vipSteps(is_en() ? 'en' : 'es');
+$steps = array_map(fn ($d, $o) => [$o[0] !== '' ? $o[0] : $d[0], $o[1] !== '' ? $o[1] : $d[1]], $defaults, $own);
+$termsUrl = $terms ? url('/' . $terms['slug'] . '/' . (!empty($preview) ? '?previa=1' : '')) : '';
 ?>
 <?= shop_texts() ?>
 <section class="vip-hero">
   <div class="container">
+    <?php if (!empty($preview)): ?><p class="alert alert-inline alert-info vip-preview"><?= icon('eye') ?><span>Vista previa: así se verá cuando la publiques. Solo la ve quien administra.</span></p><?php endif; ?>
     <div class="vip-hero-copy">
       <nav class="breadcrumbs" aria-label="<?= e(__('Ruta de navegación')) ?>">
         <a href="<?= e(url('/')) ?>"><?= e(__('Inicio')) ?></a><span>/</span><a href="<?= e(url('/tienda/')) ?>"><?= e(__('Tienda')) ?></a><span>/</span><?= e($name) ?>
@@ -49,6 +53,7 @@ $steps = $sellable
           <a class="btn btn-whatsapp btn-lg" href="<?= e($waAsk) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e(__('Quiero mi tarjeta')) ?></a>
         <?php endif; ?>
       </div>
+      <?php if ($terms): ?><p class="vip-hero-terms"><?= e(__('Antes de adquirirla, lee los')) ?> <a href="<?= e($termsUrl) ?>"><?= e(__('términos y condiciones de la tarjeta')) ?></a>.</p><?php endif; ?>
     </div>
     <?php partial('vip-card'); ?>
   </div>
@@ -63,7 +68,7 @@ $steps = $sellable
     <?php if ($blocks): ?>
       <div class="vip-blocks"><?php foreach ($blocks as $block): ?><div class="vip-block"><?= $block ?></div><?php endforeach; ?></div>
     <?php endif; ?>
-    <?php if ($terms): ?><p class="vip-terms"><a href="<?= e(url('/' . $terms['slug'] . '/')) ?>"><?= e(__('Lee los términos y condiciones de la tarjeta')) ?></a></p><?php endif; ?>
+    <?php if ($terms): ?><p class="vip-terms"><a href="<?= e($termsUrl) ?>"><?= e(__('Lee los términos y condiciones de la tarjeta')) ?></a></p><?php endif; ?>
   </div>
 </section>
 <?php endif; ?>

@@ -26,6 +26,7 @@ $h = 'style="color:#541f5c;font-family:Georgia,serif;font-weight:normal;margin:0
 <?php endif; ?>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:20px 0;font-size:14px">
+  <?php $hasVip = in_array(Content::VIP_SKU, array_column($items, 'sku'), true); ?>
   <?php foreach ($items as $it): ?>
     <tr>
       <td style="padding:10px 0;border-bottom:1px solid #efe6ea"><?= (int) $it['quantity'] ?> × <?= e($it['product_name']) ?><?= $it['product_type'] === 'servicio' ? ' <em style="color:#e782a0">(servicio)</em>' : '' ?></td>
@@ -37,6 +38,7 @@ $h = 'style="color:#541f5c;font-family:Georgia,serif;font-weight:normal;margin:0
   <?php if ($o['delivery_method'] !== 'no_aplica'): ?><tr><td style="padding:4px 0"><?= e(__('Envío')) ?></td><td style="padding:4px 0;text-align:right"><?= (float) $o['shipping'] > 0 ? money($o['shipping']) : e(__('Gratis')) ?></td></tr><?php endif; ?>
   <tr><td style="padding:12px 0;font-weight:bold;color:#541f5c;font-size:16px;border-top:1px solid #efe6ea"><?= e(__('Total')) ?></td><td style="padding:12px 0;text-align:right;font-weight:bold;color:#541f5c;font-size:16px;border-top:1px solid #efe6ea"><?= money($o['total']) ?></td></tr>
 </table>
+<?php if ($hasVip && Content::vipTerms()): ?><p style="font-size:13px"><?= e(__('Conserva las condiciones de tu tarjeta:')) ?> <a href="<?= e(absolute_url('/' . Content::VIP_TERMS . '/')) ?>"><?= e(__('términos y condiciones de la Tarjeta VIP')) ?></a>.</p><?php endif; ?>
 
 <p style="font-size:14px"><strong style="color:#541f5c"><?= e(__('Entrega:')) ?></strong>
   <?php if ($o['delivery_method'] === 'envio'): ?><?= e($o['address']) ?>, <?= e($o['city']) ?>, <?= e($o['department']) ?>

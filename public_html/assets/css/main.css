@@ -1056,11 +1056,14 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 }
 
 @media print {
+  .vip-terms-tools { display: none !important; }
   .site-top, .footer, .wa-float, .back-to-top, .brands, .alerts { display: none !important; }
   .page-hero { min-height: 0; padding: 20px 0; color: var(--morado); background: none !important; }
   .page-hero::before, .wave { display: none; }
   .page-hero h1 { color: var(--morado); }
 }
+
+.vip-terms-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 24px; }
 
 /* 11. Mapa corporal (teaser de inicio) ------------------------------------ */
 .bm-teaser { overflow: hidden; }

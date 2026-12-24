@@ -83,6 +83,9 @@ final class Content
 
     public static function page(string $slug): ?array
     {
+        if ($slug === self::VIP_TERMS) {
+            return self::vipTerms();
+        }
         return db()->fetch('SELECT * FROM pages WHERE slug = ? AND is_active = 1', [$slug]);
     }
 
@@ -399,14 +402,63 @@ final class Content
     /** Página (panel → Páginas) con los términos de la Tarjeta VIP; el enlace sale solo si está publicada. */
     public const VIP_TERMS = 'terminos-tarjeta-vip';
 
-    /** La Tarjeta VIP (con precio efectivo) o null si la tienda o la tarjeta están ocultas. */
-    public static function vipCard(): ?array
+    /**
+     * La Tarjeta VIP (con precio efectivo y textos completos) o null si la tienda o la tarjeta están ocultas.
+     * $preview = true la devuelve aunque esté oculta (vista previa del panel).
+     */
+    public static function vipCard(bool $preview = false): ?array
     {
-        if (setting('shop_enabled', '1') !== '1') {
+        if (!$preview && setting('shop_enabled', '1') !== '1') {
             return null;
         }
-        $row = db()->fetch('SELECT * FROM products WHERE sku = ? AND is_active = 1 AND parent_id IS NULL', [self::VIP_SKU]);
-        return $row ? self::priced($row) : null;
+        $row = db()->fetch('SELECT * FROM products WHERE sku = ? AND parent_id IS NULL' . ($preview ? '' : ' AND is_active = 1'), [self::VIP_SKU]);
+        if (!$row) {
+            return null;
+        }
+        $row = self::priced($row);
+        foreach (['short_description', 'description_html', 'meta_description'] as $field) {
+            foreach ([$field, $field . '_en'] as $key) {
+                $row[$key] = self::vipText($row[$key] ?? null, (float) $row['price']);
+            }
+        }
+        return $row;
+    }
+
+    /** Términos de la Tarjeta VIP con el precio y el saldo vigentes. $preview = true aunque estén ocultos. */
+    public static function vipTerms(bool $preview = false): ?array
+    {
+        $page = db()->fetch('SELECT * FROM pages WHERE slug = ?' . ($preview ? '' : ' AND is_active = 1'), [self::VIP_TERMS]);
+        if (!$page) {
+            return null;
+        }
+        foreach (['content_html', 'content_html_en', 'meta_description', 'meta_description_en'] as $key) {
+            $page[$key] = self::vipText($page[$key] ?? null);
+        }
+        return $page;
+    }
+
+    /** Escribe el precio y el saldo donde el texto dice {precio} y {saldo}: se cambian una vez y quedan iguales en todas partes. */
+    public static function vipText(?string $text, ?float $price = null): ?string
+    {
+        if ($text === null || !str_contains($text, '{')) {
+            return $text;
+        }
+        if ($price === null) {
+            $row = db()->fetch('SELECT * FROM products WHERE sku = ? AND parent_id IS NULL', [self::VIP_SKU]);
+            $price = $row ? (float) self::priced($row)['price'] : 0.0;
+        }
+        return strtr($text, ['{precio}' => money($price), '{saldo}' => money((float) setting('vip_balance', 0))]);
+    }
+
+    /** Pasos de "Cómo obtenerla" escritos en el panel: [['título', 'texto'], …]; vacío donde se usa el texto del sitio. */
+    public static function vipSteps(string $lang): array
+    {
+        $all = json_decode((string) setting('vip_steps', ''), true);
+        $out = [];
+        for ($i = 0; $i < 3; $i++) {
+            $out[] = [trim((string) ($all[$lang][$i][0] ?? '')), trim((string) ($all[$lang][$i][1] ?? ''))];
+        }
+        return $out;
     }
 
     /** Marcas con productos activos (opcionalmente de un tipo: 'servicio' | 'fisico'). */
