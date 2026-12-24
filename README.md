@@ -682,6 +682,16 @@ guardan en `storage/logs/` en lugar de enviarse) y abre `http://localhost/`.
 
 ---
 
+## 7a. Sitio publicado (desde el 24 de diciembre de 2026)
+
+- La página vive en `domains/medicinaesteticarionegro.com/public_html`; su `.env` y `respaldos/` están junto a esa carpeta.
+- El subdominio temporal de Hostinger solo redirige al dominio definitivo.
+- El WordPress anterior está completo en `respaldo-wordpress-20261224/` (carpeta principal de la cuenta, privada):
+  archivos, base de datos y `mensajes-de-contacto.csv`. Contiene datos personales: no la compartas.
+- **Volver al WordPress:** mueve el `public_html` actual a otra carpeta, pon en su lugar
+  `respaldo-wordpress-20261224/public_html-original` con el nombre `public_html` y limpia la caché en hPanel.
+  Su base de datos sigue intacta: no la borres mientras quieras conservar esa opción.
+
 ## 7b. Copias de seguridad
 
 `app/cron.php` guarda cada día una copia completa de la base en `respaldos/auto-AAAA-MM-DD.sql.gz`, **junto** a
