@@ -13,6 +13,8 @@ mkdir -p "$PRUEBAS_DIR/site/public_html/storage/logs"
 "${SQL[@]}" pruebas < "$RAIZ/database/schema.sql"
 "${SQL[@]}" pruebas < "$RAIZ/database/seed.sql"
 "${SQL[@]}" pruebas -e "INSERT INTO settings (setting_key, setting_value) VALUES ('bank_details', 'Banco X Cuenta 123456789') ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)"
+# Las pruebas usan los productos de ejemplo, que en una instalación real quedan ocultos
+"${SQL[@]}" pruebas -e "UPDATE products SET is_active = 1 WHERE sku LIKE 'DEMO-%' AND product_type = 'fisico'; UPDATE product_categories SET is_active = 1 WHERE slug = 'cuidado-capilar'"
 cat > "$PRUEBAS_DIR/site/public_html/app/config.php" <<P
 <?php return ['app_url' => 'http://127.0.0.1:8088', 'debug' => true, 'timezone' => 'America/Bogota', 'setup_key' => 'clave-local-de-prueba',
     'wompi_api_base' => 'http://127.0.0.1:8099/v1',

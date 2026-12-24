@@ -94,6 +94,7 @@ Natalia Elejalde/
     ├── tienda-valores-2026.sql ← SOLO si ya tenías la base instalada antes de los valores 2026, los paquetes por sesiones y la Tarjeta VIP (ANTES de subir los archivos)
     ├── actualizacion-seguridad.sql ← SOLO si ya tenías la base instalada antes de la auditoría de seguridad (ANTES de subir los archivos)
     ├── precios-desde-valoracion.sql ← SOLO si ya tenías la base instalada antes de esta versión (DESPUÉS de subir los archivos)
+    ├── productos-glow-2026.sql ← SOLO si ya tenías la base instalada antes de esta versión (DESPUÉS de subir los archivos)
     ├── tarjeta-vip-2027.sql ← precio, beneficios y términos de la Tarjeta VIP 2027. NO importar en el sitio público hasta que los apruebe la asesoría jurídica
     ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
@@ -153,6 +154,8 @@ te falten, en este orden (phpMyAdmin → tu base → **Importar**), `actualizaci
    Se puede repetir sin daño. Al subir esta versión todas las personas deben volver a iniciar sesión.
 8. **`precios-desde-valoracion.sql`** (DESPUÉS de subir los archivos): los servicios con varios valores sin nombre pasan a
    “Desde” el más bajo y “Agendar valoración”. No cambia precios y se puede repetir.
+9. **`productos-glow-2026.sql`** (DESPUÉS de subir los archivos y la carpeta `uploads/productos/`): los 7 productos de la
+   línea Glow. Oculta los productos de ejemplo. Se puede repetir sin daño.
 
 `actualizacion-tienda.sql` se puede ejecutar de nuevo sin daño: revisa antes qué ya existe y no repite ni
 borra nada. Solo ten en cuenta que, si **no hay ninguna zona de envío**, vuelve a crear las seis zonas de

@@ -198,6 +198,8 @@ $productFieldList = [
 $productFields = ['fisico' => $productFieldList, 'servicio' => $productFieldList];
 
 $productFields['fisico']['stock']['help'] = 'Se descuenta automáticamente con cada compra.';
+$productFields['fisico']['sale_mode'] = ['label' => 'Cómo se vende', 'type' => 'select', 'options' => array_intersect_key(Variants::MODES, ['linea' => 1, 'consultar' => 1]), 'default' => 'linea', 'required' => true, 'group' => 'Precio',
+    'help' => 'Elige “Sin valor visible” mientras confirmas el precio: el cliente ve el producto y pregunta por WhatsApp.'];
 $productFields['fisico']['manage_stock']['help'] = 'Si lo desactivas, el producto se puede vender sin límite de unidades.';
 
 $serviceFields = &$productFields['servicio'];

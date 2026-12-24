@@ -156,7 +156,7 @@ $oldRating = (int) old('calificacion', 0);
           <?php elseif ($mode === 'whatsapp' && $unnamed): ?>
             <p class="pv-note"><?= icon('sparkle') ?><span><?= e(__('Este servicio tiene varios valores según lo que necesites. Escríbenos y te confirmamos el tuyo antes de agendar.')) ?></span></p>
           <?php endif; ?>
-          <a class="btn btn-whatsapp btn-lg btn-block" href="<?= e($mode === 'valoracion' ? Variants::valuationLink($name) : whatsapp_link(__('¡Hola! Quiero información y agendar {producto}.', ['producto' => $name]))) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e($mode === 'valoracion' ? __('Agendar valoración') : __('Agendar por WhatsApp')) ?></a>
+          <a class="btn btn-whatsapp btn-lg btn-block" href="<?= e(!$isService ? whatsapp_link(__('¡Hola! Quiero saber el precio de {producto}.', ['producto' => $name])) : ($mode === 'valoracion' ? Variants::valuationLink($name) : whatsapp_link(__('¡Hola! Quiero información y agendar {producto}.', ['producto' => $name])))) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e(!$isService ? __('Consultar por WhatsApp') : ($mode === 'valoracion' ? __('Agendar valoración') : __('Agendar por WhatsApp'))) ?></a>
         <?php elseif ($inStock): ?>
           <form class="pd-buy" id="pd-buy" action="<?= e(url('/carrito/agregar/')) ?>" method="post" data-add-to-cart data-pd-buy>
             <?= csrf_field() ?>
@@ -202,7 +202,7 @@ $oldRating = (int) old('calificacion', 0);
             <li><?= icon('truck') ?><span><?= e(__('Envíos a toda Colombia')) ?><?= $freeFrom > 0 ? ' · ' . e(__('gratis desde {monto}', ['monto' => money($freeFrom)])) : '' ?></span></li>
             <?php if ($pickup): ?><li><?= icon('store') ?><span><?= e(__('Recoge gratis en el consultorio (Rionegro)')) ?></span></li><?php endif; ?>
           <?php endif; ?>
-          <?php if ($sellable): ?><li><?= icon('lock') ?><span><?= e(Wompi::enabled() ? __('Pago seguro con tarjeta, PSE, Nequi o transferencia') : __('Pago seguro por transferencia o al coordinar por WhatsApp')) ?></span></li><?php endif; ?>
+          <?php if ($sellable): ?><li><?= icon('lock') ?><span><?= e(Wompi::enabled() ? __('Pago seguro con tarjeta, PSE, Nequi o transferencia') : (Orders::bankReady() ? __('Pago seguro por transferencia o al coordinar por WhatsApp') : __('Confirmas tu pedido y coordinas el pago por WhatsApp'))) ?></span></li><?php endif; ?>
           <?php if ($treatment): ?><li><?= icon('sparkle') ?><span><?= e(__('Tratamiento relacionado:')) ?> <a href="<?= e(url('/' . $treatment['slug'] . '/')) ?>"><?= e(tr($treatment, 'title')) ?></a></span></li><?php endif; ?>
           <?php if ($p['sku']): ?><li class="muted small"><?= icon('tag') ?><span><?= e(__('Ref:')) ?> <?= e($p['sku']) ?></span></li><?php endif; ?>
         </ul>

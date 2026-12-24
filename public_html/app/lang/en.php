@@ -1163,4 +1163,6 @@ return [
     '¿Primera vez? Puedes' => 'First time here? You can',
     '¡Hola! Quiero agendar una valoración para {producto}.' => 'Hi! I would like to book an assessment for {producto}.',
     'Es el valor más bajo de este servicio. En la valoración, la Dra. Natalia Elejalde revisa tu caso y te confirma el valor final antes de empezar.' => 'This is the lowest price for this service. At your assessment, Dr. Natalia Elejalde reviews your case and confirms the final price before you start.',
+    '¡Hola! Quiero saber el precio de {producto}.' => 'Hi! I would like to know the price of {producto}.',
+    'Confirmas tu pedido y coordinas el pago por WhatsApp' => 'Place your order and arrange payment on WhatsApp',
 ];
