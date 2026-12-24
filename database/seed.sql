@@ -4274,7 +4274,7 @@ UPDATE treatments SET for_men = 1 WHERE slug IN ('tratamietos-de-papada', 'trata
 -- Solo se crean si la tabla shipping_zones está vacía. Códigos DANE de app/data/colombia.php.
 SET @seed_zones = (SELECT IF(COUNT(*) = 0, 1, 0) FROM shipping_zones);
 INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
-  SELECT 'Rionegro y Oriente cercano', 'Rionegro y municipios vecinos del Oriente antioqueño.', NULL, 8000, 0, 'global', NULL, 1, 2, 1, 0, 1, 10 FROM DUAL WHERE @seed_zones = 1;
+  SELECT 'Rionegro y Oriente cercano', 'Rionegro y municipios vecinos del Oriente antioqueño.', NULL, 9000, 3000, 'global', NULL, 1, 2, 1, 0, 1, 10 FROM DUAL WHERE @seed_zones = 1;
 SET @z1 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
 INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
   SELECT z, d, m FROM (
@@ -4288,7 +4288,7 @@ INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
     UNION ALL SELECT @z1 AS z, '05' AS d, '05674' AS m
   ) t WHERE @seed_zones = 1;
 INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
-  SELECT 'Medellín y Valle de Aburrá', 'Medellín, Bello, Itagüí, Envigado, Sabaneta, La Estrella, Caldas, Copacabana, Girardota y Barbosa.', NULL, 12000, 0, 'global', NULL, 1, 3, 1, 0, 1, 20 FROM DUAL WHERE @seed_zones = 1;
+  SELECT 'Medellín y Valle de Aburrá', 'Medellín, Bello, Itagüí, Envigado, Sabaneta, La Estrella, Caldas, Copacabana, Girardota y Barbosa.', NULL, 11000, 5000, 'global', NULL, 1, 3, 1, 0, 1, 20 FROM DUAL WHERE @seed_zones = 1;
 SET @z2 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
 INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
   SELECT z, d, m FROM (
@@ -4304,14 +4304,14 @@ INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
     UNION ALL SELECT @z2 AS z, '05' AS d, '05079' AS m
   ) t WHERE @seed_zones = 1;
 INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
-  SELECT 'Resto de Antioquia', 'Los demás municipios de Antioquia.', NULL, 15000, 0, 'global', NULL, 2, 4, 1, 0, 1, 30 FROM DUAL WHERE @seed_zones = 1;
+  SELECT 'Resto de Antioquia', 'Los demás municipios de Antioquia.', NULL, 15000, 5000, 'global', NULL, 2, 4, 1, 0, 1, 30 FROM DUAL WHERE @seed_zones = 1;
 SET @z3 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
 INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
   SELECT z, d, m FROM (
     SELECT @z3 AS z, '05' AS d, NULL AS m
   ) t WHERE @seed_zones = 1;
 INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
-  SELECT 'Ciudades principales', 'Bogotá, Cali, Barranquilla, Cartagena, Bucaramanga, Pereira, Manizales, Armenia, Ibagué, Cúcuta, Santa Marta, Villavicencio, Neiva, Pasto, Montería, Popayán, Tunja, Valledupar y Sincelejo.', NULL, 16000, 0, 'global', NULL, 2, 5, 1, 0, 1, 40 FROM DUAL WHERE @seed_zones = 1;
+  SELECT 'Ciudades principales', 'Bogotá, Cali, Barranquilla, Cartagena, Bucaramanga, Pereira, Manizales, Armenia, Ibagué, Cúcuta, Santa Marta, Villavicencio, Neiva, Pasto, Montería, Popayán, Tunja, Valledupar y Sincelejo.', NULL, 17000, 5000, 'global', NULL, 2, 5, 1, 0, 1, 40 FROM DUAL WHERE @seed_zones = 1;
 SET @z4 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
 INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
   SELECT z, d, m FROM (
@@ -4336,10 +4336,10 @@ INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
     UNION ALL SELECT @z4 AS z, '70' AS d, '70001' AS m
   ) t WHERE @seed_zones = 1;
 INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
-  SELECT 'Resto del país', 'Cualquier otro municipio de Colombia.', NULL, 20000, 0, 'global', NULL, 3, 7, 1, 1, 1, 50 FROM DUAL WHERE @seed_zones = 1;
+  SELECT 'Resto del país', 'Cualquier otro municipio de Colombia.', NULL, 24000, 6000, 'global', NULL, 3, 7, 1, 1, 1, 50 FROM DUAL WHERE @seed_zones = 1;
 SET @z5 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
 INSERT INTO shipping_zones (name, description, carrier, base_cost, extra_per_kg, free_mode, free_from, eta_min_days, eta_max_days, cod_available, is_default, is_active, sort_order)
-  SELECT 'Zonas de difícil acceso', 'San Andrés y Providencia, Amazonas, Guainía, Guaviare, Vaupés y Vichada. Sin pago contra entrega ni envío gratis.', NULL, 38000, 0, 'never', NULL, 5, 10, 0, 0, 1, 60 FROM DUAL WHERE @seed_zones = 1;
+  SELECT 'Zonas de difícil acceso', 'San Andrés y Providencia, Amazonas, Guainía, Guaviare, Vaupés y Vichada. Sin pago contra entrega ni envío gratis.', NULL, 37000, 12000, 'never', NULL, 5, 10, 0, 0, 1, 60 FROM DUAL WHERE @seed_zones = 1;
 SET @z6 = IF(@seed_zones = 1, LAST_INSERT_ID(), NULL);
 INSERT INTO shipping_zone_places (zone_id, department_code, municipality_code)
   SELECT z, d, m FROM (

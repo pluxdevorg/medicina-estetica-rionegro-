@@ -95,6 +95,7 @@ Natalia Elejalde/
     ├── actualizacion-seguridad.sql ← SOLO si ya tenías la base instalada antes de la auditoría de seguridad (ANTES de subir los archivos)
     ├── precios-desde-valoracion.sql ← SOLO si ya tenías la base instalada antes de esta versión (DESPUÉS de subir los archivos)
     ├── productos-glow-2026.sql ← SOLO si ya tenías la base instalada antes de esta versión (DESPUÉS de subir los archivos)
+    ├── tarifas-envio-2026.sql ← SOLO si ya tenías la base instalada antes de esta versión: tarifas promedio de transportadoras
     ├── tarjeta-vip-2027.sql ← precio, beneficios y términos de la Tarjeta VIP 2027. NO importar en el sitio público hasta que los apruebe la asesoría jurídica
     ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
@@ -156,6 +157,8 @@ te falten, en este orden (phpMyAdmin → tu base → **Importar**), `actualizaci
    “Desde” el más bajo y “Agendar valoración”. No cambia precios y se puede repetir.
 9. **`productos-glow-2026.sql`** (DESPUÉS de subir los archivos y la carpeta `uploads/productos/`): los 7 productos de la
    línea Glow. Oculta los productos de ejemplo. Se puede repetir sin daño.
+10. **`tarifas-envio-2026.sql`**: costo de envío por zona (promedio de transportadoras) y por kilo adicional. No toca las
+    zonas que ya cambiaste en el panel.
 
 `actualizacion-tienda.sql` se puede ejecutar de nuevo sin daño: revisa antes qué ya existe y no repite ni
 borra nada. Solo ten en cuenta que, si **no hay ninguna zona de envío**, vuelve a crear las seis zonas de
