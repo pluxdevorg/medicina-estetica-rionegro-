@@ -61,7 +61,7 @@ $departments = Shipping::departments();
 
         <div class="acct-card pwd-card">
           <div class="acct-card-head"><h2><?= $hasPassword ? e(__('Cambiar contraseña')) : e(__('Crear una contraseña (opcional)')) ?></h2></div>
-          <?php if (!$hasPassword): ?><p class="sub"><?= e(__('Ingresas con Google o con un código por correo. Si quieres, también puedes crear una contraseña.')) ?></p>
+          <?php if (!$hasPassword): ?><p class="sub"><?= e(GoogleLogin::configured() ? __('Ingresas con Google o con un código por correo. Si quieres, también puedes crear una contraseña.') : __('Ingresas con un código por correo. Si quieres, también puedes crear una contraseña.')) ?></p>
           <?php else: ?><p class="sub"><?= e(__('Déjalo en blanco si no quieres cambiarla.')) ?></p><?php endif; ?>
           <div class="form-grid">
             <?php if ($hasPassword): ?>

@@ -1165,4 +1165,7 @@ return [
     'Es el valor más bajo de este servicio. En la valoración, la Dra. Natalia Elejalde revisa tu caso y te confirma el valor final antes de empezar.' => 'This is the lowest price for this service. At your assessment, Dr. Natalia Elejalde reviews your case and confirms the final price before you start.',
     '¡Hola! Quiero saber el precio de {producto}.' => 'Hi! I would like to know the price of {producto}.',
     'Confirmas tu pedido y coordinas el pago por WhatsApp' => 'Place your order and arrange payment on WhatsApp',
+    '¿Prefieres no usar contraseña? Entra con un código que te enviamos al correo.' => 'Prefer not to use a password? Sign in with a code we email you.',
+    'Ingresas con un código por correo. Si quieres, también puedes crear una contraseña.' => 'You sign in with an emailed code. If you like, you can also create a password.',
+    'Ingresa' => 'Sign in',
 ];

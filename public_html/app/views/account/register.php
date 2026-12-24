@@ -41,7 +41,7 @@
         </label>
         <button class="btn btn-block btn-lg" type="submit"><?= e(__('Crear cuenta')) ?></button>
       </form>
-      <p class="auth-fineprint"><?= e(__('¿Prefieres no usar contraseña? Entra con Google o con un código por correo.')) ?> <a href="<?= e(url('/mi-cuenta/ingresar/')) ?>"><?= e(__('Ver opciones')) ?></a></p>
+      <p class="auth-fineprint"><?= e(GoogleLogin::configured() ? __('¿Prefieres no usar contraseña? Entra con Google o con un código por correo.') : __('¿Prefieres no usar contraseña? Entra con un código que te enviamos al correo.')) ?> <a href="<?= e(url('/mi-cuenta/ingresar/')) ?>"><?= e(__('Ver opciones')) ?></a></p>
     </div>
   </div>
 </section>

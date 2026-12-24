@@ -89,7 +89,7 @@ $totalPickup = money($summaryPickup['total']);
     </ol>
     <h1 class="co-title"><?= e(__('Finalizar compra')) ?></h1>
     <?php if (!$user): ?>
-      <p class="co-login"><?= icon('user') ?><span><?= e(__('¿Ya tienes cuenta?')) ?> <a href="<?= e(url('/mi-cuenta/ingresar/?volver=/finalizar-compra/')) ?>"><?= e(__('Ingresa con Google o con un código')) ?></a> <?= e(__('para llenar tus datos más rápido. También puedes comprar como invitada(o).')) ?></span></p>
+      <p class="co-login"><?= icon('user') ?><span><?= e(__('¿Ya tienes cuenta?')) ?> <a href="<?= e(url('/mi-cuenta/ingresar/?volver=/finalizar-compra/')) ?>"><?= e(GoogleLogin::configured() ? __('Ingresa con Google o con un código') : __('Ingresa')) ?></a> <?= e(__('para llenar tus datos más rápido. También puedes comprar como invitada(o).')) ?></span></p>
     <?php endif; ?>
 
     <?php if (!$methods): ?>
