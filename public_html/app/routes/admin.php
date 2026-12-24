@@ -142,9 +142,9 @@ $router->get('/admin/', function () {
             'text' => 'Activa Wompi para recibir tarjetas, PSE y Nequi. Mientras tanto se acepta transferencia y WhatsApp.',
             'links' => [['Configurar Wompi', '/admin/ajustes/#pagos']]];
     }
-    if (!config('mail.smtp_pass')) {
+    if (!Mailer::hasAccount()) {
         $setup[] = ['icon' => 'mail', 'level' => 'warning', 'title' => 'El sitio no está enviando correos',
-            'text' => 'Los clientes no reciben confirmaciones de pedido, códigos de ingreso ni enlaces para recuperar su contraseña. Quien instaló el sitio debe completar la sección “mail” de app/config.php.',
+            'text' => 'Los clientes no reciben confirmaciones de pedido, códigos de ingreso ni enlaces para recuperar su contraseña. Quien instaló el sitio debe poner la cuenta y la contraseña del correo en el archivo .env del servidor.',
             'links' => []];
     } elseif (($mailError = (string) setting('last_mail_error')) !== '') {
         $setup[] = ['icon' => 'mail', 'level' => 'warning', 'title' => 'El último correo no se pudo enviar', 'text' => $mailError, 'links' => []];

@@ -5,10 +5,35 @@
  */
 final class Mailer
 {
+    /**
+     * Configuración del correo. Si el archivo .env trae SMTP_USER y SMTP_PASSWORD mandan sobre app/config.php:
+     * se envía de verdad por SMTP y el remitente es esa misma cuenta (los servidores rechazan otro distinto).
+     */
+    private static function settings(): array
+    {
+        $cfg = config('mail', []);
+        $user = Env::get('SMTP_USER');
+        $pass = Env::get('SMTP_PASSWORD');
+        if ($pass !== '' && filter_var($user, FILTER_VALIDATE_EMAIL)) {
+            $cfg = [
+                'driver' => 'smtp', 'from_email' => $user, 'smtp_user' => $user, 'smtp_pass' => $pass,
+                'smtp_host' => Env::get('SMTP_HOST', ($cfg['smtp_host'] ?? '') ?: 'smtp.hostinger.com'),
+                'smtp_port' => (int) Env::get('SMTP_PORT', (string) (($cfg['smtp_port'] ?? 0) ?: 465)),
+            ] + $cfg;
+        }
+        return $cfg;
+    }
+
+    /** ¿Hay una cuenta de correo con su contraseña? (aviso del escritorio) */
+    public static function hasAccount(): bool
+    {
+        return !empty(self::settings()['smtp_pass']) && (self::settings()['driver'] ?? '') !== 'log';
+    }
+
     /** ¿El sitio puede entregar correos de verdad? Con el modo "log" (pruebas) solo se guardan en un archivo. */
     public static function ready(): bool
     {
-        $cfg = config('mail', []);
+        $cfg = self::settings();
         if (($cfg['driver'] ?? '') === 'log') {
             return (bool) config('debug');
         }
@@ -20,7 +45,7 @@ final class Mailer
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
-        $cfg = config('mail', []);
+        $cfg = self::settings();
         $fromEmail = $cfg['from_email'] ?? 'no-reply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
         $fromName = $cfg['from_name'] ?? 'Sitio web';
 
@@ -123,11 +148,14 @@ final class Mailer
             }
             return $data;
         };
-        $cmd = function (string $command, array $expect) use ($socket, $read): string {
+        // $secret: el comando es el usuario o la contraseña; nunca se escribe en el error (va al registro y al panel)
+        $cmd = function (string $command, array $expect, bool $secret = false) use ($socket, $read): string {
             fwrite($socket, $command . "\r\n");
             $response = $read();
             if (!in_array((int) substr($response, 0, 3), $expect, true)) {
-                throw new RuntimeException('SMTP: respuesta inesperada a "' . strtok($command, ' ') . '": ' . trim($response));
+                throw new RuntimeException($secret
+                    ? 'El servidor de correo no aceptó el usuario o la contraseña (' . (int) substr($response, 0, 3) . ').'
+                    : 'SMTP: respuesta inesperada a "' . strtok($command, ' ') . '": ' . trim($response));
             }
             return $response;
         };
@@ -143,8 +171,8 @@ final class Mailer
             $cmd('EHLO ' . $ehloHost, [250]);
         }
         $cmd('AUTH LOGIN', [334]);
-        $cmd(base64_encode((string) $cfg['smtp_user']), [334]);
-        $cmd(base64_encode((string) $cfg['smtp_pass']), [235]);
+        $cmd(base64_encode((string) $cfg['smtp_user']), [334], true);
+        $cmd(base64_encode((string) $cfg['smtp_pass']), [235], true);
         $cmd('MAIL FROM:<' . $from . '>', [250]);
         $cmd('RCPT TO:<' . $to . '>', [250, 251]);
         $cmd('DATA', [354]);

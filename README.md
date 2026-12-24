@@ -178,9 +178,10 @@ especiales: funciona con el usuario de la base en Hostinger.
 2. Edítalo y completa:
    - `app_url` → `https://medicinaesteticarionegro.com`
    - `db` → nombre de la base, usuario y contraseña del paso 3.2 (`host` = `localhost`).
-   - `mail` → crea un correo en hPanel (*Correos electrónicos*), por ejemplo
-     `no-reply@medicinaesteticarionegro.com`, y pon su contraseña en `smtp_pass`.
-     (Servidor `smtp.hostinger.com`, puerto `465`, `ssl`.)
+   - Correo → crea una cuenta en hPanel (*Correos electrónicos*), por ejemplo `pedidos@tu-dominio.com`, y pon
+     `SMTP_USER` y `SMTP_PASSWORD` en el archivo `.env` (no en `config.php`). Usa `smtp.hostinger.com`, puerto `465`.
+     Si el dominio es nuevo, revisa que sus DNS permitan correo: los dominios sin usar traen registros que lo prohíben
+     (MX `0 .`, SPF `-all`).
    - `setup_key` → inventa una clave temporal larga (mínimo 12 caracteres). Solo sirve para
      crear el primer administrador y evita que un desconocido lo haga antes que tú.
 
