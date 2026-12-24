@@ -248,7 +248,7 @@ tr[data-href] { cursor: pointer; }
 .pagination .pager-gap { border: 0; background: none; min-width: 16px; padding: 0; }
 
 /* Formularios */
-input[type=text], input[type=email], input[type=password], input[type=number], input[type=search], input[type=date], input[type=datetime-local], select, textarea {
+input[type=text], input[type=email], input[type=password], input[type=url], input[type=tel], input[type=number], input[type=search], input[type=date], input[type=datetime-local], select, textarea {
   width: 100%; padding: 9px 13px; border: 1px solid #ddd2d8; border-radius: 10px; background: #fff; font: 400 14px "Poppins", sans-serif; color: var(--texto); min-height: 40px;
 }
 input:focus, select:focus, textarea:focus, .editor-area:focus { outline: none; border-color: var(--rosa); box-shadow: 0 0 0 3px rgba(231,130,160,.15); }
