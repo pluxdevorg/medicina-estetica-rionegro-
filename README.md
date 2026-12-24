@@ -181,7 +181,7 @@ especiales: funciona con el usuario de la base en Hostinger.
    - Correo → crea una cuenta en hPanel (*Correos electrónicos*), por ejemplo `pedidos@tu-dominio.com`, y pon
      `SMTP_USER` y `SMTP_PASSWORD` en el archivo `.env` (no en `config.php`). Usa `smtp.hostinger.com`, puerto `465`.
      Si el dominio es nuevo, revisa que sus DNS permitan correo: los dominios sin usar traen registros que lo prohíben
-     (MX `0 .`, SPF `-all`).
+     (MX `0 .`, SPF `-all`). También sirve Resend: ver `.env.example`.
    - `setup_key` → inventa una clave temporal larga (mínimo 12 caracteres). Solo sirve para
      crear el primer administrador y evita que un desconocido lo haga antes que tú.
 

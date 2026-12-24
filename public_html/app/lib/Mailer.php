@@ -6,17 +6,19 @@
 final class Mailer
 {
     /**
-     * Configuración del correo. Si el archivo .env trae SMTP_USER y SMTP_PASSWORD mandan sobre app/config.php:
-     * se envía de verdad por SMTP y el remitente es esa misma cuenta (los servidores rechazan otro distinto).
+     * Configuración del correo. Si el archivo .env trae SMTP_USER y SMTP_PASSWORD mandan sobre app/config.php y se
+     * envía de verdad por SMTP. El remitente es MAIL_FROM o, si no está, la misma cuenta. Con Resend el usuario
+     * siempre es "resend", la contraseña es la llave API y MAIL_FROM debe ser del dominio verificado.
      */
     private static function settings(): array
     {
         $cfg = config('mail', []);
         $user = Env::get('SMTP_USER');
         $pass = Env::get('SMTP_PASSWORD');
-        if ($pass !== '' && filter_var($user, FILTER_VALIDATE_EMAIL)) {
+        $from = Env::get('MAIL_FROM', $user);
+        if ($pass !== '' && $user !== '' && filter_var($from, FILTER_VALIDATE_EMAIL)) {
             $cfg = [
-                'driver' => 'smtp', 'from_email' => $user, 'smtp_user' => $user, 'smtp_pass' => $pass,
+                'driver' => 'smtp', 'from_email' => $from, 'smtp_user' => $user, 'smtp_pass' => $pass,
                 'smtp_host' => Env::get('SMTP_HOST', ($cfg['smtp_host'] ?? '') ?: 'smtp.hostinger.com'),
                 'smtp_port' => (int) Env::get('SMTP_PORT', (string) (($cfg['smtp_port'] ?? 0) ?: 465)),
             ] + $cfg;
@@ -69,7 +71,9 @@ final class Mailer
             'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
             'Message-ID: <' . random_token(8) . '@' . (parse_url((string) config('app_url'), PHP_URL_HOST) ?: 'localhost') . '>',
         ];
-        if ($replyTo && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+        // El remitente puede no tener buzón (p. ej. Resend solo envía): si alguien responde, le llega al consultorio
+        $replyTo = $replyTo ?: (string) setting('email');
+        if ($replyTo && $replyTo !== $fromEmail && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
             $headers[] = 'Reply-To: ' . $replyTo;
         }
 
