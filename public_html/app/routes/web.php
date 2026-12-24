@@ -324,6 +324,8 @@ $legacy = [
     'cart'                               => '/carrito/',
     'checkout'                           => '/finalizar-compra/',
     'team-page'                          => '/nosotros-medicina-estetica-rionegro/',
+    'team'                               => '/nosotros-medicina-estetica-rionegro/',
+    'feed'                               => '/blog/',
     'projects'                           => '/servicios-medicina-estetica-rionegro/',
     'projects-page'                      => '/servicios-medicina-estetica-rionegro/',
     'masonry-blog'                       => '/blog/',
@@ -352,6 +354,8 @@ $router->get('/portfolio/{slug}/', function ($p) use ($portfolio) {
 });
 $router->get('/portfolio-category/{slug}/', fn () => redirect('/servicios-medicina-estetica-rionegro/', 301));
 $router->get('/portfolio_tag/{slug}/', fn () => redirect('/servicios-medicina-estetica-rionegro/', 301));
+$router->get('/portfolio-tag/{slug}/', fn () => redirect('/servicios-medicina-estetica-rionegro/', 301));
+$router->get('/team/{slug}/', fn () => redirect('/nosotros-medicina-estetica-rionegro/', 301));
 
 // ------------------------------------------------------------------ Tratamientos y páginas (comodín, siempre al final)
 $router->get('/{slug}/', function ($p) use ($legacy) {
