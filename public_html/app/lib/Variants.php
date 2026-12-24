@@ -8,8 +8,9 @@
  *   option_no    número de la opción (1 = la del propio servicio)
  *   option_name  a qué corresponde ese precio (zona, tamaño, cantidad…); vacío si el servicio tiene una sola
  *   sessions     sesiones que incluye (0 = el producto no se vende por sesiones)
- * sale_mode solo cuenta en el servicio: 'linea' se compra en la tienda; 'whatsapp' muestra el valor y se
- * coordina por WhatsApp; 'consultar' no muestra el valor.
+ * sale_mode solo cuenta en el servicio: 'linea' se compra en la tienda; 'valoracion' muestra solo "Desde" el valor
+ * más bajo e invita a agendar valoración; 'whatsapp' muestra los valores y se coordina por WhatsApp; 'consultar' no
+ * muestra el valor.
  */
 final class Variants
 {
@@ -18,6 +19,7 @@ final class Variants
 
     public const MODES = [
         'linea' => 'Se compra en línea',
+        'valoracion' => 'Muestra “Desde” el valor más bajo y se agenda valoración',
         'whatsapp' => 'Muestra el valor y se coordina por WhatsApp',
         'consultar' => 'Sin valor visible: se consulta por WhatsApp',
     ];
@@ -63,7 +65,7 @@ final class Variants
     {
         $price = (float) $p['price'];
         $min = isset($p['variant_min']) ? (float) $p['variant_min'] : null;
-        return [$min !== null ? min($price, $min) : $price, (int) ($p['more_options'] ?? 0) > 0];
+        return [$min !== null ? min($price, $min) : $price, (int) ($p['more_options'] ?? 0) > 0 || ($p['sale_mode'] ?? '') === 'valoracion'];
     }
 
     /** "1 sesión" / "6 sesiones" */
@@ -171,7 +173,7 @@ final class Variants
         }
         $names = array_map(fn ($o) => mb_strtolower($o['name']), $options);
         if (count($options) > 1 && ($data['sale_mode'] ?? 'linea') === 'linea' && in_array('', $names, true)) {
-            return ['variants' => 'Para vender en línea, escribe a qué corresponde cada valor (zona, tamaño, cantidad…). Mientras tanto elige “coordinar por WhatsApp”.'];
+            return ['variants' => 'Para vender en línea, escribe a qué corresponde cada valor (zona, tamaño, cantidad…). Si no quieres nombrarlos, elige “Desde el valor más bajo y se agenda valoración”.'];
         }
         $filled = array_filter($names, 'strlen');
         if (count($filled) !== count(array_unique($filled))) {
@@ -276,6 +278,12 @@ final class Variants
         self::sync($toId);
     }
 
+    /** Mensaje de WhatsApp para pedir la valoración de un servicio. */
+    public static function valuationLink(string $name): string
+    {
+        return whatsapp_link(__('¡Hola! Quiero agendar una valoración para {producto}.', ['producto' => $name]));
+    }
+
     /** Servicios que esperan que alguien escriba a qué corresponde cada precio (aviso del panel). */
     public static function pendingNames(): int
     {
@@ -285,7 +293,7 @@ final class Variants
     /** Condición SQL: servicio con varias opciones y al menos una sin nombre. */
     public static function pendingSql(string $a = 'products'): string
     {
-        return "$a.parent_id IS NULL AND EXISTS (SELECT 1 FROM products v WHERE v.parent_id = $a.id AND v.is_active = 1 AND v.sessions = 1
+        return "$a.parent_id IS NULL AND $a.sale_mode <> 'valoracion' AND EXISTS (SELECT 1 FROM products v WHERE v.parent_id = $a.id AND v.is_active = 1 AND v.sessions = 1
             AND (COALESCE(v.option_name, '') = '' OR COALESCE($a.option_name, '') = ''))";
     }
 }

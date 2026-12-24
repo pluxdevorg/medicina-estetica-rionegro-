@@ -5167,3 +5167,12 @@ WHERE (sku = 'DEMO-PKG-001' AND price = 420000) OR (sku = 'DEMO-PKG-002' AND pri
    OR (sku = 'DEMO-PKG-003' AND price = 390000) OR (sku = 'DEMO-PKG-004' AND price = 480000);
 UPDATE product_categories c SET c.is_active = 0
 WHERE c.slug = 'paquetes' AND NOT EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id AND p.is_active = 1);
+
+-- Servicios con varios valores sin decir a qué corresponde cada uno: "Desde" el más bajo y se agenda valoración.
+-- La tienda calcula sola el valor más bajo; los demás quedan guardados en el panel.
+UPDATE products p JOIN (
+    SELECT DISTINCT s.id FROM products s JOIN products v ON v.parent_id = s.id AND v.is_active = 1 AND v.sessions = 1
+    WHERE s.parent_id IS NULL AND (COALESCE(v.option_name, '') = '' OR COALESCE(s.option_name, '') = '')
+) x ON x.id = p.id
+SET p.sale_mode = 'valoracion'
+WHERE p.sale_mode IN ('whatsapp', 'consultar');

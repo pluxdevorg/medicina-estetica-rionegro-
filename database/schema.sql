@@ -261,7 +261,7 @@ CREATE TABLE products (
   option_name        VARCHAR(120) NULL,               -- a qué corresponde el precio (zona, tamaño, cantidad…)
   option_name_en     VARCHAR(120) NULL,
   sessions           SMALLINT UNSIGNED NOT NULL DEFAULT 0, -- sesiones que incluye (0 = no se vende por sesiones)
-  sale_mode          VARCHAR(12) NOT NULL DEFAULT 'linea', -- 'linea' | 'whatsapp' | 'consultar'
+  sale_mode          VARCHAR(12) NOT NULL DEFAULT 'linea', -- 'linea' | 'valoracion' | 'whatsapp' | 'consultar'
   seo_title          VARCHAR(190) NULL,
   seo_title_en       VARCHAR(190) NULL,
   meta_description   VARCHAR(300) NULL,

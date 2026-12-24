@@ -223,7 +223,9 @@ $stepIcons = [
                                   <?php if ($p['price'] !== null && !empty($p['compare_price']) && $p['compare_price'] > $p['price']): ?><span class="before"><?= money($p['compare_price']) ?></span><?php endif; ?>
                                 </span>
                               </div>
-                              <?php if (empty($p['direct'])): ?>
+                              <?php if (!empty($p['valuation'])): ?>
+                                <a class="btn btn-sm btn-outline" href="<?= e(Variants::valuationLink($p['name'])) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e(__('Agendar valoración')) ?></a>
+                              <?php elseif (empty($p['direct'])): ?>
                                 <a class="btn btn-sm btn-outline" href="<?= e($p['url']) ?>"><?= e(__('Ver opciones')) ?></a>
                               <?php else: ?>
                               <form class="bm-pack-form" action="<?= e(url('/carrito/agregar/')) ?>" method="post" data-add-to-cart>

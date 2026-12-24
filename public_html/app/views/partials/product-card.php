@@ -62,7 +62,9 @@ $labels = array_slice($labels, 0, 2);
       <?php endif; ?>
       <?php if ($discount && !$isFrom && $mode !== 'consultar'): ?><s class="before"><span class="sr-only"><?= e(__('Antes:')) ?> </span><?= money($p['compare_price']) ?></s><?php endif; ?>
     </div>
-    <?php if ($mode !== 'linea' || ($hasVariants && $inStock)): ?>
+    <?php if ($mode === 'valoracion'): ?>
+      <div class="add-form"><a class="btn btn-sm btn-outline pc-add" href="<?= e(Variants::valuationLink($name)) ?>" target="_blank" rel="noopener" aria-label="<?= e(__('Agendar valoración') . ': ' . $name) ?>"><?= icon('whatsapp') ?> <span><?= e(__('Agendar valoración')) ?></span></a></div>
+    <?php elseif ($mode !== 'linea' || ($hasVariants && $inStock)): ?>
       <div class="add-form"><a class="btn btn-sm pc-add<?= $mode !== 'linea' ? ' btn-outline' : '' ?>" href="<?= e($href) ?>" aria-label="<?= e(($mode !== 'linea' ? __('Ver detalles') : __('Ver opciones')) . ': ' . $name) ?>"><span><?= e($mode !== 'linea' ? __('Ver detalles') : __('Ver opciones')) ?></span> <?= icon('arrow-right') ?></a></div>
     <?php elseif ($inStock): ?>
       <form class="add-form" action="<?= e(url('/carrito/agregar/')) ?>" method="post" data-add-to-cart>

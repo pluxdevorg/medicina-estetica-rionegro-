@@ -66,6 +66,7 @@ final class BodyMap
                     'price' => $p['sale_mode'] === 'consultar' ? null : $fromPrice,
                     'from' => $isFrom,
                     // Se agrega directo (1 sesión) si se vende en línea y no hay que elegir entre varias opciones
+                    'valuation' => $p['sale_mode'] === 'valoracion',
                     'direct' => $p['sale_mode'] === 'linea' && !$isFrom,
                     'sessions' => (int) $p['sessions'],
                     'compare_price' => $p['compare_price'] !== null ? (float) $p['compare_price'] : null,

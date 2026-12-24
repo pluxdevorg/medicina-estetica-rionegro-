@@ -218,7 +218,7 @@ $serviceFields['price']['label'] = 'Precio de 1 sesión';
 $serviceFields['price']['help'] = 'Si el servicio tiene varias opciones, este es el de la primera.';
 $serviceFields['sale_price']['help'] = 'Opcional. Se aplica solo a 1 sesión de la primera opción; los paquetes conservan su valor.';
 $serviceFields['sale_mode'] = ['label' => 'Cómo se vende', 'type' => 'select', 'options' => Variants::MODES, 'default' => 'linea', 'required' => true, 'group' => 'Precio',
-    'help' => 'Para vender en línea un servicio con varios valores, cada uno debe tener su nombre.'];
+    'help' => 'Para vender en línea un servicio con varios valores, cada uno debe tener su nombre. Si no, usa “Desde el valor más bajo y se agenda valoración”.'];
 $serviceFields['variants'] = ['label' => 'Opciones y paquetes', 'type' => 'variants', 'group' => 'Precio'];
 unset($serviceFields);
 
@@ -245,12 +245,13 @@ return [
         'fields' => $productFields['servicio'],
         'subtitle' => fn ($row) => implode(' · ', array_filter([
             $row['sku'] ? 'Ref. ' . $row['sku'] : '', $categoryName($row['category_id']),
-            ['whatsapp' => 'Por WhatsApp', 'consultar' => 'Valor a consultar'][$row['sale_mode']] ?? '',
+            ['valoracion' => 'Desde + valoración', 'whatsapp' => 'Por WhatsApp', 'consultar' => 'Valor a consultar'][$row['sale_mode']] ?? '',
         ])),
         'filters' => [
-            'venta' => ['label' => 'Venta', 'options' => ['linea' => 'En línea', 'whatsapp' => 'Por WhatsApp', 'nombres' => 'Falta nombrar sus opciones'], 'sql' => [
+            'venta' => ['label' => 'Venta', 'options' => ['linea' => 'En línea', 'valoracion' => 'Con valoración', 'whatsapp' => 'Por WhatsApp', 'nombres' => 'Falta nombrar sus opciones'], 'sql' => [
                 'linea' => "sale_mode = 'linea'",
-                'whatsapp' => "sale_mode <> 'linea'",
+                'valoracion' => "sale_mode = 'valoracion'",
+                'whatsapp' => "sale_mode IN ('whatsapp', 'consultar')",
                 'nombres' => Variants::pendingSql('products'),
             ]],
         ] + $productBase['filters'],

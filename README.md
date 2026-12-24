@@ -93,6 +93,7 @@ Natalia Elejalde/
     ├── servicios-diciembre-2026.sql ← SOLO si ya habías importado seed.sql antes de agregar Radiesse, Sculptra, HArmonyCa, RedTouch, Exosomas y PN/PDRN (se puede repetir sin daño)
     ├── tienda-valores-2026.sql ← SOLO si ya tenías la base instalada antes de los valores 2026, los paquetes por sesiones y la Tarjeta VIP (ANTES de subir los archivos)
     ├── actualizacion-seguridad.sql ← SOLO si ya tenías la base instalada antes de la auditoría de seguridad (ANTES de subir los archivos)
+    ├── precios-desde-valoracion.sql ← SOLO si ya tenías la base instalada antes de esta versión (DESPUÉS de subir los archivos)
     ├── tarjeta-vip-2027.sql ← precio, beneficios y términos de la Tarjeta VIP 2027. NO importar en el sitio público hasta que los apruebe la asesoría jurídica
     ├── blog.sql          ← SOLO si ya habías importado la base antes de que existiera el blog
     ├── mapa-corporal.sql ← SOLO si ya habías importado la base antes del mapa corporal (ejecutar una vez)
@@ -150,6 +151,8 @@ te falten, en este orden (phpMyAdmin → tu base → **Importar**), `actualizaci
    procedimientos 2026, paquetes de 4, 6 y 10 sesiones y Tarjeta VIP. Oculta los paquetes de ejemplo. Se puede repetir sin daño.
 7. **`actualizacion-seguridad.sql`** (ANTES de subir los archivos): registro de actividad, cierre de sesiones e índices.
    Se puede repetir sin daño. Al subir esta versión todas las personas deben volver a iniciar sesión.
+8. **`precios-desde-valoracion.sql`** (DESPUÉS de subir los archivos): los servicios con varios valores sin nombre pasan a
+   “Desde” el más bajo y “Agendar valoración”. No cambia precios y se puede repetir.
 
 `actualizacion-tienda.sql` se puede ejecutar de nuevo sin daño: revisa antes qué ya existe y no repite ni
 borra nada. Solo ten en cuenta que, si **no hay ninguna zona de envío**, vuelve a crear las seis zonas de
@@ -523,11 +526,13 @@ compra. En **Precio**:
   vacíos* los llena con −15 %, −20 % y −25 %. El cliente ve cuánto ahorra frente a comprar las sesiones por separado.
 - **Cómo se vende**:
   - *Se compra en línea*: va al carrito y a los medios de pago.
-  - *Muestra el valor y se coordina por WhatsApp*: enseña el valor (o “Desde…”), pero no se puede pagar en la tienda.
+  - *Muestra “Desde” el valor más bajo y se agenda valoración*: para servicios cuyo valor depende de cada caso (Botox,
+    Depilación, Sueros…). La tienda busca sola el más bajo y el botón abre WhatsApp para pedir la valoración.
+  - *Muestra el valor y se coordina por WhatsApp*: enseña los valores, pero no se puede pagar en la tienda.
   - *Sin valor visible*: “Consultar valor”.
 
 Un servicio con varios valores solo se puede vender en línea cuando **cada valor tiene nombre**: así nadie paga sin
-saber qué compra. El escritorio avisa cuántos faltan (filtro *Venta → Falta nombrar sus opciones*).
+saber qué compra. Los que se agendan con valoración no necesitan nombres (filtro *Venta → Con valoración*).
 
 Los pedidos guardan el nombre completo (“Skin Luminous · 6 sesiones”). Un cupón para un servicio cubre también sus
 paquetes; las ofertas programadas solo rebajan la sesión suelta.

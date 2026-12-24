@@ -126,7 +126,7 @@ $router->get('/admin/', function () {
     }
     if ($pending = Variants::pendingNames()) {
         $setup[] = ['icon' => 'tag', 'level' => 'warning', 'title' => $pending === 1 ? '1 servicio tiene valores sin nombre' : "$pending servicios tienen valores sin nombre",
-            'text' => 'Escribe a qué corresponde cada valor (zona, tamaño, cantidad…) para poder venderlos en línea. Mientras tanto se coordinan por WhatsApp.',
+            'text' => 'Escribe a qué corresponde cada valor (zona, tamaño, cantidad…) para venderlos en línea, o elige “Desde el valor más bajo y se agenda valoración”.',
             'links' => [['Nombrar opciones', '/admin/servicios/?f_venta=nombres']]];
     }
     if (setting('wompi_enabled', '0') === '1' && ($problems = Wompi::problems())) {

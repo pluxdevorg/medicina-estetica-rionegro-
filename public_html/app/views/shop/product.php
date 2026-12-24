@@ -65,6 +65,9 @@ $schema = [
 ];
 if ($mode === 'consultar') {
     unset($schema['offers']);
+} elseif ($mode === 'valoracion') {
+    // Para Google: es un valor "desde", no el precio final
+    $schema['offers'] = ['@type' => 'AggregateOffer', 'priceCurrency' => 'COP', 'lowPrice' => number_format($fromPrice, 0, '.', ''), 'offerCount' => max(1, count($options)), 'url' => $schema['offers']['url']];
 }
 if ($sum['count'] > 0) {
     $schema['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $sum['avg'], 'reviewCount' => $sum['count']];
@@ -121,7 +124,7 @@ $oldRating = (int) old('calificacion', 0);
         <div class="pd-price">
           <?php if ($mode === 'consultar'): ?>
             <span class="now"><?= e(__('Consultar valor')) ?></span>
-          <?php elseif (!$sellable && count($options) > 1): ?>
+          <?php elseif ($mode === 'valoracion' || (!$sellable && count($options) > 1)): ?>
             <span class="now"><small class="pd-from"><?= e(__('Desde')) ?></small> <?= money($fromPrice) ?></span>
           <?php else: ?>
             <span class="now" data-pv-now><?= money($selected['price']) ?></span>
@@ -146,12 +149,14 @@ $oldRating = (int) old('calificacion', 0);
         <?php endif; ?>
 
         <?php if (!$sellable): ?>
-          <?php if ($mode === 'whatsapp' && $rowCount > 1 && !$unnamed): ?>
+          <?php if ($mode === 'valoracion'): ?>
+            <p class="pv-note"><?= icon('sparkle') ?><span><?= e(__('Es el valor más bajo de este servicio. En la valoración, la Dra. Natalia Elejalde revisa tu caso y te confirma el valor final antes de empezar.')) ?></span></p>
+          <?php elseif ($mode === 'whatsapp' && $rowCount > 1 && !$unnamed): ?>
             <?= render_partial('shop/_options', ['options' => $options, 'selected' => 0, 'buy' => false]) ?>
           <?php elseif ($mode === 'whatsapp' && $unnamed): ?>
             <p class="pv-note"><?= icon('sparkle') ?><span><?= e(__('Este servicio tiene varios valores según lo que necesites. Escríbenos y te confirmamos el tuyo antes de agendar.')) ?></span></p>
           <?php endif; ?>
-          <a class="btn btn-whatsapp btn-lg btn-block" href="<?= e(whatsapp_link(__('¡Hola! Quiero información y agendar {producto}.', ['producto' => $name]))) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e(__('Agendar por WhatsApp')) ?></a>
+          <a class="btn btn-whatsapp btn-lg btn-block" href="<?= e($mode === 'valoracion' ? Variants::valuationLink($name) : whatsapp_link(__('¡Hola! Quiero información y agendar {producto}.', ['producto' => $name]))) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e($mode === 'valoracion' ? __('Agendar valoración') : __('Agendar por WhatsApp')) ?></a>
         <?php elseif ($inStock): ?>
           <form class="pd-buy" id="pd-buy" action="<?= e(url('/carrito/agregar/')) ?>" method="post" data-add-to-cart data-pd-buy>
             <?= csrf_field() ?>

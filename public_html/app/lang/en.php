@@ -1161,4 +1161,6 @@ return [
     '¿Entraste desde un equipo que no es tuyo o perdiste el celular? Cierra tu sesión en todos los demás dispositivos.' => 'Did you sign in on a device that is not yours, or lose your phone? Sign out on all your other devices.',
     'Cerrar las demás sesiones' => 'Sign out everywhere else',
     '¿Primera vez? Puedes' => 'First time here? You can',
+    '¡Hola! Quiero agendar una valoración para {producto}.' => 'Hi! I would like to book an assessment for {producto}.',
+    'Es el valor más bajo de este servicio. En la valoración, la Dra. Natalia Elejalde revisa tu caso y te confirma el valor final antes de empezar.' => 'This is the lowest price for this service. At your assessment, Dr. Natalia Elejalde reviews your case and confirms the final price before you start.',
 ];
