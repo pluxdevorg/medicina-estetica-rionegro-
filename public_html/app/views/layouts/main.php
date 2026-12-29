@@ -10,6 +10,8 @@ $title = !empty($meta['full_title']) ? $meta['title'] : (($meta['title'] ?? '') 
 $description = $meta['description'] ?? setting_l('home_meta_description');
 $ogImage = $meta['image'] ?? absolute_url(media('2025/10/home-2-scaled.jpg'));
 $transparent = !empty($transparentHeader);
+// Banner rosado claro debajo del menú: el menú pasa de blanco a morado para que se lea
+$lightHero = $transparent && str_contains($content, 'class="page-hero is-lila');
 $shopEnabled = setting('shop_enabled', '1') === '1';
 $cartCount = Cart::count();
 $user = auth_user();
@@ -102,7 +104,7 @@ $jsText = [
   <?php endif; ?>
   <?= $headExtra ?? '' ?>
 </head>
-<body class="<?= $transparent ? 'has-transparent-header' : 'has-solid-header' ?><?= (is_active_path('/carrito/') || is_active_path('/finalizar-compra/')) ? ' is-checkout' : '' ?>">
+<body class="<?= $transparent ? 'has-transparent-header' . ($lightHero ? ' has-light-hero' : '') : 'has-solid-header' ?><?= (is_active_path('/carrito/') || is_active_path('/finalizar-compra/')) ? ' is-checkout' : '' ?>">
 <a class="sr-only skip-link" href="#contenido"><?= e(__('Saltar al contenido')) ?></a>
 
 <div class="site-top">

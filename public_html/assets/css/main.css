@@ -336,8 +336,9 @@ ul { padding-left: 1.2em; }
   background-color: var(--morado); background-size: cover; background-position: center;
 }
 .page-hero::before { content: ""; position: absolute; inset: 0; background: rgba(26,26,26,.45); }
-/* Lila con un velo morado encima: el texto blanco no llegaba al contraste mínimo sobre el lila puro */
-.page-hero.is-lila::before { background: linear-gradient(rgba(84,31,92,.28), rgba(84,31,92,.28)), rgba(222,116,200,.82); }
+/* Variante 'lila': velo rosado claro sobre la foto, con los textos en morado para que se lean */
+.page-hero.is-lila { background-color: var(--rosa-claro); }
+.page-hero.is-lila::before { background: linear-gradient(rgba(253,226,235,.93), rgba(251,207,222,.9)); }
 .page-hero.is-morado::before { background: linear-gradient(120deg, rgba(84,31,92,.85), rgba(231,130,160,.7)); }
 .page-hero .container { position: relative; z-index: 1; }
 .page-hero h1 { color: #fff; margin: 0 auto; max-width: 900px; font-size: clamp(2.1rem, 4.6vw, 3.8rem); text-shadow: 0 2px 20px rgba(0,0,0,.12); }
@@ -349,6 +350,20 @@ ul { padding-left: 1.2em; }
 .wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 70px; z-index: 1; display: block; }
 .wave path { fill: #fff; }
 .wave.is-crema path { fill: var(--crema); }
+
+.page-hero.is-lila h1 { color: var(--morado); text-shadow: none; }
+.page-hero.is-lila p, .page-hero.is-lila .breadcrumbs, .page-hero.is-lila .breadcrumbs a { color: var(--morado); text-shadow: none; }
+.page-hero.is-lila .breadcrumbs a { text-decoration-color: rgba(84,31,92,.4); }
+.page-hero.is-lila .breadcrumbs a:hover { text-decoration-color: currentColor; }
+/* El menú va encima del banner: sobre el rosado claro usa los colores del menú normal */
+.has-light-hero .topbar { color: var(--morado); border-color: rgba(84,31,92,.14); }
+.has-light-hero .topbar .icon { color: var(--morado); }
+.has-light-hero .topbar .lang-switch { border-color: rgba(84,31,92,.25); }
+.has-light-hero .topbar .lang-switch a.is-active { background: var(--morado); color: #fff !important; }
+.has-light-hero .header:not(.is-stuck) .nav a.nav-link, .has-light-hero .header:not(.is-stuck) .icon-btn { color: var(--morado); }
+.has-light-hero .header:not(.is-stuck) .icon-btn:hover { background: rgba(255,255,255,.6); }
+.has-light-hero .header:not(.is-stuck) .btn-contact { color: var(--morado); border-color: var(--morado); }
+.has-light-hero .header:not(.is-stuck) .btn-contact:hover { background: var(--morado); color: #fff; }
 
 .page-hero-sm { min-height: 300px; padding-bottom: 90px; }
 /* Con el header sólido (404, errores) el banner no queda debajo del menú: no necesita el espacio extra arriba */

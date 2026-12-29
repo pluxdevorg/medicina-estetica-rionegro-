@@ -4,7 +4,7 @@
  * @var string $title
  * @var ?string $subtitle
  * @var ?string $image     ruta dentro de /uploads
- * @var ?string $variant   'lila' | 'morado' | '' (oscuro)
+ * @var ?string $variant   'lila' (rosado claro) | 'morado' | '' (oscuro)
  * @var ?array  $crumbs    [['Inicio', '/'], ['Servicios', '/servicios/'], ['Actual']]
  * @var ?string $waveClass
  */
