@@ -668,7 +668,7 @@ $router->get('/promociones/', fn () => view('pages/promociones', ['meta' => ['ti
 
 - **Ruta:** `/mapa-corporal/` (también en inglés, `/en/mapa-corporal/`). Está en el sitemap.
 - **Bases de datos ya existentes:** importa una sola vez `database/mapa-corporal.sql` (añade la columna `treatments.body_zones` y asigna las zonas iniciales). Las instalaciones nuevas ya lo traen en `schema.sql` y `seed.sql`.
-- **Asignar zonas:** en el panel, *Tratamientos* → editar → grupo **Mapa corporal**, marca las zonas (1–13) donde debe aparecer el tratamiento. Los productos vinculados al tratamiento se muestran junto a él si la tienda está activa.
+- **Asignar zonas:** en el panel, *Tratamientos* → editar → grupo **Mapa corporal**, marca las zonas (1–14) donde debe aparecer el tratamiento. La 14 (zona íntima y vaginal) solo existe en la mujer e incluye sola la categoría *Rejuvenecimiento íntimo y postparto*. Los productos vinculados al tratamiento se muestran junto a él si la tienda está activa.
 - **Fotogramas del visor 360°:** `public_html/assets/bodymap/frames/`.
 
 ---

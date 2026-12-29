@@ -436,7 +436,7 @@ return [
             'has_page' => ['label' => 'Tiene página propia', 'type' => 'checkbox', 'default' => 1, 'width' => 'third', 'group' => 'Dónde aparece', 'help' => 'Si se desmarca, la tarjeta abre WhatsApp.'],
             'is_featured' => ['label' => 'Destacado', 'type' => 'checkbox', 'width' => 'third', 'group' => 'Dónde aparece', 'list' => ['label' => 'Destacado', 'priority' => 2]],
             'is_active' => ['label' => 'Visible', 'type' => 'checkbox', 'default' => 1, 'width' => 'third', 'group' => 'Dónde aparece', 'list' => true],
-            'body_zones' => ['label' => 'Zonas del mapa corporal', 'type' => 'checkboxes', 'options' => BodyMap::zoneOptions(), 'help' => 'El tratamiento aparecerá en estas zonas del mapa corporal interactivo (/mapa-corporal/).', 'group' => 'Mapa corporal'],
+            'body_zones' => ['label' => 'Zonas del mapa corporal', 'type' => 'checkboxes', 'options' => BodyMap::zoneOptions(), 'help' => 'El tratamiento aparecerá en estas zonas del mapa corporal interactivo (/mapa-corporal/). Los de la categoría Rejuvenecimiento íntimo y postparto salen solos en la zona 14.', 'group' => 'Mapa corporal'],
             'seo_title' => ['label' => 'Título SEO (Google)', 'type' => 'text', 'group' => 'SEO'],
             'meta_description' => ['label' => 'Descripción para Google', 'type' => 'textarea', 'max' => 300, 'group' => 'SEO'],
             'title_en' => ['label' => 'Título en inglés', 'type' => 'text', 'group' => 'Versión en inglés'],

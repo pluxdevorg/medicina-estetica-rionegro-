@@ -669,7 +669,7 @@ return [
 
     // ---------------------------------------------------------------- Mapa corporal interactivo
     '(valoración de la zona)' => '(assessment of the area)',
-    '13 zonas del cuerpo' => '13 body areas',
+    '14 zonas del cuerpo' => '14 body areas',
     'Acompañamiento médico' => 'Medical guidance',
     'Agenda por WhatsApp' => 'Book on WhatsApp',
     'Agregar zona a mi plan' => 'Add area to my plan',

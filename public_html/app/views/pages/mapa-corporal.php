@@ -1,7 +1,7 @@
 <?php
 /**
  * Mapa corporal interactivo: visor 360° con zonas, tratamientos por zona y "Mi plan".
- * @var array $zones       13 zonas con sus tratamientos y paquetes (ver BodyMap)
+ * @var array $zones       14 zonas con sus tratamientos y paquetes (ver BodyMap)
  * @var bool  $shopEnabled tienda activa (muestra paquetes y botón de compra)
  * @var array $meta
  */
@@ -32,7 +32,7 @@ $zonesById = [];
 foreach ($zones as $z) { $zonesById[(int) $z['id']] = $z; }
 $legendGroups = [
     ['title' => __('Cuello y torso'), 'ids' => [1, 2, 3, 6, 7]],
-    ['title' => __('Cintura y caderas'), 'ids' => [8, 4, 5, 9, 12]],
+    ['title' => __('Cintura y caderas'), 'ids' => [8, 4, 5, 9, 12, 14]],
     ['title' => __('Piernas'), 'ids' => [10, 13, 11]],
 ];
 
@@ -132,7 +132,7 @@ $stepIcons = [
                 <span class="bm-legend-group-title"><?= e($group['title']) ?></span>
                 <ul>
                   <?php foreach ($group['ids'] as $zid0): if (!isset($zonesById[$zid0])) { continue; } $z = $zonesById[$zid0]; ?>
-                    <li>
+                    <li<?= !empty($z['only']) ? ' data-only="' . e($z['only']) . '"' : '' ?>>
                       <button type="button" data-bm-zone-btn="<?= (int) $z['id'] ?>" aria-pressed="false">
                         <span class="bm-num"><?= (int) $z['id'] ?></span>
                         <span class="bm-legend-name"><?= $zoneName($z) ?></span>

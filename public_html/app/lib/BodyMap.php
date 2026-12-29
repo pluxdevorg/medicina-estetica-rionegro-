@@ -1,11 +1,17 @@
 <?php
 /**
- * Mapa corporal interactivo: definición de las 13 zonas y tratamientos asociados.
+ * Mapa corporal interactivo: definición de las 14 zonas y tratamientos asociados.
  * Los ids de zona son fijos: los comparte el visor JS (assets/bodymap) y la columna treatments.body_zones.
  */
 final class BodyMap
 {
-    /** Definición estática: id => vista y nombres [mujer, hombre] en español e inglés. */
+    /**
+     * Zona íntima (solo mujer). Además de los tratamientos que la tengan marcada en el panel, entran solos
+     * los de la categoría "Rejuvenecimiento íntimo y postparto" y los de esta lista.
+     */
+    private const INTIMATE = ['zone' => 14, 'category' => 'intimo', 'slugs' => ['despigmentacion-de-zonas-delicadas-codos-rodillas-entrepiernas-axilas-y-zona-intima']];
+
+    /** Definición estática: id => vista y nombres [mujer, hombre] en español e inglés. 'only' = existe en un solo modelo; 'first' = palabra del título que va de primera. */
     public static function zones(): array
     {
         return [
@@ -22,6 +28,7 @@ final class BodyMap
             11 => ['view' => 'front', 'es' => ['Cara interna de las rodillas', 'Cara interna de las rodillas'], 'en' => ['Inner knees', 'Inner knees']],
             12 => ['view' => 'back',  'es' => ['Glúteos', 'Glúteos'], 'en' => ['Buttocks', 'Buttocks']],
             13 => ['view' => 'back',  'es' => ['Muslos posteriores', 'Muslos posteriores'], 'en' => ['Back of thighs', 'Back of thighs']],
+            14 => ['view' => 'front', 'only' => 'mujer', 'first' => 'vaginal', 'es' => ['Zona íntima y vaginal', 'Zona íntima y vaginal'], 'en' => ['Intimate & vaginal area', 'Intimate & vaginal area']],
         ];
     }
 
@@ -31,7 +38,7 @@ final class BodyMap
         $options = [];
         foreach (self::zones() as $id => $z) {
             [$woman, $man] = $z['es'];
-            $options[$id] = $id . '. ' . ($woman === $man ? $woman : $woman . ' / ' . lcfirst($man));
+            $options[$id] = $id . '. ' . ($woman === $man ? $woman : $woman . ' / ' . lcfirst($man)) . (isset($z['only']) ? ' (solo ' . $z['only'] . ')' : '');
         }
         return $options;
     }
@@ -43,10 +50,18 @@ final class BodyMap
         $byZone = [];
 
         $treatments = db()->fetchAll(
-            "SELECT id, slug, title, title_en, card_title, card_title_en, excerpt, excerpt_en, intro_html, intro_html_en,
-                    image, for_women, for_men, has_page, body_zones
-             FROM treatments WHERE is_active = 1 AND body_zones <> '' ORDER BY sort_order, title"
+            "SELECT t.id, t.slug, t.title, t.title_en, t.card_title, t.card_title_en, t.excerpt, t.excerpt_en, t.intro_html, t.intro_html_en,
+                    t.image, t.for_women, t.for_men, t.has_page, t.body_zones, c.slug AS category_slug
+             FROM treatments t LEFT JOIN treatment_categories c ON c.id = t.category_id WHERE t.is_active = 1 ORDER BY t.sort_order, t.title"
         );
+        foreach ($treatments as $i => $t) {
+            $ids = array_filter(array_map('intval', explode(',', (string) $t['body_zones'])));
+            if ($t['category_slug'] === self::INTIMATE['category'] || in_array($t['slug'], self::INTIMATE['slugs'], true)) {
+                $ids[] = self::INTIMATE['zone'];
+            }
+            $treatments[$i]['zone_ids'] = array_values(array_unique($ids));
+        }
+        $treatments = array_values(array_filter($treatments, fn ($t) => $t['zone_ids'] !== []));
 
         $products = [];
         if ($treatments && setting('shop_enabled', '1') === '1') {
@@ -80,7 +95,7 @@ final class BodyMap
 
         $titles = [];
         foreach ($treatments as $t) {
-            $zoneIds = array_filter(array_map('intval', explode(',', (string) $t['body_zones'])));
+            $zoneIds = $t['zone_ids'];
             $titles[(int) $t['id']] = mb_strtolower($t['title'] . ' ' . $t['card_title']);
             $item = [
                 'id' => (int) $t['id'],
@@ -104,7 +119,7 @@ final class BodyMap
             // Orden por zona: primero el tratamiento que nombra la zona en su título (ej. "Tratamientos de Papada"),
             // luego los más específicos (menos zonas) y al final los generales. usort es estable: empate = sort_order.
             if (!empty($byZone[$id])) {
-                $names = array_unique(array_map('mb_strtolower', $z['es']));
+                $names = isset($z['first']) ? [$z['first']] : array_unique(array_map('mb_strtolower', $z['es']));
                 $named = function (array $item) use ($names, $titles): int {
                     foreach ($names as $name) {
                         if (str_contains($titles[$item['id']], $name)) {
@@ -120,6 +135,7 @@ final class BodyMap
                 'id' => $id,
                 'name' => ['mujer' => $z[$lang][0], 'hombre' => $z[$lang][1]],
                 'view' => $z['view'],
+                'only' => $z['only'] ?? null,
                 'treatments' => $byZone[$id] ?? [],
             ];
         }

@@ -47,7 +47,8 @@
       { id: 10, lado: 'bi', y: 57,   u: 7,    v: 4,    n: [0, 1],      rx: 3.2, ry: 5 },
       { id: 11, lado: 'bi', y: 67.5, u: 5.5,  v: 3,    n: [0, 1],      rx: 2.4, ry: 3 },
       { id: 12, lado: 'bi', y: 49,   u: 7.5,  v: -8,   n: [0.3, -1],   rx: 6,   ry: 4 },
-      { id: 13, lado: 'bi', y: 59,   u: 7,    v: -5,   n: [0, -1],     rx: 3.6, ry: 4.4 }
+      { id: 13, lado: 'bi', y: 59,   u: 7,    v: -5,   n: [0, -1],     rx: 3.6, ry: 4.4 },
+      { id: 14, lado: 'c',  y: 52,   u: 0,    v: 5,    min: 0.35, rx: 2.8, ry: 1.7 }
     ],
     hombre: [
       { id: 1,  lado: 'c',  y: 17,   u: 0,    v: 6,    rx: 3.5, ry: 1.6 },
@@ -159,6 +160,10 @@
     }
 
     function enPlan(id) { return miPlan.zonas.indexOf(id) > -1; }
+    // Zonas del plan que existen en el modelo elegido (la íntima solo está en la mujer); las demás se conservan sin mostrarse
+    function zonasActivas() {
+      return miPlan.zonas.filter(function (id) { return ZONAS[estado.sexo].some(function (z) { return z.id === id; }); });
+    }
     function marcado(zid, tid) { return (miPlan.trat[zid] || []).indexOf(tid) > -1; }
 
     function alternarZona(id) {
@@ -441,6 +446,7 @@
       });
       cargar(sexo);
       progreso();
+      if (estado.activa !== null && !ZONAS[sexo].some(function (z) { return z.id === estado.activa; })) { estado.activa = null; }
       construirCapa();
       filtrarTratamientos();
       refrescar();
@@ -509,7 +515,7 @@
     function tratamientosCompra() {
       // Un paquete por tratamiento marcado (el primero disponible), sin repetir productos
       var ids = [];
-      miPlan.zonas.forEach(function (zid) {
+      zonasActivas().forEach(function (zid) {
         tratsActivos(zid).forEach(function (tid) {
           var p = catalogo[zid].trat[tid].compra;
           if (p && ids.indexOf(p) === -1) { ids.push(p); }
@@ -518,11 +524,11 @@
       return ids;
     }
     function totalTratamientos() {
-      return miPlan.zonas.reduce(function (n, z) { return n + tratsActivos(z).length; }, 0);
+      return zonasActivas().reduce(function (n, z) { return n + tratsActivos(z).length; }, 0);
     }
     function mensajeWhatsApp() {
       var etiqueta = (T.sex && T.sex[estado.sexo]) || estado.sexo;
-      var lineas = miPlan.zonas.slice().sort(function (a, b) { return a - b; }).map(function (zid) {
+      var lineas = zonasActivas().sort(function (a, b) { return a - b; }).map(function (zid) {
         var titulos = tratsActivos(zid).map(function (tid) { return catalogo[zid].trat[tid].titulo; });
         return '• ' + nombreZona(zid) + ': ' + (titulos.length ? titulos.join(', ') : tx('waZoneOnly', '(valoración de la zona)'));
       });
@@ -532,7 +538,7 @@
     function pintarPlan() {
       if (!plan) { return; }
       var lista = $('[data-bm="plan-list"]', plan);
-      var nz = miPlan.zonas.length, nt = totalTratamientos();
+      var nz = zonasActivas().length, nt = totalTratamientos();
       var compra = shop ? tratamientosCompra() : [];
       plan.classList.toggle('is-visible', nz > 0);
       if (nz === 0) { plan.classList.remove('is-open'); }
@@ -553,7 +559,7 @@
 
       if (lista) {
         lista.textContent = '';
-        miPlan.zonas.slice().sort(function (a, b) { return a - b; }).forEach(function (zid) {
+        zonasActivas().sort(function (a, b) { return a - b; }).forEach(function (zid) {
           var li = document.createElement('li');
           li.className = 'bm-plan-zone';
           var cab = document.createElement('div');

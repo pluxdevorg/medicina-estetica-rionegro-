@@ -36,7 +36,8 @@
 
 /* El nombre cambia según el modelo elegido (mujer / hombre) */
 .bm-root[data-sexo="mujer"] [data-name="hombre"],
-.bm-root[data-sexo="hombre"] [data-name="mujer"] { display: none; }
+.bm-root[data-sexo="hombre"] [data-name="mujer"],
+.bm-root[data-sexo="hombre"] [data-only="mujer"] { display: none; }
 
 /* 2. Visor 360° ----------------------------------------------------------- */
 .bm-sex {

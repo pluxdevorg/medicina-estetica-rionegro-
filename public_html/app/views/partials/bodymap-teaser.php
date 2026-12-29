@@ -25,7 +25,7 @@ $pinsHombre = [[1, 50, 17], [6, 50, 35], [7, 50, 45], [9, 61, 46.5], [10, 44.5, 
       <h2><?= e(__('¿Qué zona quieres transformar?')) ?></h2>
       <p><?= e(__('Gira el modelo en 360°, toca las zonas que quieres mejorar y descubre los tratamientos indicados para cada una. Arma tu plan y agenda tu valoración en un par de clics.')) ?></p>
       <ul class="bm-teaser-points">
-        <li><?= icon('check') ?> <?= e(__('13 zonas del cuerpo')) ?></li>
+        <li><?= icon('check') ?> <?= e(__('14 zonas del cuerpo')) ?></li>
         <li><?= icon('check') ?> <?= e(__('Vista 360°')) ?></li>
         <li><?= icon('check') ?> <?= e(__('Para ella y para él')) ?></li>
       </ul>
