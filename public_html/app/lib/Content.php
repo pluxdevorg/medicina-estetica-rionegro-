@@ -32,6 +32,39 @@ final class Content
         );
     }
 
+    /**
+     * Temas de la galería: cada tarjeta abre /servicios-medicina-estetica-rionegro/?tema=clave con todos sus tratamientos.
+     * Entran los de la lista (en ese orden), los de la categoría y los de las zonas del mapa corporal indicadas,
+     * así que un tratamiento nuevo de esa categoría o zona aparece solo.
+     */
+    public const THEMES = [
+        'antiarrugas' => ['title' => 'Tratamientos antiarrugas', 'slugs' => ['toxina-botulinica-botox', 'tratamientos-de-tercio-superior-o-frente', 'acido-hialuronico-rionegro',
+            'relleno-surco-nasogeniano', 'bioestimuladores-de-colageno', 'radiesse', 'sculptra', 'harmonyca-lidocaine', 'rejuvenecimiento-facial-con-hilos', 'lifting-facial-no-invasivo',
+            'liftera-2-hifu', 'redtouch-deka-675-nm', 'tratamientos-con-laser-co2', 'tratamiento-antiedad', 'mesoterapia-facial', 'tratamiento-de-parpados-caidos-o-blefarotopsis',
+            'tratamientos-para-cuello', 'tratamientos-para-escote', 'endolifting-rionegro']],
+        'piel' => ['title' => 'Tratamientos para cuidar tu piel', 'category' => 'piel', 'slugs' => ['limpieza-facial-rionegro-klow', 'limpieza-facial-inpure', 'skin-luminous', 'peeling',
+            'tratamientos-de-acne', 'tratamiento-de-hiperopigmentacion-o-manchas', 'tratamiento-de-rojez-facial-o-rosacea', 'tratamientos-de-cicatrices', 'redtouch-deka-675-nm',
+            'tratamientos-con-laser-co2', 'armonizacion-facial-2', 'luz-pulsada-intensa-ipl', 'mesoterapia-facial', 'tratamiento-de-aranitas-faciales', 'retiro-de-lesiones-cutaneas']],
+        'gluteos' => ['title' => 'Tratamientos para glúteos', 'zones' => [12], 'slugs' => ['tratamientos-para-gluteos', 'tratamiento-de-tonificacion-muscular', 'tratamiento-para-celulitis', 'tratamientos-para-flacidez']],
+        'colageno' => ['title' => 'Tratamientos de colágeno', 'slugs' => ['rejuvenecimiento-facial-con-hilos', 'bioestimuladores-de-colageno', 'radiesse', 'sculptra', 'harmonyca-lidocaine',
+            'lifting-facial-no-invasivo', 'liftera-2-hifu', 'endolifting-rionegro', 'redtouch-deka-675-nm', 'tratamientos-para-flacidez']],
+        'capilares' => ['title' => 'Tratamientos capilares', 'category' => 'capilares', 'slugs' => []],
+        'reduccion' => ['title' => 'Tratamientos de reducción', 'zones' => [5, 8], 'slugs' => ['lipo-ai-laserlipolisis', 'laser-lipolisis-rionegro-antioquia', 'tratamientos-de-reduccion-y-moldeamiento-corporal',
+            'tratamiento-de-enzimas-recombinandes', 'tratamietos-de-papada', 'tratamiento-para-celulitis', 'tratamiento-de-tonificacion-muscular']],
+    ];
+
+    /** Tratamientos activos de un tema de la galería, en el orden de su lista. */
+    public static function themeTreatments(string $theme): array
+    {
+        $t = self::THEMES[$theme];
+        $place = array_flip($t['slugs']);
+        $rows = array_filter(self::treatments(), fn ($r) => isset($place[$r['slug']])
+            || (isset($t['category']) && $r['category_slug'] === $t['category'])
+            || array_intersect($t['zones'] ?? [], array_map('intval', explode(',', (string) $r['body_zones']))));
+        usort($rows, fn ($a, $b) => ($place[$a['slug']] ?? 999) <=> ($place[$b['slug']] ?? 999)); // usort conserva el orden de los empates
+        return $rows;
+    }
+
     public static function treatmentCategories(): array
     {
         return db()->fetchAll('SELECT * FROM treatment_categories WHERE is_active = 1 ORDER BY sort_order, name');

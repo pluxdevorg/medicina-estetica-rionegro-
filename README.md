@@ -706,6 +706,12 @@ lo ve quien administra; *Terminar* vuelve al panel.
 - El ajuste `site_images` guarda solo las cambiadas. Las originales no se borran: *Volver a la original* las recupera.
 - El recorte se hace en el navegador, así que sube liviana y sin los datos ocultos de la cámara.
 
+## 6e. Temas de la galería
+
+Las seis tarjetas de la galería (Inicio y Nosotros) abren `/servicios-medicina-estetica-rionegro/?tema=clave` con todos los
+tratamientos del tema. Se definen en `Content::THEMES`: piel y capilares incluyen su categoría; glúteos y reducción, las
+zonas del mapa corporal; antiarrugas y colágeno, solo los de su lista.
+
 ## 7a. Sitio publicado (desde el 24 de diciembre de 2026)
 
 - La página vive en `domains/medicinaesteticarionegro.com/public_html`; su `.env` y `respaldos/` están junto a esa carpeta.

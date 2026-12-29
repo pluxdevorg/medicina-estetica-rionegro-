@@ -53,6 +53,17 @@ $router->get('/mapa-corporal/', function () {
 // ------------------------------------------------------------------ Servicios
 $servicesPage = function (?string $audience) {
     return function () use ($audience) {
+        $theme = (string) input('tema');
+        if ($audience === null && isset(Content::THEMES[$theme])) {
+            $title = __(Content::THEMES[$theme]['title']);
+            return view('pages/servicios-tema', [
+                'theme' => $theme,
+                'title' => $title,
+                'treatments' => Content::themeTreatments($theme),
+                'meta' => ['title' => $title, 'description' => __('{tema} en Rionegro, Antioquia. Conoce todas las opciones y agenda tu valoración con la Dra. Natalia Elejalde.', ['tema' => $title]), 'robots' => 'noindex, follow'],
+                'transparentHeader' => true,
+            ]);
+        }
         $q = trim((string) input('q'));
         $catSlug = (string) input('categoria');
         $categories = Content::treatmentCategories();

@@ -82,7 +82,7 @@ $titles = array_map('__', $titles);
         <h3><?= e(__('Lo Más Recomendado')) ?></h3>
         <p><?= e(__('Nuestra elección selectiva sobre lo más recomendado para tu bienestar.')) ?></p>
         <ul class="check-list">
-          <?php foreach (['Tratamiento de acné', 'Endyeyes', 'Tratamiento despigmentante', 'Cristal ice lipo', 'Endyscar', 'Hidrolipólisis'] as $item): ?>
+          <?php foreach (['Lipo IA', 'Liftera', 'RedTouch', 'Endyscar', 'Endypigment', 'Tratamiento despigmentante', 'Tratamiento de acné', 'Tratamiento para rosácea'] as $item): ?>
             <li><?= icon('check') ?><?= e(__($item)) ?></li>
           <?php endforeach; ?>
         </ul>
