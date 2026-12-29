@@ -441,6 +441,9 @@ ul { padding-left: 1.2em; }
 }
 .split-banner.is-ella { background-color: #f3c2d3; }
 .split-banner.is-el { background-color: #eef0f3; }
+.split-banner.is-custom { background-position: center; }
+.split-banner.is-custom::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(214,110,146,.88), rgba(231,130,160,.45) 45%, transparent 75%); }
+.split-banner.is-el.is-custom::before { background: linear-gradient(90deg, rgba(238,240,243,.94), rgba(238,240,243,.6) 45%, transparent 75%); }
 .split-banner a { position: absolute; inset: 0; z-index: 2; }
 .split-banner .label { font-family: var(--font-titulos); font-size: clamp(3rem, 6vw, 5.4rem); line-height: 1; position: relative; z-index: 1; transition: transform .4s ease; }
 .split-banner.is-ella .label { color: #fff; }
@@ -451,6 +454,8 @@ ul { padding-left: 1.2em; }
 
 .philosophy { position: relative; overflow: hidden; background: #fff; }
 .philosophy-bg { position: absolute; inset: 0; background-size: cover; background-position: left center; background-repeat: no-repeat; }
+/* Fotos cambiadas desde el panel: las originales traían el espacio del texto dentro de la imagen, una foto normal no */
+.philosophy-bg.is-custom { right: auto; width: 42%; background-position: center; }
 .philosophy .container { position: relative; display: grid; grid-template-columns: 44% 1fr; gap: 60px; }
 .philosophy-content { grid-column: 2; padding: 20px 0; }
 .check-list { list-style: none; padding: 0; margin: 26px 0 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
@@ -471,6 +476,7 @@ ul { padding-left: 1.2em; }
 }
 .offer .container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; min-height: clamp(440px, 34vw, 660px); align-items: center; }
 .offer-content { grid-column: 2; padding: 60px 0; }
+.offer.is-custom .offer-content { margin: 50px 0; padding: 44px; border-radius: var(--radio); background: rgba(255,255,255,.92); box-shadow: var(--sombra); }
 .offer h2 { font-size: clamp(2.3rem, 4vw, 3.4rem); }
 .coupon-chip {
   display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border: 1px dashed var(--rosa); border-radius: 12px;
@@ -958,6 +964,8 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   .section.philosophy { padding-top: 24px; }
   /* La doctora está en la mitad izquierda de la foto: centrada, el rostro quedaba cortado */
   .philosophy-bg { position: relative; width: 100%; height: min(118vw, 460px); background-size: auto 100%; background-position: left bottom; }
+  .philosophy-bg.is-custom { width: 100%; background-size: cover; background-position: center; }
+  .offer.is-custom .offer-content { padding: 40px 32px; margin: 64px 0; }
   .philosophy .container { grid-template-columns: 1fr; }
   .philosophy-content { grid-column: 1; padding-top: 50px; }
   .offer { background-position: 20% center; }

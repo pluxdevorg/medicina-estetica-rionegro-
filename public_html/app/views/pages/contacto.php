@@ -1,7 +1,7 @@
 <?php
 $mapUrl = 'https://maps.google.com/maps?q=' . rawurlencode((string) setting('maps_query')) . '&t=m&z=17&output=embed&iwloc=near';
 ?>
-<?php partial('page-hero', ['title' => __('Contacto'), 'image' => '2025/01/TRATAMIENTOS-REJUVENECIMIENTO-VAGINAL-Y-VULVAR-RIONEGRO-scaled.jpg']); ?>
+<?php partial('page-hero', ['title' => __('Contacto'), 'slot' => 'contacto_portada']); ?>
 
 <section class="section" style="padding-top:0">
   <div class="container">

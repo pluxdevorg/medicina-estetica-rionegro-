@@ -12,7 +12,7 @@
  */
 $basePath = request_path();
 ?>
-<?php partial('page-hero', ['title' => $pageTitle, 'image' => $heroImage]); ?>
+<?php partial('page-hero', ['title' => $pageTitle, 'slot' => $heroSlot]); ?>
 
 <?php if ($audience === null): ?>
   <?php partial('split-banners', ['class' => 'audience-switch']); ?>
@@ -84,7 +84,7 @@ $basePath = request_path();
 <!-- Trabajamos para ti -->
 <section class="section section-crema">
   <div class="container values">
-    <div class="values-img reveal"><img src="<?= e(media('2025/01/LASER-DE-DIODO-DE-ALTA-POTENCIA-PARA-DEPILACION-RIONEGRO-scaled.jpg')) ?>" alt="<?= e(__('Tecnología láser en Medicina Estética Rionegro')) ?>" loading="lazy" width="2560" height="1711"></div>
+    <div class="values-img reveal"><img src="<?= e(SiteImages::url('servicios_valores')) ?>"<?= SiteImages::attr('servicios_valores') ?> alt="<?= e(__('Tecnología láser en Medicina Estética Rionegro')) ?>" loading="lazy" width="2560" height="1711"></div>
     <div class="reveal" data-tabs>
       <h2><?= e(__('Trabajamos para ti')) ?></h2>
       <p><?= __('En nuestra empresa de medicina estética, combinamos <strong>confianza</strong>, <strong>innovación</strong> y <strong>empatía</strong> para ofrecer una experiencia transformadora y segura. Cada tratamiento es realizado por profesionales comprometidos con tu bienestar, utilizando tecnologías de vanguardia que garantizan resultados efectivos y naturales. Además, entendemos tus necesidades personales y te acompañamos con sensibilidad en cada paso, creando un ambiente cálido donde te sentirás escuchado, valorado y en buenas manos.') ?></p>

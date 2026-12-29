@@ -1,12 +1,12 @@
 <?php
 // Galería de tratamientos destacados (tarjetas con imagen)
 $items = [
-    [__('Tratamientos antiarrugas'), __('Antiedad'), '2024/02/que-ofrecemos4.jpg', '/tratamiento-antiedad/'],
-    [__('Tratamientos para cuidar tu piel'), __('Piel sana'), '2025/01/TRATAMIENTOS-CON-LUZ-PULSADA-INTENSA-IPL-RIONEGRO-scaled.jpg', '/clean-skin-pro/'],
-    [__('Tratamientos para glúteos'), __('Moldea tu figura'), '2025/01/TRATAMIENTO-PARA-GLUTEOS-RIONEGRO-scaled.jpg', '/tratamientos-para-gluteos/'],
-    [__('Hilos de colágeno'), __('Tensar la piel'), '2024/02/que-ofrecemos5.jpg', '/rejuvenecimiento-facial-con-hilos/'],
-    [__('Tratamiento de la fibra capilar'), __('Cuidados capilares'), '2024/02/Fortalecimiento-prevencion-y-tratamiento-de-la-fibra-capilar.jpg', '/tratamiento-preventivo-capilar/'],
-    [__('Tratamientos de reducción'), __('Moldea tu cuerpo'), '2024/02/Moldea-tu-cuerpo-y-obten-tu-peso-saludable.jpg', '/tratamientos-de-reduccion-y-moldeamiento-corporal/'],
+    [__('Tratamientos antiarrugas'), __('Antiedad'), 'galeria_1', '/tratamiento-antiedad/'],
+    [__('Tratamientos para cuidar tu piel'), __('Piel sana'), 'galeria_2', '/clean-skin-pro/'],
+    [__('Tratamientos para glúteos'), __('Moldea tu figura'), 'galeria_3', '/tratamientos-para-gluteos/'],
+    [__('Hilos de colágeno'), __('Tensar la piel'), 'galeria_4', '/rejuvenecimiento-facial-con-hilos/'],
+    [__('Tratamiento de la fibra capilar'), __('Cuidados capilares'), 'galeria_5', '/tratamiento-preventivo-capilar/'],
+    [__('Tratamientos de reducción'), __('Moldea tu cuerpo'), 'galeria_6', '/tratamientos-de-reduccion-y-moldeamiento-corporal/'],
 ];
 ?>
 <?php if (empty($noBand)): ?>
@@ -15,9 +15,9 @@ $items = [
 <section class="section">
   <div class="container">
     <div class="gallery-grid">
-      <?php foreach ($items as [$title, $subtitle, $img, $link]): ?>
+      <?php foreach ($items as [$title, $subtitle, $slot, $link]): ?>
         <a class="gallery-card reveal" href="<?= e(url($link)) ?>">
-          <span class="bg" style="background-image:url('<?= e(media($img)) ?>')"></span>
+          <span class="bg" style="background-image:url('<?= e(SiteImages::url($slot)) ?>')"<?= SiteImages::attr($slot) ?>></span>
           <span class="content">
             <h3><?= e($title) ?></h3>
             <p><?= e($subtitle) ?></p>

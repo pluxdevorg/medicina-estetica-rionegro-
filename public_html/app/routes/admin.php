@@ -93,6 +93,7 @@ $router->any('/admin/configuracion-inicial/', function () {
 // ------------------------------------------------------------------ Escritorio
 $router->get('/admin/', function () {
     Auth::requireAdmin();
+    unset($_SESSION['edit_images']); // Volver al escritorio termina la edición de imágenes
     Orders::expireStale();
     $paid = "payment_status = 'aprobado' AND is_test_payment = 0"; // Los pagos de prueba no son ventas
     $paidAt = 'COALESCE(paid_at, created_at)';
@@ -1656,6 +1657,45 @@ $router->post('/admin/tarjeta-vip/', function () use ($vipForm) {
     Audit::log('editar', 'Tarjeta VIP: ' . ($was !== $publish ? ($publish ? 'la publicó' : 'la ocultó') : 'guardó cambios') . ' · precio ' . money($price) . ' · saldo ' . money($balance));
     flash('success', $publish ? 'Guardado. La Tarjeta VIP y sus términos están publicados.' : 'Guardado. La Tarjeta VIP sigue oculta: solo tú puedes verla en la vista previa.');
     redirect('/admin/tarjeta-vip/');
+});
+
+// ------------------------------------------------------------------ Imágenes estáticas: se cambian sobre las mismas páginas del sitio
+$router->get('/admin/imagenes/', function () {
+    Auth::requireAdmin();
+    $_SESSION['edit_images'] = true;
+    redirect('/');
+});
+$router->get('/admin/imagenes/salir/', function () {
+    Auth::requireAdmin();
+    unset($_SESSION['edit_images']);
+    redirect('/admin/');
+});
+$imageSlot = function (): string {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $slot = (string) input('slot');
+    if (!isset(SiteImages::SLOTS[$slot])) {
+        json_response(['ok' => false, 'message' => 'No se encontró esa imagen. Recarga la página.'], 422);
+    }
+    return $slot;
+};
+$router->post('/admin/imagenes/guardar/', function () use ($imageSlot) {
+    $slot = $imageSlot();
+    try {
+        $url = SiteImages::replace($slot, $_FILES['image'] ?? []);
+    } catch (PDOException $e) {
+        throw $e; // Falla de la base de datos: su detalle no se muestra
+    } catch (RuntimeException $e) {
+        json_response(['ok' => false, 'message' => $e->getMessage()], 422);
+    }
+    Audit::log('editar', 'Imagen: ' . SiteImages::SLOTS[$slot][1]);
+    json_response(['ok' => true, 'url' => $url, 'message' => 'Imagen guardada. Ya se ve en el sitio.']);
+});
+$router->post('/admin/imagenes/restaurar/', function () use ($imageSlot) {
+    $slot = $imageSlot();
+    $url = SiteImages::restore($slot);
+    Audit::log('editar', 'Imagen: ' . SiteImages::SLOTS[$slot][1] . ' (volvió a la original)');
+    json_response(['ok' => true, 'url' => $url, 'message' => 'Volvió la imagen original.']);
 });
 
 // ------------------------------------------------------------------ Logros: el contador de Nosotros y Servicios

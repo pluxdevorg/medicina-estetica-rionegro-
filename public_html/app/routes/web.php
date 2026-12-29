@@ -67,11 +67,6 @@ $servicesPage = function (?string $audience) {
             'ella' => [__('Servicios para ella'), __('Conoce nuestro portafolio para ellas')],
             'el'   => [__('Servicios para él'), __('Nuestro portafolio para ellos')],
         ];
-        $heroes = [
-            null   => '2025/01/PEELINGS-Y-MASCARILLAS-RIONEGRO-2048x1365.jpg',
-            'ella' => '2025/01/LASER-DE-DIODO-DE-ALTA-POTENCIA-PARA-DEPILACION-RIONEGRO-scaled.jpg',
-            'el'   => '2025/01/TRATAMIENTO-PARA-TONIFICACION-MUSCULAR-RIONEGRO-scaled.jpg',
-        ];
         return view('pages/servicios', [
             'audience' => $audience,
             'treatments' => Content::treatments($audience, $q, $category['id'] ?? null),
@@ -80,7 +75,7 @@ $servicesPage = function (?string $audience) {
             'q' => $q,
             'pageTitle' => $titles[$audience][0],
             'gridTitle' => $titles[$audience][1],
-            'heroImage' => $heroes[$audience],
+            'heroSlot' => 'servicios_' . ($audience ? $audience . '_' : '') . 'portada',
             'meta' => [
                 'title' => $titles[$audience][0],
                 'description' => __('Tratamientos de medicina estética en Rionegro: armonización facial, toxina botulínica, hilos tensores, láser, tratamientos corporales, capilares e íntimos.'),

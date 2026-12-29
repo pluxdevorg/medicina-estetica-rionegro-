@@ -3,12 +3,12 @@
  * Banner superior de las páginas internas.
  * @var string $title
  * @var ?string $subtitle
- * @var ?string $image     ruta dentro de /uploads
+ * @var ?string $slot      imagen de SiteImages::SLOTS (se cambia en el panel → Imágenes estáticas)
  * @var ?string $variant   'lila' (rosado claro) | 'morado' | '' (oscuro)
  * @var ?array  $crumbs    [['Inicio', '/'], ['Servicios', '/servicios/'], ['Actual']]
  * @var ?string $waveClass
  */
-$style = !empty($image) ? ' style="background-image:url(\'' . e(media($image)) . '\')"' : '';
+$style = !empty($slot) ? ' style="background-image:url(\'' . e(SiteImages::url($slot)) . '\')"' . SiteImages::attr($slot) : '';
 ?>
 <section class="page-hero <?= !empty($variant) ? 'is-' . e($variant) : '' ?> <?= !empty($small) ? 'page-hero-sm' : '' ?>"<?= $style ?>>
   <div class="container">

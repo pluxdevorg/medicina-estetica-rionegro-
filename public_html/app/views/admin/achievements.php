@@ -18,7 +18,7 @@ $inv = fn (string $k) => isset($errors[$k]) ? ' is-invalid' : '';
 
   <?php foreach ($items as $i => $a): ?>
     <section class="panel form-section">
-      <header class="section-head"><h2 class="section-title"><?= e(Content::ACHIEVEMENTS[$i][3]) ?></h2></header>
+      <header class="section-head"><h2 class="section-title"><?= e(Content::ACHIEVEMENTS[$i][2]) ?></h2></header>
       <div class="fields">
         <div class="field w-third<?= $inv("number_$i") ?>"><label for="f-number_<?= $i ?>">Número</label>
           <input type="text" inputmode="numeric" id="f-number_<?= $i ?>" name="number_<?= $i ?>" value="<?= e($a['raw'] ?? number_format($a['number'], 0, '', '.')) ?>" maxlength="12" data-money autocomplete="off" required><?= $err("number_$i") ?></div>

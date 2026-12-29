@@ -8,10 +8,11 @@ $meta = $meta ?? [];
 $siteName = __('Dra. Natalia Elejalde');
 $title = !empty($meta['full_title']) ? $meta['title'] : (($meta['title'] ?? '') !== '' ? $meta['title'] . ' | ' . $siteName : $siteName);
 $description = $meta['description'] ?? setting_l('home_meta_description');
-$ogImage = $meta['image'] ?? absolute_url(media('2025/10/home-2-scaled.jpg'));
+$ogImage = $meta['image'] ?? absolute_url(SiteImages::url('inicio_portada'));
 $transparent = !empty($transparentHeader);
 // Banner rosado claro debajo del menú: el menú pasa de blanco a morado para que se lea
 $lightHero = $transparent && str_contains($content, 'class="page-hero is-lila');
+$editImages = SiteImages::editing(); // Panel → Imágenes estáticas
 $shopEnabled = setting('shop_enabled', '1') === '1';
 $cartCount = Cart::count();
 $user = auth_user();
@@ -77,7 +78,7 @@ $jsText = [
       'hasMap' => setting('google_maps_url') ?: null,
       'url' => absolute_url('/'),
       'logo' => absolute_url(media('2025/10/LOGO-DOC-CONTORNO.png')),
-      'image' => absolute_url(media('2025/10/home-2-scaled.jpg')),
+      'image' => absolute_url(SiteImages::url('inicio_portada')),
       'telephone' => '+' . whatsapp_number(),
       'email' => setting('email', 'dranataliaelejalde@outlook.com'),
       'medicalSpecialty' => 'Dermatology',
@@ -102,6 +103,7 @@ $jsText = [
   <?php if ($pixelId): ?>
   <script nonce="<?= csp_nonce() ?>">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','<?= e($pixelId) ?>');fbq('track','PageView');</script>
   <?php endif; ?>
+  <?php if ($editImages): ?><link rel="stylesheet" href="<?= asset('css/image-editor.css') ?>"><?php endif; ?>
   <?= $headExtra ?? '' ?>
 </head>
 <body class="<?= $transparent ? 'has-transparent-header' . ($lightHero ? ' has-light-hero' : '') : 'has-solid-header' ?><?= (is_active_path('/carrito/') || is_active_path('/finalizar-compra/')) ? ' is-checkout' : '' ?>">
@@ -315,5 +317,6 @@ $jsText = [
 <?php endif; ?>
 <?php foreach ($pageScripts as $js): ?><script src="<?= asset($js) ?>" defer></script>
 <?php endforeach; ?>
+<?php if ($editImages) { partial('image-editor'); } ?>
 </body>
 </html>

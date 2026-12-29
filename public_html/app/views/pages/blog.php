@@ -10,7 +10,7 @@ $lead = $page === 1 && $posts ? array_shift($posts) : null;
 <?php partial('page-hero', [
     'title' => __('Blog'),
     'subtitle' => __('Nuestras tecnologías y tratamientos, explicados por la Dra. Natalia Elejalde.'),
-    'image' => '2024/02/cover-banner-home.jpg',
+    'slot' => 'blog_portada',
     'crumbs' => [[__('Inicio'), '/'], [__('Blog')]],
 ]); ?>
 

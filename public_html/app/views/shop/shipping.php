@@ -17,7 +17,7 @@ $pickup = setting('pickup_enabled', '1') === '1';
 <?php partial('page-hero', [
     'title' => __('Envíos y entregas'),
     'subtitle' => __('Enviamos desde Rionegro, Antioquia, a toda Colombia. Calcula el costo y el tiempo de entrega a tu ciudad.'),
-    'image' => '2025/10/home-2-scaled.jpg',
+    'slot' => 'tienda_portada',
     'variant' => 'lila',
     'crumbs' => [[__('Inicio'), '/'], [__('Tienda'), '/tienda/'], [__('Envíos y entregas')]],
 ]); ?>

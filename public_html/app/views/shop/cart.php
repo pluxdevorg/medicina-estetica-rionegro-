@@ -14,7 +14,7 @@ $shipLabel = !$s['needs_shipping'] ? __('No aplica')
 <?= shop_texts() ?>
 <?php partial('page-hero', [
     'title' => __('Carrito de compras'),
-    'image' => '2025/10/home-2-scaled.jpg',
+    'slot' => 'tienda_portada',
     'variant' => 'lila',
     'crumbs' => [[__('Inicio'), '/'], [__('Tienda'), '/tienda/'], [__('Carrito de compras')]],
 ]); ?>

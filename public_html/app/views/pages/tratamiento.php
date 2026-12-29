@@ -14,7 +14,7 @@ $waText = __('¡Hola! Quiero más información sobre {tratamiento}.', ['tratamie
 ?>
 <?php partial('page-hero', [
     'title' => $title,
-    'image' => '2024/02/cover-banner-home.jpg',
+    'slot' => 'tratamientos_portada',
     'variant' => 'lila',
     'crumbs' => [[__('Inicio'), '/'], [__('Servicios'), '/servicios-medicina-estetica-rionegro/'], [tr($t, 'category_name') ?: __('Tratamiento')]],
 ]); ?>

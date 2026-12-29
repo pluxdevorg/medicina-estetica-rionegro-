@@ -695,6 +695,17 @@ Al actualizar un sitio que ya tenía la tarjeta: sube los archivos e importa `da
 Panel → Sitio web → **Logros**: números, signo "+" y textos (español e inglés) del contador que se ve en Nosotros y
 Servicios. Se guardan en el ajuste `achievements`; si no existe, se usan los de `Content::ACHIEVEMENTS`.
 
+## 6d. Imágenes estáticas
+
+Panel → Sitio web → **Imágenes estáticas**: abre el sitio normal con una marca en cada imagen fija (portadas, fotos del
+consultorio, galería, íconos y marcas). Al tocar *Cambiar* se elige la foto, se acomoda en una ventana y se guarda. Solo
+lo ve quien administra; *Terminar* vuelve al panel.
+
+- La lista está en `SiteImages::SLOTS` (`app/lib/SiteImages.php`): original, nombre, tamaño y tipo. Para sumar una imagen,
+  agrégala ahí y usa `SiteImages::url('clave')` y `SiteImages::attr('clave')` en la vista.
+- El ajuste `site_images` guarda solo las cambiadas. Las originales no se borran: *Volver a la original* las recupera.
+- El recorte se hace en el navegador, así que sube liviana y sin los datos ocultos de la cámara.
+
 ## 7a. Sitio publicado (desde el 24 de diciembre de 2026)
 
 - La página vive en `domains/medicinaesteticarionegro.com/public_html`; su `.env` y `respaldos/` están junto a esa carpeta.

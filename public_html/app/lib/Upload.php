@@ -18,9 +18,10 @@ final class Upload
 
     /**
      * @param array $file Elemento de $_FILES
+     * @param int $maxWidth Las más anchas se reducen a este ancho
      * @return string Ruta relativa dentro de /uploads (ej: "2026/10/crema-facial-a1b2c3.jpg")
      */
-    public static function image(array $file): string
+    public static function image(array $file, int $maxWidth = self::MAX_WIDTH): string
     {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             throw new RuntimeException(self::errorMessage((int) ($file['error'] ?? UPLOAD_ERR_NO_FILE)));
@@ -51,7 +52,7 @@ final class Upload
             throw new RuntimeException('No se pudo guardar la imagen.');
         }
         @chmod($dest, 0644);
-        self::resize($dest, $info[2], (int) $info[0], (int) $info[1]);
+        self::resize($dest, $info[2], (int) $info[0], (int) $info[1], $maxWidth);
         return $relDir . '/' . $name;
     }
 
@@ -98,9 +99,9 @@ final class Upload
         }
     }
 
-    private static function resize(string $path, int $type, int $width, int $height): void
+    private static function resize(string $path, int $type, int $width, int $height, int $maxWidth): void
     {
-        if ($width <= self::MAX_WIDTH || !function_exists('imagecreatetruecolor') || $type === IMAGETYPE_GIF) {
+        if ($width <= $maxWidth || !function_exists('imagecreatetruecolor') || $type === IMAGETYPE_GIF) {
             return;
         }
         $src = match ($type) {
@@ -112,13 +113,13 @@ final class Upload
         if (!$src) {
             return;
         }
-        $newH = (int) round($height * self::MAX_WIDTH / $width);
-        $dst = imagecreatetruecolor(self::MAX_WIDTH, $newH);
+        $newH = (int) round($height * $maxWidth / $width);
+        $dst = imagecreatetruecolor($maxWidth, $newH);
         if ($type !== IMAGETYPE_JPEG) {
             imagealphablending($dst, false);
             imagesavealpha($dst, true);
         }
-        imagecopyresampled($dst, $src, 0, 0, 0, 0, self::MAX_WIDTH, $newH, $width, $height);
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $maxWidth, $newH, $width, $height);
         match ($type) {
             IMAGETYPE_JPEG => imagejpeg($dst, $path, 82),
             IMAGETYPE_PNG  => imagepng($dst, $path, 7),

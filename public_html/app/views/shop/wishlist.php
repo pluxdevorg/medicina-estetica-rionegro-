@@ -48,7 +48,7 @@ $list = function (array $products, bool $inAccount): void { ?>
 <?php else: ?>
 <?php partial('page-hero', [
     'title' => __('Mis favoritos'),
-    'image' => '2025/10/home-2-scaled.jpg',
+    'slot' => 'tienda_portada',
     'variant' => 'lila',
     'crumbs' => [[__('Inicio'), '/'], [__('Tienda'), '/tienda/'], [__('Mis favoritos')]],
 ]); ?>

@@ -9,7 +9,7 @@ $offerCoupon = (string) setting('offer_coupon');
 $shopEnabled = setting('shop_enabled', '1') === '1';
 ?>
 <!-- Portada -->
-<section class="hero" style="background-image:url('<?= e(media('2025/10/home-2-scaled.jpg')) ?>')">
+<section class="hero" style="background-image:url('<?= e(SiteImages::url('inicio_portada')) ?>')"<?= SiteImages::attr('inicio_portada') ?>>
   <div class="container">
     <span class="hero-eyebrow"><?= e(__('Cuerpo, rostro y cabello en su mejor versión')) ?></span>
     <h1><?= e(__('Medicina Estética Rionegro')) ?></h1>
@@ -29,7 +29,7 @@ $shopEnabled = setting('shop_enabled', '1') === '1';
 
 <!-- Nuestra filosofía -->
 <section class="section philosophy">
-  <div class="philosophy-bg" style="background-image:url('<?= e(media('2025/10/Natalia-Elejalde-1.png')) ?>')" role="img" aria-label="<?= e(__('Dra. Natalia Elejalde')) ?>"></div>
+  <div class="philosophy-bg<?= SiteImages::cls('inicio_filosofia') ?>" style="background-image:url('<?= e(SiteImages::url('inicio_filosofia')) ?>')"<?= SiteImages::attr('inicio_filosofia') ?> role="img" aria-label="<?= e(__('Dra. Natalia Elejalde')) ?>"></div>
   <div class="container">
     <div class="philosophy-content reveal">
       <h2><?= e(__('Nuestra filosofía')) ?></h2>
@@ -52,7 +52,7 @@ $shopEnabled = setting('shop_enabled', '1') === '1';
 <?php partial('service-icons'); ?>
 
 <!-- Oferta de primera vez -->
-<section class="offer" style="background-image:url('<?= e(media('2019/05/image-17-1.jpg')) ?>')">
+<section class="offer<?= SiteImages::cls('inicio_oferta') ?>" style="background-image:url('<?= e(SiteImages::url('inicio_oferta')) ?>')"<?= SiteImages::attr('inicio_oferta') ?>>
   <div class="container">
     <div class="offer-content reveal">
       <h2><?= e(setting_l('offer_title')) ?></h2>

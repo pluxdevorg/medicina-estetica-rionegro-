@@ -13,7 +13,7 @@ $waText = __('¡Hola! Leí el artículo “{articulo}” y quiero más informaci
 ?>
 <?php partial('page-hero', [
     'title' => $title,
-    'image' => '2024/02/cover-banner-home.jpg',
+    'slot' => 'blog_portada',
     'variant' => 'lila',
     'crumbs' => [[__('Inicio'), '/'], [__('Blog'), '/blog/']],
 ]); ?>
