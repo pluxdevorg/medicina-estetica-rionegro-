@@ -724,7 +724,7 @@ ul { padding-left: 1.2em; }
 
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
 
-.counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; text-align: center; }
+.counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; text-align: center; scroll-margin-top: 130px; }
 .counter img { width: 64px; height: 64px; margin: 0 auto 14px; object-fit: contain; }
 .counter .num { font-family: var(--font-titulos); font-size: clamp(2.4rem, 4vw, 3.2rem); color: var(--morado); line-height: 1; }
 .counter .label { font-size: 14px; margin-top: 10px; }
