@@ -1658,6 +1658,48 @@ $router->post('/admin/tarjeta-vip/', function () use ($vipForm) {
     redirect('/admin/tarjeta-vip/');
 });
 
+// ------------------------------------------------------------------ Logros: el contador de Nosotros y Servicios
+$router->get('/admin/logros/', function () {
+    Auth::requireAdmin();
+    return view('admin/achievements', ['items' => Content::achievements(), 'errors' => [], 'meta' => ['title' => 'Logros']], 'admin/layout');
+});
+$router->post('/admin/logros/', function () {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $items = $save = $errors = $log = [];
+    foreach (Content::achievements() as $i => $old) {
+        $raw = trim((string) input("number_$i"));
+        $number = AdminCrud::parseMoney($raw);
+        $row = [
+            'number' => $number, 'plus' => !empty($_POST["plus_$i"]),
+            'label' => mb_substr(trim((string) input("label_$i")), 0, 40), 'label_en' => mb_substr(trim((string) input("label_en_$i")), 0, 40),
+        ];
+        if ($number === null || $number < 1 || $number > 9999999 || floor($number) !== $number) {
+            $errors["number_$i"] = 'Escribe un número entero entre 1 y 9.999.999.';
+        } else {
+            $row['number'] = (int) $number;
+            if ($row !== array_intersect_key($old, $row)) {
+                $log[] = $row['label'] . ' ' . ($row['plus'] ? '+' : '') . number_format($row['number'], 0, '', '.');
+            }
+        }
+        if ($row['label'] === '') {
+            $errors["label_$i"] = 'Escribe el texto que va debajo del número.';
+        }
+        $save[$i] = $row;
+        $items[$i] = $row + $old + ['raw' => $raw];
+    }
+    if ($errors) {
+        flash('error', 'No se guardó. Revisa los campos marcados.');
+        return view('admin/achievements', ['items' => $items, 'errors' => $errors, 'meta' => ['title' => 'Logros']], 'admin/layout');
+    }
+    save_setting('achievements', json_encode($save, JSON_UNESCAPED_UNICODE));
+    if ($log) {
+        Audit::log('editar', 'Logros: ' . implode(' · ', $log));
+    }
+    flash('success', 'Guardado. Ya se ve en Nosotros y en Servicios.');
+    redirect('/admin/logros/');
+});
+
 // ------------------------------------------------------------------ Actividad del panel
 $router->get('/admin/actividad/', function () {
     Auth::requireAdmin();

@@ -34,6 +34,7 @@ $items = [
     ['group' => 'catalogo', 'order' => 25, 'href' => '/admin/tarjeta-vip/', 'label' => 'Tarjeta VIP', 'icon' => 'star'],
     ['group' => 'catalogo', 'order' => 40, 'href' => '/admin/inventario/', 'label' => 'Inventario', 'icon' => 'box', 'badge' => $lowStockCount, 'badge_title' => 'Con inventario bajo o agotado', 'badge_class' => 'is-warning'],
     ['group' => 'sitio', 'order' => 10, 'href' => '/admin/mensajes/', 'label' => 'Mensajes', 'icon' => 'inbox', 'badge' => $unread, 'badge_title' => 'Sin leer'],
+    ['group' => 'sitio', 'order' => 55, 'href' => '/admin/logros/', 'label' => 'Logros', 'icon' => 'check-circle'],
     ['group' => 'config', 'order' => 80, 'href' => '/admin/actividad/', 'label' => 'Actividad', 'icon' => 'clock'],
     ['group' => 'config', 'order' => 90, 'href' => '/admin/ajustes/', 'label' => 'Ajustes', 'icon' => 'settings'],
 ];

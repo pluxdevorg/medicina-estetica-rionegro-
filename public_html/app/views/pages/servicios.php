@@ -113,15 +113,7 @@ $basePath = request_path();
 <?php partial('service-icons', ['intro' => __('En nuestra empresa de medicina estética, ofrecemos soluciones integrales diseñadas para resaltar tu belleza natural, mejorar tu bienestar y elevar tu confianza. Cada procedimiento está pensado para adaptarse a tus necesidades individuales, con un enfoque profesional, seguro y respaldado por tecnología avanzada.')]); ?>
 
 <section class="section-sm section section-crema">
-  <div class="container counters" data-counters>
-    <?php foreach ([['icon-13-110x110.png', '+', 2700, __('Pacientes Atendidos')], ['icon-14-110x110.png', '', 6000, __('Casos Realizados')], ['icon-15-110x110.png', '+', 10, __('Años de Experiencia')], ['icon-16-110x110.png', '+', 100, __('Servicios')]] as [$img, $prefix, $num, $label]): ?>
-      <div class="counter reveal">
-        <img src="<?= e(media('2019/04/' . $img)) ?>" alt="" loading="lazy" width="64" height="64">
-        <div class="num"><?= $prefix ?><span data-count-to="<?= $num ?>"><?= $num ?></span></div>
-        <div class="label"><?= e($label) ?></div>
-      </div>
-    <?php endforeach; ?>
-  </div>
+  <?php partial('counters'); ?>
 </section>
 <?php endif; ?>
 

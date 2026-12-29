@@ -690,6 +690,11 @@ Los textos usan `{precio}` y `{saldo}` para que los valores queden iguales en to
 casilla obligatoria) y el correo del pedido; el historial del pedido guarda qué versión aceptó el cliente.
 Al actualizar un sitio que ya tenía la tarjeta: sube los archivos e importa `database/tarjeta-vip-panel.sql`.
 
+## 6c. Logros
+
+Panel → Sitio web → **Logros**: números, signo "+" y textos (español e inglés) del contador que se ve en Nosotros y
+Servicios. Se guardan en el ajuste `achievements`; si no existe, se usan los de `Content::ACHIEVEMENTS`.
+
 ## 7a. Sitio publicado (desde el 24 de diciembre de 2026)
 
 - La página vive en `domains/medicinaesteticarionegro.com/public_html`; su `.env` y `respaldos/` están junto a esa carpeta.

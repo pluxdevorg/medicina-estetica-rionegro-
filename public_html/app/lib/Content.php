@@ -461,6 +461,31 @@ final class Content
         return $out;
     }
 
+    /** Contador de logros de Nosotros y Servicios: ícono, número, si lleva "+" y texto. Valen mientras no se guarde otra cosa en el panel → Logros. */
+    public const ACHIEVEMENTS = [
+        ['icon-13-110x110.png', 2700, true, 'Pacientes Atendidos'],
+        ['icon-14-110x110.png', 6000, false, 'Casos Realizados'],
+        ['icon-15-110x110.png', 10, true, 'Años de Experiencia'],
+        ['icon-16-110x110.png', 100, true, 'Servicios'],
+    ];
+
+    public static function achievements(): array
+    {
+        $saved = json_decode((string) setting('achievements', ''), true);
+        $out = [];
+        foreach (self::ACHIEVEMENTS as $i => [$icon, $number, $plus, $label]) {
+            $s = is_array($saved[$i] ?? null) ? $saved[$i] : [];
+            $out[] = [
+                'icon' => $icon,
+                'number' => (int) ($s['number'] ?? $number),
+                'plus' => (bool) ($s['plus'] ?? $plus),
+                'label' => (string) ($s['label'] ?? $label),
+                'label_en' => (string) ($s['label_en'] ?? ''),
+            ];
+        }
+        return $out;
+    }
+
     /** Marcas con productos activos (opcionalmente de un tipo: 'servicio' | 'fisico'). */
     public static function productBrands(?string $type = null): array
     {
