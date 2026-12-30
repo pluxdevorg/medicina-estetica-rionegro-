@@ -156,16 +156,55 @@
     source.addEventListener('input', function () { if (!touched) { slug.value = slugify(source.value); } });
   });
 
-  // Vista previa de imagen al seleccionar archivo
-  $$('[data-image-input]').forEach(function (input) {
+  // Las fotos de celular pesan más de lo que acepta el servidor: se reducen aquí, antes de enviarlas
+  function lighten(file) {
+    return new Promise(function (done) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { done(file); return; }
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(url); done(file); };
+      im.onload = function () {
+        var k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight));
+        if (k === 1 && file.size < 2e6) { URL.revokeObjectURL(url); done(file); return; }
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(im.naturalWidth * k)); canvas.height = Math.max(1, Math.round(im.naturalHeight * k));
+        var c = canvas.getContext('2d');
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(im, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        // PNG y WEBP pueden tener fondo transparente: pasan a WEBP, que lo conserva
+        canvas.toBlob(function (blob) {
+          done(blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]*$/, '') + '.' + blob.type.split('/')[1].replace('jpeg', 'jpg'), { type: blob.type }) : file);
+        }, file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp', 0.88);
+      };
+      im.src = url;
+    });
+  }
+  $$('.crud-form input[type="file"][name]').forEach(function (input) {
     input.addEventListener('change', function () {
-      var preview = $('[data-image-preview]', input.closest('.image-field'));
-      if (!preview || !input.files || !input.files[0]) { return; }
-      var img = document.createElement('img');
-      img.alt = '';
-      img.src = URL.createObjectURL(input.files[0]);
-      preview.innerHTML = '';
-      preview.appendChild(img);
+      var field = input.closest('.image-field'), status = field && $('[data-image-status]', field), preview = field && $('[data-image-preview]', field);
+      var files = Array.prototype.slice.call(input.files || []);
+      if (!files.length) { if (status) { status.textContent = ''; } return; }
+      var buttons = $$('button[type="submit"]', input.form).filter(function (b) { return !b.disabled; });
+      buttons.forEach(function (b) { b.disabled = true; });
+      if (status) { status.textContent = 'Preparando la foto…'; }
+      Promise.all(files.map(lighten)).then(function (ready) {
+        try {
+          var dt = new DataTransfer();
+          ready.forEach(function (f) { dt.items.add(f); });
+          input.files = dt.files;
+        } catch (e) { /* Navegador antiguo: se envía la original */ }
+        buttons.forEach(function (b) { b.disabled = false; });
+        if (preview) {
+          var img = document.createElement('img');
+          img.alt = '';
+          img.src = URL.createObjectURL(ready[0]);
+          preview.innerHTML = '';
+          preview.appendChild(img);
+        }
+        var off = field && $('input[type="checkbox"]', field);
+        if (off) { off.checked = false; }
+        if (status) { status.textContent = 'Foto lista. Toca Guardar para publicarla.'; }
+      });
     });
   });
 

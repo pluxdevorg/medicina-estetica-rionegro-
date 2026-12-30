@@ -428,7 +428,7 @@ return [
             'Versión en inglés' => ['collapsed' => true, 'help' => 'Si un campo queda vacío, la versión en inglés muestra el texto en español.'],
         ],
         'fields' => [
-            'image' => ['label' => 'Imagen', 'type' => 'image', 'group' => 'Contenido', 'list' => ['label' => 'Foto']],
+            'image' => ['label' => 'Foto del tratamiento', 'type' => 'image', 'tall' => true, 'group' => 'Contenido', 'list' => ['label' => 'Foto']],
             'title' => ['label' => 'Título', 'type' => 'text', 'required' => true, 'group' => 'Contenido', 'list' => ['label' => 'Tratamiento', 'primary' => true]],
             'card_title' => ['label' => 'Título corto (tarjetas)', 'type' => 'text', 'group' => 'Contenido', 'help' => 'Opcional. Texto que se muestra en las tarjetas del portafolio.'],
             'slug' => ['label' => 'URL amigable', 'type' => 'slug', 'source' => 'title', 'group' => 'Contenido', 'help' => 'Si la cambias, la dirección anterior lleva sola a la nueva. Mejor no cambiarla seguido: afecta el posicionamiento en Google.'],

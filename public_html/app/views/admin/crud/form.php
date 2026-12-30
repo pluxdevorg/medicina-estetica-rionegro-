@@ -104,13 +104,14 @@ $renderField = function (string $name, array $f) use ($row, $gallery, $fieldErro
             echo $label . '<input type="text" id="' . e($id) . '" name="' . e($name) . '" value="' . e($value) . '" data-slug-source="f-' . e($f['source']) . '" pattern="[a-z0-9\-]*" title="Solo minúsculas, números y guiones"' . $aria . '>';
             break;
         case 'image':
-            echo $label . '<div class="image-field">';
+            echo $label . '<div class="image-field' . (!empty($f['tall']) ? ' is-tall' : '') . '">';
             echo '<div class="image-preview" data-image-preview>' . ($value ? '<img src="' . e(media($value)) . '" alt="">' : '<span>' . icon('image') . '<small>Sin imagen</small></span>') . '</div>';
-            echo '<div class="image-actions"><input type="file" id="' . e($id) . '" name="' . e($name) . '" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input>';
+            echo '<div class="image-actions"><span class="btn btn-light btn-sm image-pick">' . icon('image') . ($value ? 'Cambiar foto' : 'Elegir foto') . '<input type="file" id="' . e($id) . '" name="' . e($name) . '" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input></span>';
+            echo '<small class="image-status" data-image-status role="status"></small>';
             if ($value) {
                 echo '<label class="check-inline"><input type="checkbox" name="' . e($name) . '__remove" value="1"> Quitar esta imagen</label>';
             }
-            echo '<small class="help">JPG, PNG o WEBP de máximo 8 MB. Las imágenes grandes se reducen solas. Ideal: cuadrada, de al menos 800 px.</small></div></div>';
+            echo '<small class="help">JPG, PNG o WEBP. Las fotos pesadas se reducen solas. Ideal: ' . (!empty($f['tall']) ? 'vertical, de al menos 800 px de ancho. Se recorta como en la muestra.' : 'cuadrada, de al menos 800 px.') . '</small></div></div>';
             break;
         case 'info':
             // Dato de solo lectura (no se guarda)

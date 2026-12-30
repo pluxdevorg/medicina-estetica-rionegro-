@@ -290,6 +290,12 @@ textarea { resize: vertical; }
 .image-preview > span { display: grid; justify-items: center; gap: 4px; font-size: 28px; color: #c9b8c1; }
 .image-preview > span small { font-size: 11px; color: var(--gris); }
 .image-preview img { width: 100%; height: 100%; object-fit: cover; }
+.image-field.is-tall .image-preview { width: 144px; height: 180px; }
+.image-pick { position: relative; justify-self: start; overflow: hidden; }
+.image-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.image-pick:focus-within { outline: 2px solid var(--rosa); outline-offset: 2px; }
+.image-status:empty { display: none; }
+.image-status { color: var(--exito); font-size: 12.5px; font-weight: 500; }
 input[type=file] { font-size: 13px; max-width: 100%; }
 .gallery-field { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
 .gallery-item { width: 110px; font-size: 12px; }
