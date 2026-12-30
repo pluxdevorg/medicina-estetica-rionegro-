@@ -138,7 +138,19 @@ $jsText = [
         <button class="icon-btn nav-close" type="button" data-nav-close aria-label="<?= e(__('Cerrar menú')) ?>"><?= icon('close') ?></button>
         <ul>
           <li><a class="nav-link <?= is_active_path('/') ? 'is-active' : '' ?>" href="<?= e(url('/')) ?>"><?= e(__('Inicio')) ?></a></li>
-          <li><a class="nav-link <?= is_active_path('/nosotros-medicina-estetica-rionegro/') ? 'is-active' : '' ?>" href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Nosotros')) ?></a></li>
+          <?php $clinicMenu = Clinic::visible(); ?>
+          <?php if ($clinicMenu): ?>
+            <li class="has-dropdown">
+              <a class="nav-link <?= is_active_path('/nosotros-medicina-estetica-rionegro/') || is_active_path(Clinic::PATH) ? 'is-active' : '' ?>" href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Nosotros')) ?> <?= icon('chevron-down') ?></a>
+              <button class="submenu-toggle" type="button" data-submenu-toggle aria-expanded="false" aria-controls="submenu-nosotros" aria-label="<?= e(__('Nosotros')) ?>"><?= icon('chevron-down') ?></button>
+              <ul class="dropdown" id="submenu-nosotros">
+                <li><a href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Nuestra Historia')) ?></a></li>
+                <li><a href="<?= e(url(Clinic::PATH)) ?>"><?= e(__('Nuestra clínica')) ?></a></li>
+              </ul>
+            </li>
+          <?php else: ?>
+            <li><a class="nav-link <?= is_active_path('/nosotros-medicina-estetica-rionegro/') ? 'is-active' : '' ?>" href="<?= e(url('/nosotros-medicina-estetica-rionegro/')) ?>"><?= e(__('Nosotros')) ?></a></li>
+          <?php endif; ?>
           <li class="has-dropdown">
             <a class="nav-link <?= is_active_path('/servicios-') ? 'is-active' : '' ?>" href="<?= e(url('/servicios-medicina-estetica-rionegro/')) ?>"><?= e(__('Nuestros Servicios')) ?> <?= icon('chevron-down') ?></a>
             <?php // Solo en el menú móvil: despliega/pliega la lista de servicios sin salir de la página ?>
@@ -287,6 +299,7 @@ $jsText = [
         <?php if ($legal): ?><span class="footer-legal"><?= e(implode(' · ', $legal)) ?></span><?php endif; ?>
       </div>
       <nav aria-label="Legal">
+        <?php if ($clinicMenu): ?><a href="<?= e(url(Clinic::PATH)) ?>"><?= e(__('Nuestra clínica')) ?></a><?php endif; ?>
         <a href="<?= e(url('/blog/')) ?>"><?= e(__('Blog')) ?></a>
         <a href="<?= e(url('/politica-de-privacidad/')) ?>"><?= e(__('Política de datos')) ?></a>
         <a href="<?= e(url('/terminos-y-condiciones/')) ?>"><?= e(__('Términos y condiciones')) ?></a>

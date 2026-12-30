@@ -1740,6 +1740,46 @@ $router->post('/admin/logros/', function () {
     redirect('/admin/logros/');
 });
 
+// ------------------------------------------------------------------ Nuestra clínica: texto y fotos de /nuestra-clinica/
+$router->get('/admin/nuestra-clinica/', function () {
+    Auth::requireAdmin();
+    return view('admin/clinic', ['clinic' => Clinic::data(), 'meta' => ['title' => 'Nuestra clínica']], 'admin/layout');
+});
+$router->post('/admin/nuestra-clinica/foto/', function () {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    try {
+        $path = Clinic::addPhoto($_FILES['image'] ?? []);
+    } catch (PDOException $e) {
+        throw $e; // Falla de la base de datos: su detalle no se muestra
+    } catch (RuntimeException $e) {
+        json_response(['ok' => false, 'message' => $e->getMessage()], 422);
+    }
+    Audit::log('editar', 'Nuestra clínica: agregó una foto');
+    json_response(['ok' => true, 'path' => $path, 'url' => media($path)]);
+});
+$router->post('/admin/nuestra-clinica/', function () {
+    Auth::requireAdmin();
+    Auth::verifyCsrf();
+    $strings = fn (string $k) => array_map(fn ($v) => is_string($v) ? trim($v) : '', array_values((array) ($_POST[$k] ?? [])));
+    $clean = fn (string $v, int $max) => mb_substr(mb_scrub($v), 0, $max);
+    [$es, $en] = [$strings('caption'), $strings('caption_en')];
+    $captions = [];
+    foreach ($strings('photo') as $i => $path) {
+        $captions[$path] = [$clean($es[$i] ?? '', 80), $clean($en[$i] ?? '', 80)];
+    }
+    $wanted = !empty($_POST['active']);
+    $was = Clinic::visible();
+    $saved = Clinic::save($wanted, $clean(trim((string) input('text')), 600), $clean(trim((string) input('text_en')), 600), $captions, $strings('removed'));
+    Audit::log('editar', 'Nuestra clínica: ' . ($was !== $saved['active'] ? ($saved['active'] ? 'la publicó' : 'la ocultó') : 'guardó cambios') . ' · ' . count($saved['photos']) . ' fotos');
+    if ($wanted && !$saved['active']) {
+        flash('error', 'Se guardó, pero la página sigue oculta: sube al menos una foto para mostrarla.');
+    } else {
+        flash('success', $saved['active'] ? 'Guardado. La página está publicada y sale en el menú, dentro de Nosotros.' : 'Guardado. La página sigue oculta: solo tú puedes verla en la vista previa.');
+    }
+    redirect('/admin/nuestra-clinica/');
+});
+
 // ------------------------------------------------------------------ Actividad del panel
 $router->get('/admin/actividad/', function () {
     Auth::requireAdmin();

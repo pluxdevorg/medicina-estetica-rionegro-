@@ -673,3 +673,29 @@ input:disabled { background: var(--fondo); color: var(--gris); cursor: not-allow
   .variants-table td { border: 0; padding: 6px 0; }
   .variants-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--gris); }
 }
+
+/* Nuestra clínica: fotos del consultorio */
+.clinic-photos { list-style: none; margin: 0; padding: 0; }
+.clinic-photo { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.clinic-photo img { width: 128px; height: 96px; object-fit: cover; border-radius: 10px; background: var(--fondo); flex-shrink: 0; }
+.clinic-photo-fields { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.clinic-photo-fields input { width: 100%; min-width: 0; }
+.clinic-photo-tools { display: flex; gap: 2px; flex-shrink: 0; }
+.clinic-photo [data-up] .icon { transform: rotate(180deg); }
+.clinic-photo:first-child [data-up], .clinic-photo:last-child [data-down] { opacity: .25; pointer-events: none; }
+.clinic-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; padding: 28px 16px; border: 1.5px dashed #dcc6d3; border-radius: 12px; background: #fcf9fa; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+.clinic-drop .icon { font-size: 26px; color: var(--rosa); }
+.clinic-drop strong { font-weight: 500; color: var(--morado); }
+.clinic-drop span { font-size: 12.5px; color: var(--gris); }
+.clinic-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.clinic-drop:hover, .clinic-drop.is-over, .clinic-drop:focus-within { border-color: var(--rosa); background: var(--rosa-claro); }
+.clinic-drop.is-busy { opacity: .55; pointer-events: none; }
+.clinic-status { margin: 10px 0 0; min-height: 21px; font-size: 13px; color: var(--gris); }
+.clinic-status.is-error { color: var(--error); }
+@media (max-width: 760px) {
+  .clinic-photo { flex-wrap: wrap; gap: 10px 14px; }
+  .clinic-photo img { width: 104px; height: 78px; }
+  .clinic-photo-tools { margin-left: auto; }
+  .clinic-photo-tools .icon-btn { width: 44px; height: 44px; }
+  .clinic-photo-fields { order: 3; flex-basis: 100%; grid-template-columns: 1fr; }
+}

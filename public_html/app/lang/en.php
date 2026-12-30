@@ -667,6 +667,16 @@ return [
     'No pudimos enviar tu mensaje. Revisa tu conexión o escríbenos por WhatsApp.' => 'We could not send your message. Check your connection or message us on WhatsApp.',
     'Ocurrió un error. Intenta de nuevo.' => 'An error occurred. Please try again.',
 
+    // ---------------------------------------------------------------- Nuestra clínica
+    'Nuestra clínica' => 'Our clinic',
+    'Conoce nuestra clínica' => 'See our clinic',
+    'Fotos de la clínica' => 'Photos of the clinic',
+    'Foto {n} de la clínica' => 'Photo {n} of the clinic',
+    'Foto anterior' => 'Previous photo',
+    'Foto siguiente' => 'Next photo',
+    'Contamos con un amplio espacio creado para el bienestar y confort de nuestros pacientes, equipado siempre con la más alta calidad.' => 'We have a spacious setting created for the well-being and comfort of our patients, always equipped to the highest standard.',
+    'Conoce los espacios de la clínica de medicina estética de la Dra. Natalia Elejalde en Rionegro, Antioquia: fotos, ubicación y horario.' => 'See the spaces of Dr. Natalia Elejalde’s aesthetic medicine clinic in Rionegro, Antioquia: photos, location and opening hours.',
+
     // ---------------------------------------------------------------- Mapa corporal interactivo
     '(valoración de la zona)' => '(assessment of the area)',
     '14 zonas del cuerpo' => '14 body areas',

@@ -52,7 +52,10 @@ $titles = array_map('__', $titles);
   <div class="container two-col">
     <div class="reveal">
       <h3><?= e(__('Un ambiente cálido, humano y con un equipo de profesionales siempre dispuesto a hacerte vivir la mejor experiencia.')) ?></h3>
-      <a class="btn mt-2" href="<?= e(whatsapp_link()) ?>" target="_blank" rel="noopener"><?= e(__('Contáctanos')) ?></a>
+      <div class="btn-row mt-2">
+        <a class="btn" href="<?= e(whatsapp_link()) ?>" target="_blank" rel="noopener"><?= e(__('Contáctanos')) ?></a>
+        <?php if (Clinic::visible()): ?><a class="link-arrow" href="<?= e(url(Clinic::PATH)) ?>"><?= e(__('Conoce nuestra clínica')) ?> <?= icon('arrow-right') ?></a><?php endif; ?>
+      </div>
     </div>
     <div class="progress-list reveal" data-progress>
       <?php foreach (['Atmósfera', 'Profesionalismo', 'Equipamiento', 'Productos', 'Calidad'] as $label): ?>

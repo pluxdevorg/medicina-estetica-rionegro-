@@ -53,12 +53,56 @@ final class Content
             'tratamiento-de-enzimas-recombinandes', 'tratamietos-de-papada', 'tratamiento-para-celulitis', 'tratamiento-de-tonificacion-muscular']],
     ];
 
+    /**
+     * Tratamientos que ya cambiaron de dirección: anterior => actual. Los cambios que se hacen en el panel
+     * se guardan solos en el ajuste 'moved_slugs' (rememberSlug), así ningún enlace viejo se pierde.
+     */
+    private const MOVED_SLUGS = [
+        'armonizacion-facial' => 'armonizacion-facial-rionegro',
+        'laser-lipolisis-rionegro' => 'laser-lipolisis-rionegro-antioquia',
+        'clean-skin-pro' => 'limpieza-facial-rionegro-klow',
+        'laser-diodo-depilacion-alta-potencia' => 'laser-diodo-depilacion-rionegro',
+        'tratamietos-de-papada' => 'tratamietos-de-papada-rionegro',
+        'radiesse' => 'radiesse-rionegro-hidroxiapatita-calcica',
+        'sculptra' => 'sculptra-acido-polilactico-rionegro',
+        'harmonyca-lidocaine' => 'harmonyca-rionegro',
+    ];
+
+    /** Dirección actual de un tratamiento a partir de una anterior. $active: direcciones que existen hoy. */
+    public static function movedSlug(string $slug, array $active): ?string
+    {
+        $saved = json_decode((string) setting('moved_slugs', ''), true);
+        $map = (is_array($saved) ? $saved : []) + self::MOVED_SLUGS;
+        for ($i = 0; $i < 20 && isset($map[$slug]); $i++) { // El tope evita dar vueltas si dos direcciones se intercambian
+            $slug = (string) $map[$slug];
+            if (in_array($slug, $active, true)) {
+                return $slug;
+            }
+        }
+        return null;
+    }
+
+    /** Guarda la dirección anterior de un tratamiento cuando se cambia en el panel. */
+    public static function rememberSlug(string $old, string $new): void
+    {
+        $saved = json_decode((string) setting('moved_slugs', ''), true);
+        $saved = is_array($saved) ? $saved : [];
+        unset($saved[$new]);
+        $saved[$old] = $new;
+        save_setting('moved_slugs', json_encode($saved));
+    }
+
     /** Tratamientos activos de un tema de la galería, en el orden de su lista. */
     public static function themeTreatments(string $theme): array
     {
         $t = self::THEMES[$theme];
-        $place = array_flip($t['slugs']);
-        $rows = array_filter(self::treatments(), fn ($r) => isset($place[$r['slug']])
+        $all = self::treatments();
+        $active = array_column($all, 'slug');
+        $place = [];
+        foreach ($t['slugs'] as $i => $slug) {
+            $place[in_array($slug, $active, true) ? $slug : (self::movedSlug($slug, $active) ?? $slug)] ??= $i;
+        }
+        $rows = array_filter($all, fn ($r) => isset($place[$r['slug']])
             || (isset($t['category']) && $r['category_slug'] === $t['category'])
             || array_intersect($t['zones'] ?? [], array_map('intval', explode(',', (string) $r['body_zones']))));
         usort($rows, fn ($a, $b) => ($place[$a['slug']] ?? 999) <=> ($place[$b['slug']] ?? 999)); // usort conserva el orden de los empates

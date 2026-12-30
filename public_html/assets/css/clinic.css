@@ -1,0 +1,43 @@
+/* Página "Nuestra clínica": fotos del consultorio y visor a pantalla completa */
+.clinic-text { max-width: 760px; margin: 0 auto 44px; text-align: center; font-size: 17px; }
+.clinic-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; }
+.clinic-grid li { grid-column: span 2; }
+/* Las filas siempre quedan completas: si sobran una o dos fotos, las primeras van más grandes */
+.clinic-grid li:first-child:nth-last-child(3n+1) { grid-column: 1 / -1; }
+.clinic-grid li:first-child:nth-last-child(3n+2), .clinic-grid li:first-child:nth-last-child(3n+2) + li { grid-column: span 3; }
+.clinic-grid a { position: relative; display: block; overflow: hidden; border-radius: var(--radio); box-shadow: var(--sombra); aspect-ratio: 4 / 3; background: var(--crema-2); }
+.clinic-grid li:first-child:nth-last-child(3n+1) a { aspect-ratio: 2 / 1; }
+.clinic-grid a:focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+.clinic-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+.clinic-grid a:hover img { transform: scale(1.04); }
+.clinic-grid span { position: absolute; inset: auto 0 0; padding: 44px 20px 16px; color: #fff; font-size: 15px; font-weight: 500; line-height: 1.35; background: linear-gradient(transparent, rgba(84, 31, 92, .8)); }
+
+.clinic-info { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.clinic-info li { display: flex; gap: 14px; align-items: flex-start; }
+.clinic-info .icon { flex-shrink: 0; margin-top: 4px; font-size: 19px; color: var(--rosa); }
+
+.clinic-box { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(40, 14, 44, .94); color: #fff; }
+.clinic-box figure { width: 100%; height: 100%; margin: 0; padding: 64px 84px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; touch-action: pan-y pinch-zoom; }
+.clinic-box img { max-width: 100%; min-height: 0; flex: 0 1 auto; object-fit: contain; border-radius: var(--radio-sm); }
+.clinic-box figcaption { flex-shrink: 0; min-height: 24px; text-align: center; font-size: 15px; }
+.clinic-box button { position: absolute; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 20px; cursor: pointer; transition: background var(--transicion); }
+.clinic-box button:hover { background: var(--rosa); }
+.clinic-box button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.clinic-box button[hidden] { display: none; }
+.clinic-box-close { top: 14px; right: 18px; }
+.clinic-box-prev { left: 18px; top: calc(50% - 24px); }
+.clinic-box-next { right: 18px; top: calc(50% - 24px); }
+
+@media (max-width: 760px) {
+  .clinic-text { margin-bottom: 28px; font-size: 15.5px; }
+  .clinic-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .clinic-grid li, .clinic-grid li:first-child:nth-last-child(n), .clinic-grid li:first-child:nth-last-child(n) + li { grid-column: auto; }
+  .clinic-grid li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .clinic-grid li:first-child:nth-last-child(n) a { aspect-ratio: 4 / 3; }
+  .clinic-grid span { padding: 30px 12px 10px; font-size: 13px; }
+  .clinic-box figure { padding: 74px 12px 90px; }
+  .clinic-box-prev, .clinic-box-next { top: auto; bottom: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clinic-grid img, .clinic-grid a:hover img { transition: none; transform: none; }
+}

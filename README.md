@@ -706,6 +706,18 @@ lo ve quien administra; *Terminar* vuelve al panel.
 - El ajuste `site_images` guarda solo las cambiadas. Las originales no se borran: *Volver a la original* las recupera.
 - El recorte se hace en el navegador, así que sube liviana y sin los datos ocultos de la cámara.
 
+## 6e. Nuestra clínica
+
+Panel → Sitio web → **Nuestra clínica**: texto y fotos de `/nuestra-clinica/` (español e inglés). Está oculta (404) hasta
+que se active y tenga al menos una foto; quien administra la ve con `?previa=1`. Publicada, sale en el menú dentro de
+Nosotros, al pie, en Nosotros y en el sitemap. Todo se guarda en el ajuste `clinic` (`app/lib/Clinic.php`).
+
+## 6f. Direcciones de tratamientos que cambian
+
+Al cambiar la URL de un tratamiento en el panel, la anterior se guarda en el ajuste `moved_slugs` y redirige (301) a la
+nueva. Los cambios previos a esta función están en `Content::MOVED_SLUGS`. Las listas por dirección (`Content::THEMES`,
+`BodyMap::INTIMATE`) siguen el mismo mapa.
+
 ## 6e. Temas de la galería
 
 Las seis tarjetas de la galería (Inicio y Nosotros) abren `/servicios-medicina-estetica-rionegro/?tema=clave` con todos los

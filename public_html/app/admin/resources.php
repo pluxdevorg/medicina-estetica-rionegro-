@@ -402,6 +402,12 @@ return [
         'table' => 'treatments',
         'title' => 'Tratamientos',
         'singular' => 'tratamiento',
+        'before_save' => function (array $data, ?array $old) {
+            if ($old && isset($data['slug']) && $data['slug'] !== $old['slug']) {
+                Content::rememberSlug($old['slug'], $data['slug']); // Los enlaces viejos llevan a la dirección nueva
+            }
+            return $data;
+        },
         'icon' => 'sparkle',
         'nav' => ['group' => 'sitio', 'label' => 'Tratamientos', 'order' => 20],
         'order' => 'sort_order, title',
@@ -425,7 +431,7 @@ return [
             'image' => ['label' => 'Imagen', 'type' => 'image', 'group' => 'Contenido', 'list' => ['label' => 'Foto']],
             'title' => ['label' => 'Título', 'type' => 'text', 'required' => true, 'group' => 'Contenido', 'list' => ['label' => 'Tratamiento', 'primary' => true]],
             'card_title' => ['label' => 'Título corto (tarjetas)', 'type' => 'text', 'group' => 'Contenido', 'help' => 'Opcional. Texto que se muestra en las tarjetas del portafolio.'],
-            'slug' => ['label' => 'URL amigable', 'type' => 'slug', 'source' => 'title', 'group' => 'Contenido', 'help' => 'Cuidado: cambiarla afecta el posicionamiento en Google.'],
+            'slug' => ['label' => 'URL amigable', 'type' => 'slug', 'source' => 'title', 'group' => 'Contenido', 'help' => 'Si la cambias, la dirección anterior lleva sola a la nueva. Mejor no cambiarla seguido: afecta el posicionamiento en Google.'],
             'excerpt' => ['label' => 'Resumen corto', 'type' => 'textarea', 'group' => 'Contenido', 'help' => 'Se usa en buscadores y tarjetas.'],
             'intro_html' => ['label' => '¿En qué consiste? (texto junto a la imagen)', 'type' => 'html', 'group' => 'Contenido'],
             'body_html' => ['label' => 'Información detallada (indicaciones, cuidados, duración…)', 'type' => 'html', 'group' => 'Contenido'],

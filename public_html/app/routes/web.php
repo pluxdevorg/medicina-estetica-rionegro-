@@ -36,6 +36,23 @@ $router->get('/nosotros-medicina-estetica-rionegro/', function () {
     ]);
 });
 
+// ------------------------------------------------------------------ Nuestra clínica (panel → Sitio web → Nuestra clínica)
+$router->get('/nuestra-clinica/', function () {
+    $visible = Clinic::visible();
+    if (!$visible && !(input('previa') === '1' && Auth::isAdmin())) {
+        abort(404);
+    }
+    $clinic = Clinic::data();
+    return view('pages/clinica', [
+        'clinic' => $clinic,
+        'preview' => !$visible,
+        'meta' => [
+            'title' => __('Nuestra clínica'),
+            'description' => __('Conoce los espacios de la clínica de medicina estética de la Dra. Natalia Elejalde en Rionegro, Antioquia: fotos, ubicación y horario.'),
+        ] + ($clinic['photos'] ? ['image' => absolute_url(media($clinic['photos'][0]['path']))] : []) + ($visible ? [] : ['robots' => 'noindex, nofollow']),
+        'transparentHeader' => true,
+    ]);
+});
 
 // ------------------------------------------------------------------ Mapa corporal interactivo
 $router->get('/mapa-corporal/', function () {
@@ -284,6 +301,9 @@ $router->get('/sitemap.xml', function () {
     foreach (db()->fetchAll('SELECT slug FROM treatments WHERE is_active = 1 AND has_page = 1 ORDER BY sort_order') as $t) {
         $urls[] = ['/' . $t['slug'] . '/', '0.7'];
     }
+    if (Clinic::visible()) {
+        $urls[] = [Clinic::PATH, '0.7'];
+    }
     $urls[] = ['/blog/', '0.8'];
     foreach (db()->fetchAll('SELECT slug FROM blog_posts WHERE is_active = 1 AND published_at <= ? ORDER BY published_at DESC', [now()]) as $b) {
         $urls[] = ['/blog/' . $b['slug'] . '/', '0.7'];
@@ -394,6 +414,9 @@ $router->get('/{slug}/', function ($p) use ($legacy) {
             'meta' => ['title' => tr($page, 'title'), 'description' => tr($page, 'meta_description') ?: excerpt(tr($page, 'content_html'), 158)],
             'transparentHeader' => true,
         ]);
+    }
+    if ($moved = Content::movedSlug($slug, array_column(db()->fetchAll('SELECT slug FROM treatments WHERE is_active = 1 AND has_page = 1'), 'slug'))) {
+        redirect('/' . $moved . '/', 301);
     }
     abort(404);
 });

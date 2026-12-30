@@ -54,9 +54,11 @@ final class BodyMap
                     t.image, t.for_women, t.for_men, t.has_page, t.body_zones, c.slug AS category_slug
              FROM treatments t LEFT JOIN treatment_categories c ON c.id = t.category_id WHERE t.is_active = 1 ORDER BY t.sort_order, t.title"
         );
+        $active = array_column($treatments, 'slug');
+        $intimate = array_merge(self::INTIMATE['slugs'], array_filter(array_map(fn ($s) => Content::movedSlug($s, $active), self::INTIMATE['slugs'])));
         foreach ($treatments as $i => $t) {
             $ids = array_filter(array_map('intval', explode(',', (string) $t['body_zones'])));
-            if ($t['category_slug'] === self::INTIMATE['category'] || in_array($t['slug'], self::INTIMATE['slugs'], true)) {
+            if ($t['category_slug'] === self::INTIMATE['category'] || in_array($t['slug'], $intimate, true)) {
                 $ids[] = self::INTIMATE['zone'];
             }
             $treatments[$i]['zone_ids'] = array_values(array_unique($ids));
